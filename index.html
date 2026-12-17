@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JalanLah</title>
+<meta name="claude:search" content="JalanLah is a live checkpoint clearance tracker for crossing between Singapore and Johor Bahru via Woodlands Causeway or Tuas Second Link. Travellers see at a glance which checkpoint is faster right now by car, motorbike or bus, and tap a sticky timer button when they join and clear the queue to share their real clearance time. Works in English, Chinese and Malay, like a crowdsourced Waze for border queues.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2215%22%20fill%3D%22%23ffc400%22/%3E%3Crect%20x%3D%2220%22%20y%3D%225%22%20width%3D%2224%22%20height%3D%2254%22%20rx%3D%2212%22%20fill%3D%22%23141414%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2217%22%20r%3D%226.5%22%20fill%3D%22%235a2320%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%226.5%22%20fill%3D%22%235a4a1c%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2246%22%20r%3D%227.5%22%20fill%3D%22%2300e05a%22/%3E%3Ccircle%20cx%3D%2229.5%22%20cy%3D%2243.5%22%20r%3D%222.2%22%20fill%3D%22%23fff%22%20opacity%3D%22.55%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f5f4ef,#17181b);--card:light-dark(#ffffff,#222428);--ink:light-dark(#161616,#f1f1f1);--mut:light-dark(#62605a,#a9a9a9);--line:light-dark(#e4e1d8,#34363b);--seg:light-dark(#e8e6de,#2b2d31);--y:#ffc400;--go:light-dark(#00994a,#2bcf73);--red:#e0322b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:110px}
+h1,h2,.num,.brand{font-family:Archivo,Inter,sans-serif;line-height:1.05;margin:0}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:0;background:none}
+:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+.mut{color:var(--mut);font-size:13px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:14px 0 6px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.brand{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:800}
+.brand b{color:var(--go)}
+.brand svg{flex:none;border-radius:9px}
+.langs{display:flex;background:var(--seg);border-radius:12px;padding:3px}
+.langs button{min-height:36px;padding:0 10px;font-size:14px;font-weight:600;border-radius:9px;color:var(--mut)}
+.langs button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.pick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:12px}
+.seg{display:flex;background:var(--seg);border-radius:12px;padding:3px}
+.seg button{flex:1;min-height:42px;padding:0 4px;font-weight:600;font-size:14px;border-radius:9px;color:var(--mut);white-space:nowrap}
+.seg button[aria-pressed=true]{background:light-dark(#161616,#f1f1f1);color:light-dark(#fff,#161616)}
+@media(max-width:380px){.pick{grid-template-columns:1fr}}
+</style>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand"><svg viewBox="0 0 64 64" width="34" height="34" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#ffc400"/><rect x="20" y="5" width="24" height="54" rx="12" fill="#141414"/><circle cx="32" cy="17" r="6.5" fill="#5a2320"/><circle cx="32" cy="32" r="6.5" fill="#5a4a1c"/><circle cx="32" cy="46" r="7.5" fill="#00e05a"/><circle cx="29.5" cy="43.5" r="2.2" fill="#fff" opacity=".55"/></svg><span>Jalan<b>Lah</b></span></div>
+      <div class="langs" id="langs">
+        <button data-l="en" aria-pressed="true">EN</button>
+        <button data-l="zh" aria-pressed="false">中文</button>
+        <button data-l="ms" aria-pressed="false">BM</button>
+      </div>
+    </div>
+    <div class="pick">
+      <div class="seg" id="dirSeg">
+        <button data-v="sg2my" aria-pressed="true" data-i="sg2my">SG → JB</button>
+        <button data-v="my2sg" aria-pressed="false" data-i="my2sg">JB → SG</button>
+      </div>
+      <div class="seg" id="modeSeg">
+        <button data-v="car" aria-pressed="true" data-i="car">Car</button>
+        <button data-v="bike" aria-pressed="false" data-i="bike">Bike</button>
+        <button data-v="bus" aria-pressed="false" data-i="bus">Bus</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<style>
+.answer{padding:12px 0 6px}
+.verdict{background:var(--y);color:#161616;border-radius:20px;padding:18px 20px}
+.verdict h1{font-size:clamp(30px,8vw,42px);font-weight:800}
+.verdict p{margin:6px 0 0;font-weight:600;font-size:16px}
+.cps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.cp{background:var(--card);border-radius:18px;padding:14px 16px;border:2px solid var(--line)}
+.cp.best{border:3px solid var(--go);padding:13px 15px}
+.cp .name{font-weight:600;font-size:15px;display:flex;justify-content:space-between;gap:6px;align-items:center}
+.tag{background:var(--go);color:#fff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.num{font-size:clamp(46px,13vw,60px);font-weight:800;letter-spacing:-.02em;margin-top:6px}
+.num small{font-size:17px;font-weight:700;margin-left:3px}
+.cp .meta{font-size:13px;color:var(--mut);margin-top:4px}
+.est{display:inline-block;background:var(--seg);border-radius:6px;padding:0 6px;font-size:12px;font-weight:600}
+.trend.up{color:var(--red);font-weight:600}.trend.down{color:var(--go);font-weight:600}
+.comm{text-align:center;margin:14px 0 0;font-size:13px;color:var(--mut)}
+.comm b{color:var(--ink)}
+</style>
+<section class="answer">
+  <div class="wrap">
+    <div class="verdict"><h1 id="verdict">…</h1><p id="why"></p></div>
+    <div class="cps" id="cps"></div>
+    <p class="comm" id="comm"></p>
+  </div>
+</section>
+
+<style>
+.more{padding:18px 0 8px}
+.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{padding:0 12px;font-weight:600;color:var(--mut);border-radius:0;border-bottom:3px solid transparent;white-space:nowrap}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--y)}
+.panel{padding:16px 0}
+.hrs{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;align-items:end;height:110px}
+.hrs div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:4px}
+.hrs i{display:block;width:100%;background:var(--ink);opacity:.8;border-radius:4px 4px 0 0;min-height:4px}
+.hrs i.lo{background:var(--go);opacity:1}.hrs i.hi{background:var(--red);opacity:1}
+.hrs span{font-size:11px;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.grid figure{margin:0;background:var(--card);border-radius:12px;overflow:hidden}
+.grid img{width:100%;display:block;aspect-ratio:16/9;object-fit:cover}
+.grid figcaption{padding:6px 10px;font-size:13px;font-weight:600}
+.box{background:var(--card);border-radius:14px;padding:14px 16px}
+.box a{color:var(--go);font-weight:600}
+</style>
+<section class="more">
+  <div class="wrap">
+    <div class="tabs" role="tablist" id="tabs">
+      <button role="tab" aria-selected="true" data-p="pH" data-i="tH">Next 12 hrs</button>
+      <button role="tab" aria-selected="false" data-p="pC" data-i="tC">Cameras</button>
+      <button role="tab" aria-selected="false" data-p="pR" data-i="tR">RTS Link</button>
+    </div>
+    <div class="panel" id="pH"><div class="hrs" id="hrs"></div><p class="mut" id="hLeg"></p></div>
+    <div class="panel" id="pC" hidden><div id="camArea"></div></div>
+    <div class="panel" id="pR" hidden><div class="box" data-i="rts">Woodlands North ⇄ Bukit Chagar, expected Feb 2027. JalanLah will compare it too.</div></div>
+  </div>
+</section>
+
+<style>
+footer{padding:8px 0 24px;border-top:1px solid var(--line)}
+footer details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+footer h2{font-size:22px;margin:4px 0 8px}
+footer h2 span{color:var(--go)}
+footer ul{padding-left:18px;margin:10px 0}
+footer li{margin-bottom:6px}
+</style>
+<footer>
+  <div class="wrap">
+    <details>
+      <summary data-i="about">About JalanLah</summary>
+      <h2><span data-i="mA">Built by the community,</span> <span data-i="mB" style="color:inherit">for the community.</span></h2>
+      <p data-i="mLead" style="margin:0">Every number here comes from commuters timing their own crossing. No ads, no sponsors.</p>
+      <ul>
+        <li data-i="p1">Share honestly: only time crossings you really make.</li>
+        <li data-i="p2">Never tap while driving. Let a passenger do it.</li>
+        <li data-i="p3">Have your passport or QR code ready at the counter.</li>
+        <li data-i="p4">Pay it forward: time your queue next time.</li>
+      </ul>
+    </details>
+    <p class="mut" data-i="foot">Free · No ads · Cameras: LTA / data.gov.sg</p>
+  </div>
+</footer>
+
+<style>
+.dock{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));z-index:5}
+.dock .in{max-width:640px;margin:0 auto;display:flex;gap:8px;align-items:center}
+.cta{flex:1;background:var(--y);color:#161616;font-weight:800;font-size:18px;min-height:56px;border-radius:16px;font-family:Archivo,Inter,sans-serif}
+.clock{flex:1;font-family:Archivo,sans-serif;font-weight:800;font-size:28px;line-height:1.1}
+.clock small{display:block;font-family:Inter,sans-serif;font-size:12px;font-weight:600;color:var(--mut)}
+.ok{background:var(--go);color:#fff;font-weight:700;padding:0 18px;min-height:52px;border-radius:14px}
+.x{background:var(--seg);width:52px;min-height:52px;border-radius:14px;font-size:20px}
+.toast{position:fixed;left:16px;right:16px;bottom:96px;max-width:560px;margin:0 auto;background:#161616;color:#fff;padding:12px 16px;border-radius:14px;font-size:15px;z-index:6;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+</style>
+<div class="dock">
+  <div class="in" id="dIdle"><button class="cta" id="openSheet" data-i="cta">⏱ I'm in the queue</button></div>
+  <div class="in" id="dRun" hidden>
+    <div class="clock"><span id="clock">00:00</span><small id="runAt"></small></div>
+    <button class="ok" id="doneBtn" data-i="done">Cleared!</button>
+    <button class="x" id="cancelBtn" aria-label="Cancel">✕</button>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<style>
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:8;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--card);width:100%;max-width:640px;border-radius:22px 22px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom))}
+.sheet h2{font-size:22px;margin-bottom:12px}
+.sheet label{font-weight:600;font-size:14px;display:block;margin-bottom:6px}
+.sheet select,.sheet input{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 12px}
+.tips{background:var(--seg);border-radius:14px;padding:12px 14px;margin:14px 0 0}
+.tips p{margin:0 0 6px;font-size:15px}.tips p:last-child{margin:0}
+.tips .warn{color:var(--red);font-weight:700}
+.sheet .cta{width:100%;margin-top:14px}
+.man{display:flex;gap:8px;margin-top:6px}
+.man button{background:var(--seg);font-weight:600;padding:0 16px;border-radius:12px;flex:none}
+.sheet details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--mut);font-size:14px;margin-top:6px}
+</style>
+<div class="scrim" id="scrim" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sT">
+    <h2 id="sT" data-i="sheetT">Time your crossing</h2>
+    <label for="tCp" data-i="via">Checkpoint</label>
+    <select id="tCp"><option value="woodlands" data-i="wdF">Woodlands Causeway</option><option value="tuas" data-i="tuF">Tuas Second Link</option></select>
+    <p class="mut" id="tCtx" style="margin:6px 0 0"></p>
+    <div class="tips" id="tips">
+      <p class="warn" data-i="tip1">Never tap while driving. Let a passenger do it.</p>
+      <p data-i="tip2">Only time crossings you really make.</p>
+      <p class="mut" data-i="tip3">Location is checked at start and finish, never saved.</p>
+    </div>
+    <button class="cta" id="startBtn" data-i="start">Start timer</button>
+    <details>
+      <summary data-i="manual">Already crossed? Enter minutes</summary>
+      <div class="man"><input type="number" id="mMin" min="3" max="360" placeholder="45" inputmode="numeric" aria-label="minutes"><button id="mBtn" data-i="log">Save</button></div>
+    </details>
+  </div>
+</div>
+
+<style>
+.chk .opts{display:grid;gap:8px;margin-top:14px}
+.chk .opts button{min-height:50px;border-radius:12px;background:var(--seg);font-weight:600;text-align:start;padding:0 16px}
+.chk .opts button.pri{background:var(--y);color:#161616}
+.chk .opts button.del{background:none;color:var(--red);text-align:center}
+.chk p{margin:0;color:var(--mut)}
+</style>
+<div class="scrim" id="chkScrim" hidden>
+  <div class="sheet chk" role="dialog" aria-modal="true" aria-labelledby="chkT">
+    <h2 id="chkT"></h2>
+    <p id="chkSub"></p>
+    <div class="opts" id="chkOpts"></div>
+  </div>
+</div>
+
+<style>
+.share .prev{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px 14px;white-space:pre-wrap;font-size:15px;margin:12px 0 0;overflow-wrap:anywhere}
+.share .btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.share .btns a,.share .btns button{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:12px;font-weight:700;text-decoration:none;background:var(--seg);color:var(--ink)}
+.share .btns .wa{background:#1fae54;color:#fff}.share .btns .tg{background:#2a9fd8;color:#fff}
+.share .skip{width:100%;margin-top:8px;color:var(--mut);font-weight:600}
+.share p{margin:0;color:var(--mut)}
+</style>
+<div class="scrim" id="shareScrim" hidden>
+  <div class="sheet share" role="dialog" aria-modal="true" aria-labelledby="shT">
+    <h2 id="shT" data-i="shareT">Nice! Share your time</h2>
+    <p data-i="shareSub">Post it in your Telegram or WhatsApp group. Every share brings more people to time their queue.</p>
+    <div class="prev" id="shPrev"></div>
+    <div class="btns">
+      <a class="wa" id="shWa" href="#" target="_blank" rel="noopener">WhatsApp</a>
+      <a class="tg" id="shTg" href="#" target="_blank" rel="noopener">Telegram</a>
+      <a id="shFb" href="#" target="_blank" rel="noopener">Facebook</a>
+      <button id="shCopy" data-i="copy">Copy text</button>
+      <button id="shMore" data-i="more" hidden>More…</button>
+    </div>
+    <button class="skip" id="shSkip" data-i="skip">Not now</button>
+  </div>
+</div>
+
+<script>
+{
+// Set this to your live site address once hosted, e.g. "https://yourname.github.io/jalanlah/"
+const SITE_URL="";
+const T={
+en:{sg2my:"SG → JB",my2sg:"JB → SG",car:"Car",bike:"Bike",bus:"Bus",wd:"Woodlands",tu:"Tuas",wdF:"Woodlands Causeway",tuF:"Tuas Second Link",
+go:n=>`Go ${n}`,same:"Both about the same",why:a=>`${a} min faster right now`,whySame:"Pick the nearer one",
+min:"min",est:"estimate",reps:n=>`${n} report${n==1?"":"s"}`,ver:n=>`${n} verified`,up:"▲ worse",down:"▼ easing",flat:"steady",best:"Best now",
+comm:n=>`Built by the community, for the community · <b>${n}</b> crossing${n==1?"":"s"} timed today`,
+tH:"Next 12 hrs",tC:"Cameras",tR:"RTS Link",hLeg:"Woodlands · green calm · red peak · sample pattern for now",
+camFb:"Live cameras appear once the site is hosted online.",camLink:"Open LTA cameras ↗",
+rts:"Woodlands North ⇄ Bukit Chagar, expected Feb 2027. JalanLah will compare it too.",
+about:"About JalanLah",mA:"Built by the community,",mB:"for the community.",mLead:"Every number here comes from commuters timing their own crossing. No ads, no sponsors.",
+p1:"Share honestly: only time crossings you really make.",p2:"Never tap while driving. Let a passenger do it.",p3:"Have your passport or QR code ready at the counter.",p4:"Pay it forward: time your queue next time.",
+foot:"Free · No ads · Cameras: LTA / data.gov.sg",
+cta:"⏱ I'm in the queue",sheetT:"Time your crossing",via:"Checkpoint",start:"Start timer",
+tip1:"Never tap while driving. Let a passenger do it.",tip2:"Only time crossings you really make.",tip3:"Location is checked at start and finish, never saved.",
+manual:"Already crossed? Enter minutes",log:"Save",done:"Cleared!",inQ:"In queue",
+thanks:m=>`Thanks! ${m} min logged.`,bad:"3 to 360 minutes only.",far:"You're not at this checkpoint, so it wasn't counted.",
+shareT:"Nice! Share your time",shareSub:"Post it in your Telegram or WhatsApp group. Every share brings more people to time their queue.",copy:"Copy text",copied:"Copied! Paste it in your group.",more:"More…",skip:"Not now",
+shMsg:(cp,dir,mode,m,tm,u)=>`🚦 ${cp} ${dir} (${mode}): ${m} min ✅\nTimed on JalanLah · ${tm}`+(u?`\nCheck before you jalan 👉 ${u}`:""),loc:"en-SG",
+chkT:"Still in the queue?",chkSub:d=>`You started ${d} ago.`,leftT:"Looks like you've left the checkpoint",leftSub:"When did you clear?",still:"Still queuing",ago:n=>n>=60?`Cleared ${n/60} hr ago`:`Cleared ${n} min ago`,discard:"Discard this timer",expired:"Your last timer expired and wasn't counted.",discarded:"Timer discarded.",hm:(a,b)=>a?`${a}h ${b}m`:`${b} min`,
+limit:"You've logged enough crossings today. Thanks!",cool:"You just logged one. Try again later.",localOnly:"Saved on this device."},
+zh:{sg2my:"新 → 柔",my2sg:"柔 → 新",car:"汽车",bike:"摩托",bus:"巴士",wd:"兀兰",tu:"大士",wdF:"兀兰长堤",tuF:"大士第二通道",
+go:n=>`走${n}`,same:"两边差不多",why:a=>`现在快 ${a} 分钟`,whySame:"走近的那个",
+min:"分钟",est:"估算",reps:n=>`${n} 条回报`,ver:n=>`${n} 条已验证`,up:"▲ 变塞",down:"▼ 缓解",flat:"稳定",best:"现在最快",
+comm:n=>`来自大家，服务大家 · 今天已有 <b>${n}</b> 次过关计时`,
+tH:"未来12小时",tC:"实时镜头",tR:"RTS 地铁",hLeg:"兀兰 · 绿色顺 · 红色高峰 · 目前为示例规律",
+camFb:"网站正式上线后会显示实时镜头。",camLink:"打开 LTA 镜头 ↗",
+rts:"兀兰北 ⇄ 武吉查卡，预计 2027 年 2 月通车。JalanLah 届时也会比较。",
+about:"关于 JalanLah",mA:"来自大家，",mB:"服务大家。",mLead:"这里每个数字都来自亲自计时过关的通勤族。没有广告，没有赞助。",
+p1:"诚实分享：只记录你真正走过的关卡。",p2:"开车时千万别按手机，请乘客帮忙。",p3:"到柜台前准备好护照或二维码。",p4:"把善意传下去：下次排队也帮大家计时。",
+foot:"免费 · 无广告 · 镜头来源：LTA / data.gov.sg",
+cta:"⏱ 我在排队",sheetT:"过关计时",via:"关卡",start:"开始计时",
+tip1:"开车时千万别按手机，请乘客帮忙。",tip2:"只记录你真正走过的关卡。",tip3:"开始和结束时核对位置，不会保存。",
+manual:"已经过了？输入分钟",log:"保存",done:"过关了！",inQ:"排队中",
+thanks:m=>`谢谢！已记录 ${m} 分钟。`,bad:"请输入 3 到 360 分钟。",far:"你不在这个关卡附近，这次不计算。",
+shareT:"太好了！分享你的时间",shareSub:"发到你的 Telegram 或 WhatsApp 群。每次分享都能让更多人一起计时。",copy:"复制文字",copied:"已复制！贴到群里吧。",more:"更多…",skip:"下次吧",
+shMsg:(cp,dir,mode,m,tm,u)=>`🚦 ${cp} ${dir}（${mode}）：${m} 分钟 ✅\n用 JalanLah 计时 · ${tm}`+(u?`\n出发前先看 👉 ${u}`:""),loc:"zh-CN",
+chkT:"还在排队吗？",chkSub:d=>`你在 ${d} 前开始计时。`,leftT:"你好像已经离开关卡了",leftSub:"你大概什么时候过关的？",still:"还在排",ago:n=>n>=60?`${n/60} 小时前过关`:`${n} 分钟前过关`,discard:"放弃这次计时",expired:"上次计时已过期，没有计算。",discarded:"已放弃计时。",hm:(a,b)=>a?`${a}小时${b}分`:`${b} 分钟`,
+limit:"你今天已经记录够多了，谢谢！",cool:"你刚记录过，请稍后再试。",localOnly:"已保存在本设备。"},
+ms:{sg2my:"SG → JB",my2sg:"JB → SG",car:"Kereta",bike:"Motor",bus:"Bas",wd:"Woodlands",tu:"Tuas",wdF:"Tambak Johor (Woodlands)",tuF:"Laluan Kedua Tuas",
+go:n=>`Ikut ${n}`,same:"Lebih kurang sama",why:a=>`${a} min lebih cepat sekarang`,whySame:"Pilih yang lebih dekat",
+min:"min",est:"anggaran",reps:n=>`${n} laporan`,ver:n=>`${n} disahkan`,up:"▲ makin teruk",down:"▼ lega",flat:"stabil",best:"Terbaik",
+comm:n=>`Dibina oleh komuniti, untuk komuniti · <b>${n}</b> lintasan direkod hari ini`,
+tH:"12 jam lagi",tC:"Kamera",tR:"RTS Link",hLeg:"Woodlands · hijau lancar · merah puncak · corak contoh buat masa ini",
+camFb:"Kamera langsung muncul bila laman ini dihoskan.",camLink:"Buka kamera LTA ↗",
+rts:"Woodlands North ⇄ Bukit Chagar, dijangka Feb 2027. JalanLah akan bandingkan juga.",
+about:"Tentang JalanLah",mA:"Dibina oleh komuniti,",mB:"untuk komuniti.",mLead:"Setiap angka di sini daripada komuter yang merekod lintasan sendiri. Tiada iklan, tiada penaja.",
+p1:"Kongsi dengan jujur: rekod lintasan sebenar sahaja.",p2:"Jangan tekan semasa memandu. Minta penumpang.",p3:"Sediakan pasport atau kod QR di kaunter.",p4:"Balas budi: rekod masa anda nanti.",
+foot:"Percuma · Tiada iklan · Kamera: LTA / data.gov.sg",
+cta:"⏱ Saya sedang beratur",sheetT:"Rekod masa lintasan",via:"Pusat pemeriksaan",start:"Mula",
+tip1:"Jangan tekan semasa memandu. Minta penumpang.",tip2:"Rekod lintasan sebenar sahaja.",tip3:"Lokasi disemak semasa mula dan tamat, tidak disimpan.",
+manual:"Dah melintas? Masukkan minit",log:"Simpan",done:"Dah lepas!",inQ:"Sedang beratur",
+thanks:m=>`Terima kasih! ${m} min direkod.`,bad:"3 hingga 360 minit sahaja.",far:"Anda tiada di pusat pemeriksaan ini, jadi tidak dikira.",
+shareT:"Bagus! Kongsi masa anda",shareSub:"Hantar ke kumpulan Telegram atau WhatsApp anda. Setiap kongsi bawa lebih ramai orang merekod masa.",copy:"Salin teks",copied:"Disalin! Tampal dalam kumpulan anda.",more:"Lagi…",skip:"Lain kali",
+shMsg:(cp,dir,mode,m,tm,u)=>`🚦 ${cp} ${dir} (${mode}): ${m} min ✅\nDirekod di JalanLah · ${tm}`+(u?`\nSemak sebelum jalan 👉 ${u}`:""),loc:"ms-MY",
+chkT:"Masih beratur?",chkSub:d=>`Anda mula ${d} yang lalu.`,leftT:"Anda nampaknya sudah tinggalkan pusat pemeriksaan",leftSub:"Bila anda lepas?",still:"Masih beratur",ago:n=>n>=60?`Lepas ${n/60} jam lalu`:`Lepas ${n} min lalu`,discard:"Buang pemasa ini",expired:"Pemasa lepas sudah tamat dan tidak dikira.",discarded:"Pemasa dibuang.",hm:(a,b)=>a?`${a}j ${b}m`:`${b} min`,
+limit:"Cukup untuk hari ini. Terima kasih!",cool:"Anda baru merekod. Cuba sebentar lagi.",localOnly:"Disimpan dalam peranti ini."}
+};
+const S={lang:"en",dir:"sg2my",mode:"car",reports:[],shared:false,db:null,tab:"pH"};
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+S.lang=store.get("cw_lang","en");if(!T[S.lang])S.lang="en";
+S.dir=store.get("cw_dir","sg2my");S.mode=store.get("cw_mode","car");
+const t=k=>T[S.lang][k];
+
+// Sample pattern (labelled on the page) used until live reports exist
+const NORM={car:25,bike:15,bus:35};
+function base(cp,dir,mode,h,dow){
+  let m=NORM[mode];const wk=dow>=1&&dow<=5;
+  if(dir==="sg2my"){if(wk&&h>=17&&h<=21)m*=2.4;if(dow===5&&h>=15)m*=1.4;if(dow===6&&h>=7&&h<=12)m*=2}
+  else{if(wk&&h>=5&&h<=8)m*=2.6;if(dow===0&&h>=16&&h<=23)m*=2.4}
+  if(h>=0&&h<=4)m*=.6;
+  if(cp==="tuas")m*=mode==="bus"?.9:.6;
+  return Math.round(m);
+}
+const med=a=>{if(!a.length)return null;const s=[...a].sort((x,y)=>x-y),i=s.length>>1;return s.length%2?s[i]:Math.round((s[i-1]+s[i])/2)};
+// Trust weights: timed + location-checked = 1, timed only = 0.6, typed-in = 0.4
+const weight=x=>x.src==="timer"?(x.geo==="ok"?1:.6):.4;
+function wmed(r){if(!r.length)return null;const s=[...r].sort((a,b)=>a.mins-b.mins),tot=s.reduce((a,x)=>a+weight(x),0);let c=0;for(const x of s){c+=weight(x);if(c>=tot/2)return x.mins}return s[s.length-1].mins}
+// One report per device, outliers dropped, verified-only once there are 3+
+function pool(r){
+  const by=new Map();for(const x of r){const k=x.dev||("x"+x.at);const p=by.get(k);if(!p||x.at>p.at)by.set(k,x)}
+  let p=[...by.values()];
+  if(p.length>=3){const m=med(p.map(x=>x.mins));p=p.filter(x=>x.mins<=m*3&&x.mins>=m/3)}
+  const v=p.filter(x=>x.src==="timer"&&x.geo==="ok");return v.length>=3?v:p;
+}
+function stat(cp){
+  const now=Date.now(),d=new Date();
+  const r=pool(S.reports.filter(x=>x.cp===cp&&x.dir===S.dir&&x.mode===S.mode&&now-x.at<90*60e3));
+  if(r.length<2)return{mins:base(cp,S.dir,S.mode,d.getHours(),d.getDay()),n:r.length,v:0,est:true,tr:0};
+  const a=wmed(r.filter(x=>now-x.at<30*60e3)),b=wmed(r.filter(x=>now-x.at>=30*60e3));
+  return{mins:wmed(r),n:r.length,v:r.filter(x=>x.src==="timer"&&x.geo==="ok").length,est:false,tr:a&&b?(a>b*1.15?1:a<b*.85?-1:0):0};
+}
+const midnight=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()};
+
+function render(){
+  document.documentElement.lang=S.lang==="zh"?"zh-Hans":S.lang;
+  for(const el of document.querySelectorAll("[data-i]")){const v=t(el.dataset.i);if(typeof v==="string")el.textContent=v}
+  for(const b of $("langs").children)b.setAttribute("aria-pressed",b.dataset.l===S.lang);
+  for(const b of $("dirSeg").children)b.setAttribute("aria-pressed",b.dataset.v===S.dir);
+  for(const b of $("modeSeg").children)b.setAttribute("aria-pressed",b.dataset.v===S.mode);
+  const w=stat("woodlands"),u=stat("tuas");
+  const diff=Math.abs(w.mins-u.mins),best=diff<5?null:(w.mins<u.mins?"woodlands":"tuas");
+  $("verdict").textContent=best?t("go")(best==="woodlands"?t("wd"):t("tu")):t("same");
+  $("why").textContent=best?t("why")(diff):t("whySame");
+  $("cps").innerHTML=[["woodlands",t("wd"),w],["tuas",t("tu"),u]].map(([id,name,s])=>
+    `<div class="cp${best===id?" best":""}"><div class="name"><span>${name}</span>${best===id?`<span class="tag">${t("best")}</span>`:""}</div>`+
+    `<div class="num">${s.est?"~":""}${s.mins}<small>${t("min")}</small></div>`+
+    `<div class="meta">${s.est?`<span class="est">${t("est")}</span>`:`${t("reps")(s.n)}${s.v?" · "+t("ver")(s.v):""} · <span class="trend ${s.tr>0?"up":s.tr<0?"down":""}">${s.tr>0?t("up"):s.tr<0?t("down"):t("flat")}</span>`}</div></div>`).join("");
+  const today=S.reports.filter(x=>x.at>=midnight()).length;
+  $("comm").innerHTML=t("comm")(today);
+  $("tCtx").textContent=`${t(S.dir)} · ${t(S.mode)}`;
+  const now=new Date(),hrs=[];
+  for(let i=0;i<12;i++){const d=new Date(now.getTime()+i*3600e3);hrs.push([d.getHours(),base("woodlands",S.dir,S.mode,d.getHours(),d.getDay())])}
+  const hm=Math.max(...hrs.map(h=>h[1])),nm=NORM[S.mode];
+  $("hrs").innerHTML=hrs.map(([h,m])=>`<div title="${m} min"><i class="${m<nm*.9?"lo":m>nm*1.5?"hi":""}" style="height:${Math.round(m/hm*100)}%"></i><span>${String(h).padStart(2,"0")}</span></div>`).join("");
+  $("hLeg").textContent=t("hLeg");
+  for(const b of $("tabs").children){const on=b.dataset.p===S.tab;b.setAttribute("aria-selected",on);$(b.dataset.p).hidden=!on}
+  renderCamFb();
+}
+
+// Cameras: LTA Traffic Images API (works when self-hosted)
+const CAMS={"2701":"Woodlands Causeway → Johor","2702":"Woodlands Checkpoint → BKE","2704":"Woodlands Flyover","4703":"Second Link at Tuas","4713":"Tuas Checkpoint","4712":"After Tuas West Rd"};
+let camsOk=false;
+function renderCamFb(){if(camsOk)return;$("camArea").innerHTML=`<div class="box">${t("camFb")} <a href="https://onemotoring.lta.gov.sg/content/onemotoring/home/driving/traffic_information/traffic-cameras/woodlands.html">${t("camLink")}</a></div>`}
+async function loadCams(){
+  try{
+    const r=await fetch("https://api.data.gov.sg/v1/transport/traffic-images");const j=await r.json();
+    const pick=((j.items&&j.items[0]&&j.items[0].cameras)||[]).filter(c=>CAMS[c.camera_id]&&/^https:\/\//.test(c.image));
+    if(!pick.length)return;
+    camsOk=true;const g=document.createElement("div");g.className="grid";
+    for(const c of pick){const f=document.createElement("figure"),i=document.createElement("img"),cap=document.createElement("figcaption");
+      i.src=c.image;i.alt=CAMS[c.camera_id];i.loading="lazy";cap.textContent=CAMS[c.camera_id]+" · "+new Date(c.timestamp).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});f.append(i,cap);g.append(f)}
+    $("camArea").replaceChildren(g);
+  }catch(e){}
+}
+
+// Reports
+function clean(o){const m=Number(o.mins),at=Number(o.at);if(!(m>=3&&m<=360&&at>0))return null;
+  if(!["woodlands","tuas"].includes(o.cp)||!["sg2my","my2sg"].includes(o.dir)||!["car","bike","bus"].includes(o.mode))return null;
+  return{cp:o.cp,dir:o.dir,mode:o.mode,mins:Math.round(m),at,src:o.src==="timer"?"timer":"manual",geo:o.geo==="ok"?"ok":"na",dev:/^[a-z0-9]{6,24}$/.test(o.dev||"")?o.dev:""}}
+function loadLocal(){if(!S.shared)S.reports=store.get("cw_reports",[]).map(clean).filter(Boolean)}
+let DEV=store.get("cw_dev","");if(!/^[a-z0-9]{6,24}$/.test(DEV)){DEV=(Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)).slice(0,16);store.set("cw_dev",DEV)}
+function limited(){const s=store.get("cw_sent",[]).filter(x=>Date.now()-x<864e5);if(s.length>=4)return t("limit");if(s.length&&Date.now()-Math.max(...s)<15*60e3)return t("cool");return""}
+const ZONES={woodlands:[1.4555,103.768],tuas:[1.362,103.628]};
+function km(a,b,c,d){const r=Math.PI/180,x=(d-b)*r*Math.cos((a+c)/2*r),y=(c-a)*r;return 6371*Math.hypot(x,y)}
+function where(cp){return new Promise(res=>{try{if(!navigator.geolocation)return res("na");
+  navigator.geolocation.getCurrentPosition(p=>{const z=ZONES[cp];res(km(p.coords.latitude,p.coords.longitude,z[0],z[1])<=5?"ok":"far")},()=>res("na"),{timeout:8000,maximumAge:120000})}catch(e){res("na")}})}
+async function save(cp,mins,src,geo,dir,mode){
+  const lim=limited();if(lim)return lim;
+  const rec={cp,dir:dir||S.dir,mode:mode||S.mode,mins:Math.round(mins),at:Date.now(),src,geo,dev:DEV};
+  store.set("cw_sent",[...store.get("cw_sent",[]).filter(x=>Date.now()-x<864e5),rec.at]);
+  S.last=rec;
+  if(S.db){try{await S.db.doc("crossings/"+rec.at+"-"+Math.random().toString(36).slice(2,8)).set(rec);return t("thanks")(rec.mins)}catch(e){}}
+  const loc=store.get("cw_reports",[]).filter(x=>Date.now()-x.at<7*864e5);loc.push(rec);store.set("cw_reports",loc);
+  if(!S.shared){S.reports=loc.map(clean).filter(Boolean);render()}
+  return t("thanks")(rec.mins)+" "+t("localOnly");
+}
+async function connect(){
+  try{if(!window.claude||!window.claude.use)return;const db=await claude.use("db");if(!db)return;S.db=db;
+    db.collection("crossings").onSnapshot(snap=>{S.shared=true;const cut=Math.min(midnight(),Date.now()-6*3600e3);
+      S.reports=snap.docs.map(d=>clean(d.data())).filter(x=>x&&x.at>=cut);render()},()=>{});
+  }catch(e){}
+}
+
+// UI: toast, sheet, dock timer
+let toastT=null;
+function toast(m){const el=$("toast");el.textContent=m;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true},4500)}
+function openSheet(){const w=stat("woodlands"),u=stat("tuas");$("tCp").value=w.mins<=u.mins?"woodlands":"tuas";$("scrim").hidden=false;$("startBtn").focus()}
+function closeSheet(){$("scrim").hidden=true}
+let tick=null;
+function showRun(){const run=store.get("cw_run",null);$("dIdle").hidden=!!run;$("dRun").hidden=!run;clearInterval(tick);
+  if(run){$("runAt").textContent=`${t("inQ")} · ${run.cp==="woodlands"?t("wd"):t("tu")}`;
+    const up=()=>{const s=Math.floor((Date.now()-run.start)/1000);$("clock").textContent=`${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`};up();tick=setInterval(up,1000)}}
+
+$("openSheet").addEventListener("click",()=>{const lim=limited();if(lim){toast(lim);return}openSheet()});
+$("scrim").addEventListener("click",e=>{if(e.target===$("scrim"))closeSheet()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("scrim").hidden)closeSheet()});
+$("startBtn").addEventListener("click",async()=>{
+  const start=Date.now(),cp=$("tCp").value;
+  store.set("cw_run",{start,cp,dir:S.dir,mode:S.mode,g0:"na"});closeSheet();showRun();
+  const g0=await where(cp);const run=store.get("cw_run",null);if(run&&run.start===start){run.g0=g0;store.set("cw_run",run)}});
+$("cancelBtn").addEventListener("click",()=>{store.set("cw_run",null);showRun()});
+$("doneBtn").addEventListener("click",async()=>{const run=store.get("cw_run",null);if(!run)return;const m=(Date.now()-run.start)/60e3;
+  store.set("cw_run",null);showRun();if(m<3||m>360){toast(t("bad"));return}
+  const g1=await where(run.cp);if(run.g0==="far"){toast(t("far"));return}
+  if(g1==="far"){store.set("cw_run",run);showRun();askEnd(run,true);return}
+  done(await save(run.cp,m,"timer",run.g0==="ok"&&g1==="ok"?"ok":"na",run.dir,run.mode))});
+$("mBtn").addEventListener("click",async()=>{const m=Number($("mMin").value);if(!(m>=3&&m<=360)){toast(t("bad"));return}
+  closeSheet();done(await save($("tCp").value,m,"manual","na"));$("mMin").value=""});
+
+$("langs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.lang=b.dataset.l;store.set("cw_lang",S.lang);render();showRun()});
+$("dirSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.dir=b.dataset.v;store.set("cw_dir",S.dir);render()});
+$("modeSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.mode=b.dataset.v;store.set("cw_mode",S.mode);render()});
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.tab=b.dataset.p;render()});
+
+// Share after a crossing
+function siteUrl(){if(SITE_URL)return SITE_URL;try{if(location.protocol==="https:"&&!/claude/.test(location.hostname))return location.origin+location.pathname}catch(e){}return ""}
+let shareText="";
+function done(msg){toast(msg);const r=S.last;S.last=null;if(r)openShare(r)}
+function openShare(r){
+  const u=siteUrl(),tm=new Date(r.at).toLocaleString(t("loc"),{weekday:"short",hour:"numeric",minute:"2-digit"});
+  shareText=t("shMsg")(r.cp==="woodlands"?t("wd"):t("tu"),t(r.dir),t(r.mode),r.mins,tm,u);
+  $("shPrev").textContent=shareText;
+  const e=encodeURIComponent;
+  $("shWa").href="https://wa.me/?text="+e(shareText);
+  $("shTg").href=u?"https://t.me/share/url?url="+e(u)+"&text="+e(shareText.replace(u,"").trim()):"https://t.me/share/url?url="+e(shareText);
+  $("shFb").hidden=!u;$("shFb").href="https://www.facebook.com/sharer/sharer.php?u="+e(u);
+  $("shMore").hidden=!(navigator.share);
+  $("shareScrim").hidden=false;
+}
+$("shCopy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(shareText);toast(t("copied"))}catch(e){const r=document.createRange();r.selectNodeContents($("shPrev"));const s=getSelection();s.removeAllRanges();s.addRange(r)}});
+$("shMore").addEventListener("click",async()=>{try{await navigator.share({text:shareText})}catch(e){}});
+$("shSkip").addEventListener("click",()=>{$("shareScrim").hidden=true});
+$("shareScrim").addEventListener("click",e=>{if(e.target===$("shareScrim")||e.target.closest("a"))$("shareScrim").hidden=true});
+
+// Forgotten timers: expire after 6h, ask "still in the queue?" when overdue
+const STALE=6*60,elapsedMin=run=>(Date.now()-run.start)/60e3;
+function estFor(run){const keep=[S.dir,S.mode];S.dir=run.dir||S.dir;S.mode=run.mode||S.mode;const m=stat(run.cp).mins;[S.dir,S.mode]=keep;return m}
+function askEnd(run,left){
+  const el=Math.floor(elapsedMin(run));
+  $("chkT").textContent=left?t("leftT"):t("chkT");
+  $("chkSub").textContent=left?t("leftSub"):t("chkSub")(t("hm")(Math.floor(el/60),el%60));
+  const opts=[];if(!left)opts.push(["still",t("still"),"pri"]);
+  for(const n of [15,30,60])if(el-n>=3)opts.push([n,t("ago")(n),""]);
+  opts.push(["del",t("discard"),"del"]);
+  $("chkOpts").replaceChildren(...opts.map(([v,l,c])=>{const b=document.createElement("button");b.textContent=l;if(c)b.className=c;b.dataset.v=v;return b}));
+  $("chkScrim").hidden=false;
+}
+$("chkOpts").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;const run=store.get("cw_run",null);$("chkScrim").hidden=true;if(!run)return;
+  const v=b.dataset.v;
+  if(v==="still"){run.snooze=Date.now()+45*60e3;store.set("cw_run",run);return}
+  store.set("cw_run",null);showRun();
+  if(v==="del"){toast(t("discarded"));return}
+  const m=elapsedMin(run)-Number(v);if(m<3||m>360){toast(t("bad"));return}
+  done(await save(run.cp,m,"manual","na",run.dir,run.mode))});
+function checkRun(){const run=store.get("cw_run",null);if(!run||!$("chkScrim").hidden)return;const el=elapsedMin(run);
+  if(el>STALE){store.set("cw_run",null);showRun();toast(t("expired"));return}
+  if(run.snooze&&Date.now()<run.snooze)return;
+  if(el>Math.max(120,2*estFor(run)))askEnd(run,false)}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkRun()});
+setInterval(checkRun,60e3);
+
+loadLocal();render();showRun();loadCams();connect();checkRun();
+setInterval(render,60e3);
+}
+</script>
+</body>
+</html>
