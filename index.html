@@ -242,6 +242,8 @@ footer li{margin-bottom:6px}
 {
 // Set this to your live site address once hosted, e.g. "https://yourname.github.io/jalanlah/"
 const SITE_URL="";
+// Shared database (Supabase). The publishable key is meant to be public: security rules on the server limit it to adding and reading crossings.
+const SUPA={url:"https://nismowsfveyhifbuickx.supabase.co",key:"sb_publishable_n4GH3Dj-0V523ddK_qd17g_7EX22XlW"};
 const T={
 en:{sg2my:"SG → JB",my2sg:"JB → SG",car:"Car",bike:"Bike",bus:"Bus",wd:"Woodlands",tu:"Tuas",wdF:"Woodlands Causeway",tuF:"Tuas Second Link",
 go:n=>`Go ${n}`,same:"Both about the same",why:a=>`${a} min faster right now`,whySame:"Pick the nearer one",
@@ -393,12 +395,28 @@ async function save(cp,mins,src,geo,dir,mode){
   const rec={cp,dir:dir||S.dir,mode:mode||S.mode,mins:Math.round(mins),at:Date.now(),src,geo,dev:DEV};
   store.set("cw_sent",[...store.get("cw_sent",[]).filter(x=>Date.now()-x<864e5),rec.at]);
   S.last=rec;
+  if(S.supa){try{
+    const r=await fetch(SUPA.url+"/rest/v1/crossings",{method:"POST",headers:{apikey:SUPA.key,"Content-Type":"application/json",Prefer:"return=minimal"},
+      body:JSON.stringify({cp:rec.cp,dir:rec.dir,mode:rec.mode,mins:rec.mins,src:rec.src,geo:rec.geo,dev:rec.dev})});
+    if(r.ok){supaLoad();return t("thanks")(rec.mins)}
+    const msg=(await r.text())||"";S.last=null;
+    if(/daily limit/.test(msg))return t("limit");if(/too soon/.test(msg))return t("cool");
+    S.last=rec;
+  }catch(e){}}
   if(S.db){try{await S.db.doc("crossings/"+rec.at+"-"+Math.random().toString(36).slice(2,8)).set(rec);return t("thanks")(rec.mins)}catch(e){}}
   const loc=store.get("cw_reports",[]).filter(x=>Date.now()-x.at<7*864e5);loc.push(rec);store.set("cw_reports",loc);
   if(!S.shared){S.reports=loc.map(clean).filter(Boolean);render()}
   return t("thanks")(rec.mins)+" "+t("localOnly");
 }
+async function supaLoad(){
+  const cut=new Date(Math.min(midnight(),Date.now()-6*3600e3)).toISOString();
+  const r=await fetch(SUPA.url+"/rest/v1/crossings?select=cp,dir,mode,mins,src,geo,dev,at&at=gte."+encodeURIComponent(cut)+"&order=at.desc&limit=3000",{headers:{apikey:SUPA.key}});
+  if(!r.ok)throw new Error("supabase "+r.status);
+  const j=await r.json();S.supa=true;S.shared=true;
+  S.reports=j.map(x=>clean({...x,at:Date.parse(x.at)})).filter(Boolean);render();
+}
 async function connect(){
+  try{await supaLoad();setInterval(()=>{if(!document.hidden)supaLoad().catch(()=>{})},60e3);return}catch(e){}
   try{if(!window.claude||!window.claude.use)return;const db=await claude.use("db");if(!db)return;S.db=db;
     db.collection("crossings").onSnapshot(snap=>{S.shared=true;const cut=Math.min(midnight(),Date.now()-6*3600e3);
       S.reports=snap.docs.map(d=>clean(d.data())).filter(x=>x&&x.at>=cut);render()},()=>{});
