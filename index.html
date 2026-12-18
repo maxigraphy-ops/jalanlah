@@ -72,7 +72,7 @@ header{padding:14px 0 6px}
 .cps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
 .cp{background:var(--card);border-radius:18px;padding:14px 16px;border:2px solid var(--line)}
 .cp.best{border:3px solid var(--go);padding:13px 15px}
-.cp .name{font-weight:600;font-size:15px;display:flex;justify-content:space-between;gap:6px;align-items:center}
+.cp .name{font-weight:600;font-size:15px;display:flex;justify-content:space-between;gap:4px 6px;align-items:center;flex-wrap:wrap}
 .tag{background:var(--go);color:#fff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
 .num{font-size:clamp(46px,13vw,60px);font-weight:800;letter-spacing:-.02em;margin-top:6px}
 .num small{font-size:17px;font-weight:700;margin-left:3px}
@@ -81,12 +81,19 @@ header{padding:14px 0 6px}
 .trend.up{color:var(--red);font-weight:600}.trend.down{color:var(--go);font-weight:600}
 .comm{text-align:center;margin:14px 0 0;font-size:13px;color:var(--mut)}
 .comm b{color:var(--ink)}
+.busbox h2{font-size:20px;margin:18px 0 8px}
+.bp{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 14px;margin-top:10px}
+.bph{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline}
+.lvl{font-size:13px;color:var(--mut)}.lvl.l1{color:var(--go)}.lvl.l2{color:#b86e00}.lvl.l3{color:var(--red)}
+.qbtn{display:flex;gap:6px;flex-wrap:wrap}.qbtn button{flex:1;min-width:0;background:var(--seg);font-weight:600;font-size:14px;padding:0 8px;border-radius:10px}
+.bp details summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-weight:600;font-size:14px}.bp ul{margin:0 0 6px;padding-left:18px;font-size:14px}
 </style>
 <section class="answer">
   <div class="wrap">
     <div class="verdict"><h1 id="verdict">…</h1><p id="why"></p></div>
     <div class="cps" id="cps"></div>
     <p class="comm" id="comm"></p>
+    <div id="busBox" class="busbox" hidden></div>
   </div>
 </section>
 
@@ -169,6 +176,7 @@ footer li{margin-bottom:6px}
   <div class="in" id="dIdle"><button class="cta" id="openSheet" data-i="cta">⏱ I'm in the queue</button></div>
   <div class="in" id="dRun" hidden>
     <div class="clock"><span id="clock">00:00</span><small id="runAt"></small></div>
+    <button class="ok" id="boardBtn" data-i="board" hidden>🚌 On the bus</button>
     <button class="ok" id="doneBtn" data-i="done">Cleared!</button>
     <button class="x" id="cancelBtn" aria-label="Cancel">✕</button>
   </div>
@@ -195,6 +203,9 @@ footer li{margin-bottom:6px}
     <label for="tCp" data-i="via">Checkpoint</label>
     <select id="tCp"><option value="woodlands" data-i="wdF">Woodlands Causeway</option><option value="tuas" data-i="tuF">Tuas Second Link</option></select>
     <p class="mut" id="tCtx" style="margin:6px 0 0"></p>
+    <label for="tBp" id="bpLab" data-i="boardAt" style="margin-top:12px" hidden>Boarding at</label>
+    <select id="tBp" hidden></select>
+    <p id="tDet" style="margin:10px 0 0;font-weight:600;font-size:14px"></p>
     <div class="tips" id="tips">
       <p class="warn" data-i="tip1">Never tap while driving. Let a passenger do it.</p>
       <p data-i="tip2">Only time crossings you really make.</p>
@@ -461,7 +472,7 @@ function render(){
   $("cps").innerHTML=[["woodlands",t("wd"),w],["tuas",t("tu"),u]].map(([id,name,s])=>
     `<div class="cp${best===id?" best":""}"><div class="name"><span>${name}</span>${best===id?`<span class="tag">${t("best")}</span>`:""}</div>`+
     `<div class="num">${s.est?"~":""}${s.mins}<small>${t("min")}</small></div>`+
-    `<div class="meta">${s.est?`<span class="est">${t("est")}</span>`:`${t("reps")(s.n)}${s.v?" · "+t("ver")(s.v):""} · <span class="trend ${s.tr>0?"up":s.tr<0?"down":""}">${s.tr>0?t("up"):s.tr<0?t("down"):t("flat")}</span>`}</div></div>`).join("");
+    `${S.mode==="bus"?`<div class="meta">${t("afterBoard")}</div>`:""}<div class="meta">${s.est?`<span class="est">${t("est")}</span>`:`${t("reps")(s.n)}${s.v?" · "+t("ver")(s.v):""} · <span class="trend ${s.tr>0?"up":s.tr<0?"down":""}">${s.tr>0?t("up"):s.tr<0?t("down"):t("flat")}</span>`}</div></div>`).join("");
   const today=S.supa&&Number.isFinite(S.todayCount)?S.todayCount:S.reports.filter(x=>x.at>=midnight()).length;
   $("comm").innerHTML=t("comm")(today);
   $("tCtx").textContent=`${t(S.dir)} · ${t(S.mode)}`;
@@ -471,7 +482,7 @@ function render(){
   $("hrs").innerHTML=hrs.map(([h,m])=>`<div title="${m} min"><i class="${m<nm*.9?"lo":m>nm*1.5?"hi":""}" style="height:${Math.round(m/hm*100)}%"></i><span>${String(h).padStart(2,"0")}</span></div>`).join("");
   $("hLeg").textContent=t("hLeg");
   for(const b of $("tabs").children){const on=b.dataset.p===S.tab;b.setAttribute("aria-selected",on);$(b.dataset.p).hidden=!on}
-  renderCamFb();
+  renderCamFb();renderBus();
 }
 
 // Cameras: LTA Traffic Images API (works when self-hosted)
@@ -508,7 +519,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&(!camsOk|
 // Reports
 function clean(o){const m=Number(o.mins),at=Number(o.at);if(!(m>=3&&m<=360&&at>0))return null;
   if(!["woodlands","tuas"].includes(o.cp)||!["sg2my","my2sg"].includes(o.dir)||!["car","bike","bus"].includes(o.mode))return null;
-  return{cp:o.cp,dir:o.dir,mode:o.mode,mins:Math.round(m),at,src:o.src==="timer"?"timer":"manual",geo:o.geo==="ok"?"ok":"na",dev:/^[a-z0-9]{6,24}$/.test(o.dev||"")?o.dev:""}}
+  return{cp:o.cp,dir:o.dir,mode:o.mode,mins:Math.round(m),at,src:o.src==="timer"?"timer":"manual",geo:o.geo==="ok"?"ok":"na",dev:/^[a-z0-9]{6,24}$/.test(o.dev||"")?o.dev:"",bp:["kranji","queen","wdlint","jbs","larkin","other"].includes(o.bp)?o.bp:null,board:Number.isFinite(Number(o.board_mins??o.board))&&(o.board_mins??o.board)!==null?Math.round(Number(o.board_mins??o.board)):null}}
 function loadLocal(){if(!S.shared)S.reports=store.get("cw_reports",[]).map(clean).filter(Boolean)}
 let DEV=store.get("cw_dev","");if(!/^[a-z0-9]{6,24}$/.test(DEV)){DEV=(Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)).slice(0,16);store.set("cw_dev",DEV)}
 function limited(){const s=store.get("cw_sent",[]).filter(x=>Date.now()-x<864e5);if(s.length>=4)return t("limit");if(s.length&&Date.now()-Math.max(...s)<15*60e3)return t("cool");return""}
@@ -523,7 +534,7 @@ async function sendRec(rec){
   try{
     const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),10000);
     const r=await fetch(SUPA.url+"/rest/v1/crossings",{method:"POST",signal:ctl.signal,headers:{apikey:SUPA.key,"Content-Type":"application/json",Prefer:"return=minimal"},
-      body:JSON.stringify({cp:rec.cp,dir:rec.dir,mode:rec.mode,mins:rec.mins,src:rec.src,geo:rec.geo,dev:rec.dev,at:new Date(rec.at).toISOString()})});
+      body:JSON.stringify({cp:rec.cp,dir:rec.dir,mode:rec.mode,mins:rec.mins,src:rec.src,geo:rec.geo,dev:rec.dev,at:new Date(rec.at).toISOString(),bp:rec.bp||null,board_mins:Number.isFinite(rec.board)?rec.board:null})});
     clearTimeout(tm);
     if(r.ok)return"ok";
     const msg=(await r.text())||"";
@@ -542,9 +553,9 @@ async function flushQueue(){
   }finally{flushing=false}
 }
 window.addEventListener("online",()=>flushQueue());
-async function save(cp,mins,src,geo,dir,mode){
+async function save(cp,mins,src,geo,dir,mode,extra){
   const lim=limited();if(lim)return lim;
-  const rec={cp,dir:dir||S.dir,mode:mode||S.mode,mins:Math.round(mins),at:Date.now(),src,geo,dev:DEV};
+  const rec={cp,dir:dir||S.dir,mode:mode||S.mode,mins:Math.round(mins),at:Date.now(),src,geo,dev:DEV,bp:extra&&extra.bp||null,board:extra&&Number.isFinite(extra.board)?Math.round(extra.board):null};
   S.last=rec;
   if(SUPA_ON){
     const res=await sendRec(rec);
@@ -561,13 +572,13 @@ async function save(cp,mins,src,geo,dir,mode){
 // Live numbers: only the last 90 minutes are downloaded, plus a count for today
 async function supaLoad(){
   const cut=new Date(Date.now()-90*60e3).toISOString(),H={apikey:SUPA.key};
-  const r=await fetch(SUPA.url+"/rest/v1/crossings?select=cp,dir,mode,mins,src,geo,dev,at&at=gte."+encodeURIComponent(cut)+"&order=at.desc&limit=1000",{headers:H});
+  const r=await fetch(SUPA.url+"/rest/v1/crossings?select=cp,dir,mode,mins,src,geo,dev,at,bp,board_mins&at=gte."+encodeURIComponent(cut)+"&order=at.desc&limit=1000",{headers:H});
   if(!r.ok)throw new Error("supabase "+r.status);
   const j=await r.json();S.supa=true;S.shared=true;
   S.reports=j.map(x=>clean({...x,at:Date.parse(x.at)})).filter(Boolean);
   try{const c=await fetch(SUPA.url+"/rest/v1/crossings?select=id&at=gte."+encodeURIComponent(new Date(midnight()).toISOString()),{headers:{...H,Prefer:"count=exact",Range:"0-0"}});
     const cr=c.headers.get("content-range");const n=cr&&Number(cr.split("/")[1]);if(Number.isFinite(n))S.todayCount=n}catch(e){}
-  render();
+  render();loadQueue();
 }
 async function connect(){
   if(SUPA_ON){flushQueue();setInterval(()=>{if(!document.hidden){flushQueue();supaLoad().catch(()=>{})}},60e3);document.addEventListener("visibilitychange",()=>{if(!document.hidden){flushQueue();supaLoad().catch(()=>{})}})}
@@ -578,29 +589,156 @@ async function connect(){
   }catch(e){}
 }
 
+// ---------- Bus mode + location auto-detect ----------
+// Boarding points (approximate centres). Boarding zone radius 0.5 km for detection, 1 km for the start check.
+const BPS={
+  kranji:{dir:"sg2my",cp:"woodlands",ll:[1.4251,103.7620]},
+  queen:{dir:"sg2my",cp:"woodlands",ll:[1.3007,103.8556]},
+  wdlint:{dir:"sg2my",cp:"woodlands",ll:[1.4368,103.7866]},
+  jbs:{dir:"my2sg",cp:"woodlands",ll:[1.4628,103.7646]},
+  larkin:{dir:"my2sg",cp:"woodlands",ll:[1.4962,103.7432]}
+};
+// Each side of each crossing, used to work out checkpoint and direction
+const SIDES=[
+  {cp:"woodlands",dir:"sg2my",ll:[1.4453,103.7690],r:3},
+  {cp:"woodlands",dir:"my2sg",ll:[1.4636,103.7646],r:3},
+  {cp:"tuas",dir:"sg2my",ll:[1.3487,103.6363],r:4},
+  {cp:"tuas",dir:"my2sg",ll:[1.3730,103.6200],r:4}
+];
+const BPN={
+  en:{kranji:"Kranji MRT",queen:"Queen Street (Bugis)",wdlint:"Woodlands Interchange",jbs:"JB Sentral",larkin:"Larkin Sentral",other:"Other / already at checkpoint"},
+  zh:{kranji:"克兰芝地铁站",queen:"皇后街车站（武吉士）",wdlint:"兀兰转换站",jbs:"新山中央车站 JB Sentral",larkin:"拉庆车站 Larkin",other:"其他 / 已在关卡"},
+  ms:{kranji:"MRT Kranji",queen:"Queen Street (Bugis)",wdlint:"Pertukaran Woodlands",jbs:"JB Sentral",larkin:"Larkin Sentral",other:"Lain-lain / sudah di pusat pemeriksaan"}
+};
+const bpName=id=>(BPN[S.lang]||BPN.en)[id]||id;
+// Route info (checked 18 Dec 2026 against landtransportguru.net cross-border listings)
+const ROUTES={
+  kranji:{en:["CW1 → JB CIQ","170X → JB Sentral","170 → Larkin (stop 45131, opposite Kranji Stn)"],
+          zh:["CW1 → 新山关卡 JB CIQ","170X → 新山中央车站","170 → 拉庆（车站 45131，克兰芝站对面）"],
+          ms:["CW1 → JB CIQ","170X → JB Sentral","170 → Larkin (hentian 45131, bertentangan Stn Kranji)"]},
+  queen:{en:["CW2 → JB CIQ (the only 24-hour cross-border route)","170 → Larkin (red-plate buses go to Larkin)"],
+          zh:["CW2 → 新山关卡（唯一24小时的跨境巴士）","170 → 拉庆（红色车牌开往拉庆）"],
+          ms:["CW2 → JB CIQ (satu-satunya laluan rentas sempadan 24 jam)","170 → Larkin (bas plat merah ke Larkin)"]},
+  wdlint:{en:["950 → JB Sentral (via Marsling MRT)"],zh:["950 → 新山中央车站（经马西岭地铁站）"],ms:["950 → JB Sentral (melalui MRT Marsling)"]},
+  jbs:{en:["CW2 → Queen Street (24 hours)","CW1 → Kranji MRT","170X → Kranji MRT","950 → Woodlands Interchange"],
+       zh:["CW2 → 皇后街（24小时）","CW1 → 克兰芝地铁站","170X → 克兰芝地铁站","950 → 兀兰转换站"],
+       ms:["CW2 → Queen Street (24 jam)","CW1 → MRT Kranji","170X → MRT Kranji","950 → Pertukaran Woodlands"]},
+  larkin:{en:["170 → Queen Street (white-plate buses go to Queen Street)","RM2 facilities charge when boarding at Larkin"],
+          zh:["170 → 皇后街（白色车牌开往皇后街）","在拉庆上车需付 RM2 设施费"],
+          ms:["170 → Queen Street (bas plat putih ke Queen Street)","Caj kemudahan RM2 bila naik di Larkin"]}
+};
+Object.assign(T.en,{busQ:"Bus queues",b1:"Short",b2:"Long",b3:"Very long",board:"🚌 On the bus",boardAt:"Boarding at",detecting:"📍 Finding where you are…",detected:x=>`📍 Detected: ${x}`,notDetected:"Couldn't detect your location. Please choose below.",
+  waitBoard:(m,n)=>`~${m} min to board (${n} timed)`,lv1:"Short queue",lv2:"Long queue",lv3:"Very long queue",qAgo:(n,m)=>`${n} report${n==1?"":"s"}, ${m} min ago`,noInfo:"No reports yet",
+  howQ:"How's the queue here?",qThanks:"Thanks! Queue report added.",qCool:"You just reported this stop. Try again in a few minutes.",routes:"Buses from here",
+  checked:"Routes last checked 18 Dec 2026 and can change. Check the operator:",inBusQ:"In bus queue",onBus:"On the bus",afterBoard:"from boarding to cleared"});
+Object.assign(T.zh,{busQ:"巴士排队情况",b1:"人少",b2:"人多",b3:"非常多",board:"🚌 上车了",boardAt:"上车地点",detecting:"📍 正在定位…",detected:x=>`📍 已定位：${x}`,notDetected:"无法定位，请在下面选择。",
+  waitBoard:(m,n)=>`排队上车约 ${m} 分钟（${n} 人计时）`,lv1:"人少",lv2:"人多",lv3:"非常多人",qAgo:(n,m)=>`${n} 条回报，${m} 分钟前`,noInfo:"还没有回报",
+  howQ:"这里排队情况如何？",qThanks:"谢谢！已加入排队回报。",qCool:"你刚回报过这个车站，请几分钟后再试。",routes:"这里的巴士",
+  checked:"路线于2026年12月18日核对，可能会变动。请查看巴士公司：",inBusQ:"排队等巴士",onBus:"在巴士上",afterBoard:"从上车到过关"});
+Object.assign(T.ms,{busQ:"Barisan bas",b1:"Pendek",b2:"Panjang",b3:"Sangat panjang",board:"🚌 Dah naik bas",boardAt:"Naik di",detecting:"📍 Mencari lokasi anda…",detected:x=>`📍 Dikesan: ${x}`,notDetected:"Lokasi tidak dapat dikesan. Sila pilih di bawah.",
+  waitBoard:(m,n)=>`~${m} min untuk naik (${n} direkod)`,lv1:"Barisan pendek",lv2:"Barisan panjang",lv3:"Barisan sangat panjang",qAgo:(n,m)=>`${n} laporan, ${m} min lalu`,noInfo:"Belum ada laporan",
+  howQ:"Bagaimana barisan di sini?",qThanks:"Terima kasih! Laporan barisan ditambah.",qCool:"Anda baru melapor hentian ini. Cuba lagi beberapa minit lagi.",routes:"Bas dari sini",
+  checked:"Laluan disemak 18 Dis 2026 dan boleh berubah. Semak pengendali:",inBusQ:"Beratur bas",onBus:"Dalam bas",afterBoard:"dari naik bas hingga lepas"});
+
+function getPos(){return new Promise(res=>{try{if(!navigator.geolocation)return res(null);
+  navigator.geolocation.getCurrentPosition(p=>res([p.coords.latitude,p.coords.longitude]),()=>res(null),{timeout:8000,maximumAge:60000})}catch(e){res(null)}})}
+const dist=(p,ll)=>km(p[0],p[1],ll[0],ll[1]);
+// Work out checkpoint, direction and (for buses) boarding point from a location
+function detectFrom(p){
+  if(!p)return null;
+  for(const [id,b] of Object.entries(BPS)){
+    if(dist(p,b.ll)<=0.5&&!(id==="jbs"&&S.mode!=="bus"))return{cp:b.cp,dir:b.dir,bp:id,mode:"bus"};
+  }
+  let best=null;for(const s of SIDES){const d=dist(p,s.ll);if(d<=s.r&&(!best||d<best.d))best={...s,d}}
+  return best?{cp:best.cp,dir:best.dir}:null;
+}
+// Start check: at the boarding point (1 km) for buses that board before the checkpoint, else near the crossing (5 km)
+function startCheck(run,p){if(!p)return"na";
+  if(run.bp&&run.bp!=="other"&&BPS[run.bp])return dist(p,BPS[run.bp].ll)<=1?"ok":"far";
+  return dist(p,ZONES[run.cp])<=5?"ok":"far"}
+function fillBp(sel){const ids=Object.keys(BPS).filter(k=>BPS[k].dir===S.dir).concat("other");
+  $("tBp").innerHTML=ids.map(k=>`<option value="${k}">${bpName(k)}</option>`).join("");
+  $("tBp").value=ids.includes(sel)?sel:ids[0];
+  const bus=S.mode==="bus";$("tBp").hidden=!bus;$("bpLab").hidden=!bus}
+let lastFix=null;
+async function detectIntoSheet(){
+  $("tDet").textContent=t("detecting");
+  const p=await getPos();lastFix=p?{p,at:Date.now()}:null;
+  const d=detectFrom(p);
+  if(!d){$("tDet").textContent=p?"":t("notDetected");return}
+  let changed=false;
+  if(d.dir!==S.dir){S.dir=d.dir;store.set("cw_dir",S.dir);changed=true}
+  if(d.mode&&d.mode!==S.mode){S.mode=d.mode;store.set("cw_mode",S.mode);changed=true}
+  if(changed)render();
+  $("tCp").value=d.cp;fillBp(d.bp||$("tBp").value);
+  $("tCtx").textContent=`${t(S.dir)} · ${t(S.mode)}`;
+  $("tDet").textContent=t("detected")(`${d.bp?bpName(d.bp)+" · ":""}${d.cp==="woodlands"?t("wd"):t("tu")} · ${t(S.dir)}`);
+}
+// Quick bus-queue reports (Short / Long / Very long)
+S.queue=[];
+async function loadQueue(){
+  if(!SUPA_ON)return;
+  try{const r=await fetch(SUPA.url+"/rest/v1/bus_queue?select=bp,level,at&at=gte."+encodeURIComponent(new Date(Date.now()-45*60e3).toISOString())+"&order=at.desc&limit=500",{headers:{apikey:SUPA.key}});
+    if(!r.ok)return;const j=await r.json();
+    S.queue=j.map(x=>({bp:String(x.bp),level:Number(x.level),at:Date.parse(x.at)})).filter(x=>BPS[x.bp]&&x.level>=1&&x.level<=3&&x.at>0);renderBus()}catch(e){}
+}
+async function reportQueue(bp,level){
+  const sent=store.get("cw_qsent",{});if(sent[bp]&&Date.now()-sent[bp]<10*60e3){toast(t("qCool"));return}
+  if(SUPA_ON){try{const r=await fetch(SUPA.url+"/rest/v1/bus_queue",{method:"POST",headers:{apikey:SUPA.key,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({bp,level,dev:DEV})});
+      if(!r.ok){const m=await r.text();toast(/too soon/.test(m)?t("qCool"):/daily|network|busy/.test(m)?t("busy"):t("bad"));return}}catch(e){toast(t("busy"));return}}
+  else S.queue.unshift({bp,level,at:Date.now()});
+  sent[bp]=Date.now();store.set("cw_qsent",sent);toast(t("qThanks"));loadQueue();renderBus();
+}
+function renderBus(){
+  const box=$("busBox");if(!box)return;
+  if(S.mode!=="bus"){box.hidden=true;return}box.hidden=false;
+  const now=Date.now(),ids=Object.keys(BPS).filter(k=>BPS[k].dir===S.dir);
+  box.innerHTML=`<h2>${t("busQ")}</h2>`+ids.map(id=>{
+    const waits=pool(S.reports.filter(x=>x.mode==="bus"&&x.bp===id&&Number.isFinite(x.board)&&now-x.at<90*60e3).map(x=>({...x,mins:Math.max(x.board,1)})));
+    const q=S.queue.filter(x=>x.bp===id&&now-x.at<45*60e3);
+    let status=t("noInfo"),lvl=0;
+    if(waits.length){status=t("waitBoard")(wmed(waits),waits.length)}
+    if(q.length){const recent=q.slice(0,5);lvl=Math.round(recent.reduce((a,x)=>a+x.level,0)/recent.length);
+      const qs=`${t("lv"+lvl)} · ${t("qAgo")(q.length,Math.max(1,Math.round((now-q[0].at)/60e3)))}`;status=waits.length?status+" · "+qs:qs}
+    const r=(ROUTES[id]||{})[S.lang]||(ROUTES[id]||{}).en||[];
+    return `<div class="bp"><div class="bph"><b>${bpName(id)}</b><span class="lvl l${lvl}">${status}</span></div>
+      <p class="mut" style="margin:6px 0">${t("howQ")}</p>
+      <div class="qbtn">${[1,2,3].map(l=>`<button data-bp="${id}" data-l="${l}" class="l${l}">${t("b"+l)}</button>`).join("")}</div>
+      <details><summary>${t("routes")}</summary><ul>${r.map(x=>`<li>${x}</li>`).join("")}</ul>
+      <p class="mut">${t("checked")} <a href="https://www.causewaylink.com.my/">Causeway Link</a> · <a href="https://www.sbstransit.com.sg/">SBS Transit</a></p></details></div>`}).join("");
+}
+document.addEventListener("click",e=>{const b=e.target.closest("#busBox .qbtn button");if(b)reportQueue(b.dataset.bp,Number(b.dataset.l))});
+
 // UI: toast, sheet, dock timer
 let toastT=null;
 function toast(m){const el=$("toast");el.textContent=m;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true},4500)}
-function openSheet(){const w=stat("woodlands"),u=stat("tuas");$("tCp").value=w.mins<=u.mins?"woodlands":"tuas";$("scrim").hidden=false;$("startBtn").focus()}
+function openSheet(){const w=stat("woodlands"),u=stat("tuas");$("tCp").value=w.mins<=u.mins?"woodlands":"tuas";fillBp(store.get("cw_bp",""));$("tCtx").textContent=`${t(S.dir)} · ${t(S.mode)}`;$("scrim").hidden=false;$("startBtn").focus();detectIntoSheet()}
 function closeSheet(){$("scrim").hidden=true}
 let tick=null;
 function showRun(){const run=store.get("cw_run",null);$("dIdle").hidden=!!run;$("dRun").hidden=!run;clearInterval(tick);
-  if(run){$("runAt").textContent=`${t("inQ")} · ${run.cp==="woodlands"?t("wd"):t("tu")}`;
-    const up=()=>{const s=Math.floor((Date.now()-run.start)/1000);$("clock").textContent=`${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`};up();tick=setInterval(up,1000)}}
+  if(run){const q=run.stage==="queue";$("boardBtn").hidden=!q;$("doneBtn").hidden=q;
+    $("runAt").textContent=q?`${t("inBusQ")} · ${bpName(run.bp)}`:run.stage==="onbus"?`${t("onBus")} · ${run.cp==="woodlands"?t("wd"):t("tu")}`:`${t("inQ")} · ${run.cp==="woodlands"?t("wd"):t("tu")}`;
+    const from=run.stage==="onbus"&&run.boardAt?run.boardAt:run.start;
+    const up=()=>{const s=Math.floor((Date.now()-from)/1000);$("clock").textContent=`${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`};up();tick=setInterval(up,1000)}}
 
 $("openSheet").addEventListener("click",()=>{const lim=limited();if(lim){toast(lim);return}openSheet()});
 $("scrim").addEventListener("click",e=>{if(e.target===$("scrim"))closeSheet()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("scrim").hidden)closeSheet()});
 $("startBtn").addEventListener("click",async()=>{
-  const start=Date.now(),cp=$("tCp").value;
-  store.set("cw_run",{start,cp,dir:S.dir,mode:S.mode,g0:"na"});closeSheet();showRun();
-  const g0=await where(cp);const run=store.get("cw_run",null);if(run&&run.start===start){run.g0=g0;store.set("cw_run",run)}});
+  const start=Date.now(),cp=$("tCp").value,bus=S.mode==="bus",bp=bus?$("tBp").value:null;
+  if(bp)store.set("cw_bp",bp);
+  const run0={start,cp,dir:S.dir,mode:S.mode,bp,stage:bus&&bp&&bp!=="other"?"queue":"go",g0:"na"};
+  store.set("cw_run",run0);closeSheet();showRun();
+  const p=lastFix&&Date.now()-lastFix.at<120e3?lastFix.p:await getPos();
+  const run=store.get("cw_run",null);if(run&&run.start===start){run.g0=startCheck(run,p);store.set("cw_run",run)}});
+$("boardBtn").addEventListener("click",()=>{const run=store.get("cw_run",null);if(!run)return;run.boardAt=Date.now();run.stage="onbus";store.set("cw_run",run);showRun()});
 $("cancelBtn").addEventListener("click",()=>{store.set("cw_run",null);showRun()});
-$("doneBtn").addEventListener("click",async()=>{const run=store.get("cw_run",null);if(!run)return;const m=(Date.now()-run.start)/60e3;
+$("doneBtn").addEventListener("click",async()=>{const run=store.get("cw_run",null);if(!run)return;const m=(Date.now()-(run.boardAt||run.start))/60e3;
+  const extra=run.mode==="bus"?{bp:run.bp,board:run.boardAt?(run.boardAt-run.start)/60e3:null}:null;
   store.set("cw_run",null);showRun();if(m<3||m>360){toast(t("bad"));return}
   const g1=await where(run.cp);if(run.g0==="far"){toast(t("far"));return}
   if(g1==="far"){store.set("cw_run",run);showRun();askEnd(run,true);return}
-  done(await save(run.cp,m,"timer",run.g0==="ok"&&g1==="ok"?"ok":"na",run.dir,run.mode))});
+  done(await save(run.cp,m,"timer",run.g0==="ok"&&g1==="ok"?"ok":"na",run.dir,run.mode,extra))});
 $("mBtn").addEventListener("click",async()=>{const m=Number($("mMin").value);if(!(m>=3&&m<=360)){toast(t("bad"));return}
   closeSheet();done(await save($("tCp").value,m,"manual","na"));$("mMin").value=""});
 
