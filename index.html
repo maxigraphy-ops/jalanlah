@@ -127,6 +127,9 @@ footer details summary{cursor:pointer;font-weight:600;min-height:44px;display:fl
 footer h2{font-size:22px;margin:4px 0 8px}
 footer h2 span{color:var(--go)}
 footer ul{padding-left:18px;margin:10px 0}
+footer h3{font-size:17px;margin:18px 0 4px;font-family:Archivo,Inter,sans-serif}
+footer p{margin:8px 0}
+.faq{border-top:1px solid var(--line)}.faq summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;padding:6px 0}.faq p{margin:0 0 12px;color:var(--mut)}
 footer li{margin-bottom:6px}
 </style>
 <footer>
@@ -134,13 +137,19 @@ footer li{margin-bottom:6px}
     <details>
       <summary data-i="about">About JalanLah</summary>
       <h2><span data-i="mA">Built by the community,</span> <span data-i="mB" style="color:inherit">for the community.</span></h2>
-      <p data-i="mLead" style="margin:0">Every number here comes from commuters timing their own crossing. No ads, no sponsors.</p>
+      <p data-i="mLead" style="margin:0"></p>
       <ul>
-        <li data-i="p1">Share honestly: only time crossings you really make.</li>
-        <li data-i="p2">Never tap while driving. Let a passenger do it.</li>
-        <li data-i="p3">Have your passport or QR code ready at the counter.</li>
-        <li data-i="p4">Pay it forward: time your queue next time.</li>
+        <li data-i="p1"></li><li data-i="p2"></li><li data-i="p3"></li><li data-i="p4"></li>
       </ul>
+      <h2 data-i="sTitle" style="margin-top:22px"></h2>
+      <p data-i="st1"></p><p data-i="st2"></p><p data-i="st3" style="font-weight:600"></p>
+      <h3 data-i="hHow"></h3><ul><li data-i="hw1"></li><li data-i="hw2"></li><li data-i="hw3"></li></ul>
+      <h3 data-i="hTrust"></h3><ul><li data-i="tr1"></li><li data-i="tr2"></li><li data-i="tr3"></li><li data-i="tr4"></li></ul>
+      <h3 data-i="hNot"></h3><p data-i="notP"></p>
+      <h3 data-i="hDeal"></h3><p data-i="dealP"></p>
+      <p data-i="sign" style="font-style:italic;color:var(--mut)"></p>
+      <h2 data-i="hFaq" style="margin-top:22px"></h2>
+      <details class="faq"><summary data-i="q1"></summary><p data-i="a1"></p></details><details class="faq"><summary data-i="q2"></summary><p data-i="a2"></p></details><details class="faq"><summary data-i="q3"></summary><p data-i="a3"></p></details><details class="faq"><summary data-i="q4"></summary><p data-i="a4"></p></details><details class="faq"><summary data-i="q5"></summary><p data-i="a5"></p></details><details class="faq"><summary data-i="q6"></summary><p data-i="a6"></p></details><details class="faq"><summary data-i="q7"></summary><p data-i="a7"></p></details><details class="faq"><summary data-i="q8"></summary><p data-i="a8"></p></details><details class="faq"><summary data-i="q9"></summary><p data-i="a9"></p></details><details class="faq"><summary data-i="q10"></summary><p data-i="a10"></p></details>
     </details>
     <p class="mut" data-i="foot">Free · No ads · Cameras: LTA / data.gov.sg</p>
   </div>
@@ -250,7 +259,7 @@ go:n=>`Go ${n}`,same:"Both about the same",why:a=>`${a} min faster right now`,wh
 min:"min",est:"estimate",reps:n=>`${n} report${n==1?"":"s"}`,ver:n=>`${n} verified`,up:"▲ worse",down:"▼ easing",flat:"steady",best:"Best now",
 comm:n=>`Built by the community, for the community · <b>${n}</b> crossing${n==1?"":"s"} timed today`,
 tH:"Next 12 hrs",tC:"Cameras",tR:"RTS Link",hLeg:"Woodlands · green calm · red peak · sample pattern for now",
-camFb:"Live cameras appear once the site is hosted online.",camLink:"Open LTA cameras ↗",
+camFb:"Couldn't load the live cameras just now.",camLoading:"Loading live cameras…",retry:"Try again",camLink:"Open LTA cameras ↗",
 rts:"Woodlands North ⇄ Bukit Chagar, expected Feb 2027. JalanLah will compare it too.",
 about:"About JalanLah",mA:"Built by the community,",mB:"for the community.",mLead:"Every number here comes from commuters timing their own crossing. No ads, no sponsors.",
 p1:"Share honestly: only time crossings you really make.",p2:"Never tap while driving. Let a passenger do it.",p3:"Have your passport or QR code ready at the counter.",p4:"Pay it forward: time your queue next time.",
@@ -268,7 +277,7 @@ go:n=>`走${n}`,same:"两边差不多",why:a=>`现在快 ${a} 分钟`,whySame:"�
 min:"分钟",est:"估算",reps:n=>`${n} 条回报`,ver:n=>`${n} 条已验证`,up:"▲ 变塞",down:"▼ 缓解",flat:"稳定",best:"现在最快",
 comm:n=>`来自大家，服务大家 · 今天已有 <b>${n}</b> 次过关计时`,
 tH:"未来12小时",tC:"实时镜头",tR:"RTS 地铁",hLeg:"兀兰 · 绿色顺 · 红色高峰 · 目前为示例规律",
-camFb:"网站正式上线后会显示实时镜头。",camLink:"打开 LTA 镜头 ↗",
+camFb:"暂时无法加载实时镜头。",camLoading:"正在加载实时镜头…",retry:"再试一次",camLink:"打开 LTA 镜头 ↗",
 rts:"兀兰北 ⇄ 武吉查卡，预计 2027 年 2 月通车。JalanLah 届时也会比较。",
 about:"关于 JalanLah",mA:"来自大家，",mB:"服务大家。",mLead:"这里每个数字都来自亲自计时过关的通勤族。没有广告，没有赞助。",
 p1:"诚实分享：只记录你真正走过的关卡。",p2:"开车时千万别按手机，请乘客帮忙。",p3:"到柜台前准备好护照或二维码。",p4:"把善意传下去：下次排队也帮大家计时。",
@@ -286,7 +295,7 @@ go:n=>`Ikut ${n}`,same:"Lebih kurang sama",why:a=>`${a} min lebih cepat sekarang
 min:"min",est:"anggaran",reps:n=>`${n} laporan`,ver:n=>`${n} disahkan`,up:"▲ makin teruk",down:"▼ lega",flat:"stabil",best:"Terbaik",
 comm:n=>`Dibina oleh komuniti, untuk komuniti · <b>${n}</b> lintasan direkod hari ini`,
 tH:"12 jam lagi",tC:"Kamera",tR:"RTS Link",hLeg:"Woodlands · hijau lancar · merah puncak · corak contoh buat masa ini",
-camFb:"Kamera langsung muncul bila laman ini dihoskan.",camLink:"Buka kamera LTA ↗",
+camFb:"Kamera langsung tidak dapat dimuatkan sekarang.",camLoading:"Memuatkan kamera langsung…",retry:"Cuba lagi",camLink:"Buka kamera LTA ↗",
 rts:"Woodlands North ⇄ Bukit Chagar, dijangka Feb 2027. JalanLah akan bandingkan juga.",
 about:"Tentang JalanLah",mA:"Dibina oleh komuniti,",mB:"untuk komuniti.",mLead:"Setiap angka di sini daripada komuter yang merekod lintasan sendiri. Tiada iklan, tiada penaja.",
 p1:"Kongsi dengan jujur: rekod lintasan sebenar sahaja.",p2:"Jangan tekan semasa memandu. Minta penumpang.",p3:"Sediakan pasport atau kod QR di kaunter.",p4:"Balas budi: rekod masa anda nanti.",
@@ -300,6 +309,108 @@ shMsg:(cp,dir,mode,m,tm,u)=>`🚦 ${cp} ${dir} (${mode}): ${m} min ✅\nDirekod 
 chkT:"Masih beratur?",chkSub:d=>`Anda mula ${d} yang lalu.`,leftT:"Anda nampaknya sudah tinggalkan pusat pemeriksaan",leftSub:"Bila anda lepas?",still:"Masih beratur",ago:n=>n>=60?`Lepas ${n/60} jam lalu`:`Lepas ${n} min lalu`,discard:"Buang pemasa ini",expired:"Pemasa lepas sudah tamat dan tidak dikira.",discarded:"Pemasa dibuang.",hm:(a,b)=>a?`${a}j ${b}m`:`${b} min`,
 limit:"Cukup untuk hari ini. Terima kasih!",cool:"Anda baru merekod. Cuba sebentar lagi.",localOnly:"Disimpan dalam peranti ini."}
 };
+Object.assign(T.en,{
+sTitle:"Why I built JalanLah",
+st1:"I cross between Singapore and JB almost every weekend, usually at the worst possible time. Like most of you, I'd check the traffic cameras and the travel-time apps before leaving. And like most of you, I've seen \"45 minutes\" and then spent two hours in the queue.",
+st2:"The problem isn't the apps. It's what they measure. A camera can show you a long line of cars, and a map app can tell you how fast the road is moving. Neither can tell you how many immigration counters are open, how long the bus queue at Kranji is, or how slowly the line inside the CIQ is moving. Those are the things that decide when you actually get home.",
+st3:"So JalanLah asks the only people who really know: the ones crossing right now.",
+hHow:"How it works",
+hw1:"When you join the queue, tap \"I'm in the queue\". When you clear immigration on the other side, tap \"Cleared!\".",
+hw2:"Your real clearance time is shared, anonymously, with everyone checking JalanLah.",
+hw3:"The page shows which checkpoint is faster right now, by car, motorbike or bus, in both directions.",
+hTrust:"Why you can trust the numbers",
+tr1:"Location-checked: a timing counts fully only if you were actually at the checkpoint when you started and finished. Your location is checked, never saved.",
+tr2:"One phone, one voice: nobody can flood the numbers.",
+tr3:"Odd reports filtered out: we use the middle value, not the average, so one wrong report can't mislead everyone.",
+tr4:"Honest when unsure: when there aren't enough live reports yet, JalanLah tells you it's an estimate.",
+hNot:"What JalanLah doesn't do",
+notP:"It doesn't collect your name, phone number or account. It doesn't show ads. It isn't run by any government agency, so the numbers are what travellers actually experienced.",
+hDeal:"The deal",
+dealP:"JalanLah gets better every time someone taps the timer. Someone timed their crossing so you could plan yours. Next time you're in the queue, return the favour.",
+sign:"Jalan lah. Check first, then go.",
+hFaq:"Questions",
+q1:"Does JalanLah use a lot of data?",a1:"No. The page is smaller than a single Instagram photo, and the live numbers update with a tiny download once a minute. The only heavier part is the camera images, and those load only if you open the Cameras tab.",
+q2:"Will it work with weak signal at the checkpoint?",a2:"Yes. The timer runs on your phone, so it keeps counting even if your connection drops inside the CIQ. If there's no signal when you tap \"Cleared!\", your time is saved on your phone and sent automatically once you're back online, with the correct crossing time.",
+q3:"Is my location saved or tracked?",a3:"No. When you tap start and finish, your phone checks only whether you're at the checkpoint, to keep the numbers honest. Your exact location is never sent or stored. JalanLah can't track you in the background, and it doesn't use your location at any other time.",
+q4:"What information do you collect?",a4:"Only what's needed for the wait times: the checkpoint, direction, car, bike or bus, how many minutes it took, and when. Each phone gets a random ID so one person can't flood the numbers. No name, phone number, email or account.",
+q5:"Why do some numbers say \"estimate\"?",a5:"JalanLah shows live numbers only when at least 2 people have timed a crossing in the last 90 minutes. Until then, it shows a rough estimate based on typical patterns and labels it clearly. The more people use the timer, the less often you'll see \"estimate\".",
+q6:"How do you stop fake or wrong times?",a6:"Times count fully only if the phone was at the checkpoint at start and finish. Each phone can report only a few crossings a day, and the server limits how fast reports can arrive. We use the middle value, not the average, and unrealistic times are thrown out automatically.",
+q7:"Why should I trust times from strangers?",a7:"Because they come from people who were actually in the queue, and they're checked before they count. One person can't decide the number, and each card shows how many reports it's based on. Camera-based apps estimate from how busy the road looks; JalanLah shows how long it actually took people to get through. If unsure, check the Cameras tab too.",
+q8:"Does JalanLah cover the RTS Link?",a8:"Not yet. The RTS Link train between Woodlands North and Bukit Chagar is expected to open in February 2027. When it does, JalanLah will add it, so you can compare the Causeway, Tuas and the RTS in one place.",
+q9:"Is JalanLah official?",a9:"No. JalanLah is a free community project. It's not run by or connected to ICA, LTA, JPJ or any bus company. Times come from fellow travellers, so treat them as a helpful guide. For official notices, check ICA and LTA.",
+q10:"Is it really free?",a10:"Yes. No ads, no sign-up, no app to download.",
+queued:m=>`Saved (${m} min). No signal right now, so it'll send automatically when you're back online.`,
+busy:"Lots of reports right now. Please try again in a minute.",
+foot:"Free · No ads · Not affiliated with ICA, LTA or JPJ · Cameras: LTA / data.gov.sg"
+});
+Object.assign(T.zh,{
+sTitle:"我为什么做 JalanLah",
+st1:"我几乎每个周末都来回新加坡和新山，而且常常是最塞的时候。和大家一样，出门前我会看交通镜头和导航App。也和大家一样，我见过App写「45分钟」，结果在关卡排了两个小时。",
+st2:"问题不在App，而在它们看的是什么。镜头能拍到一长排车，导航能告诉你路上车速多快，但都看不到关卡里开了几个柜台、Kranji的巴士排了多长、CIQ里面的队伍走得多慢。真正决定你几点到家的，是这些。",
+st3:"所以 JalanLah 问的是唯一真正知道的人：正在过关的人。",
+hHow:"怎么用",
+hw1:"开始排队时按「我在排队」，在对面过完关后按「过关了！」。",
+hw2:"你的真实过关时间会匿名分享给所有用 JalanLah 的人。",
+hw3:"页面会显示现在哪个关卡比较快，分汽车、摩托和巴士，两个方向都有。",
+hTrust:"为什么数据可信",
+tr1:"核对位置：开始和结束时都在关卡附近，计时才完全算数。位置只核对，从不保存。",
+tr2:"一部手机一票：没有人能刷数据。",
+tr3:"过滤异常：我们用中间值，不用平均值，一条错误回报误导不了大家。",
+tr4:"不确定就直说：实时回报不够时，JalanLah 会标明是估算。",
+hNot:"JalanLah 不会做什么",
+notP:"不收集你的名字、电话或账号，不放广告，也不是政府机构运营的，所以数字就是旅客真实经历的时间。",
+hDeal:"一起帮忙",
+dealP:"每多一个人按计时，JalanLah 就更准一点。有人帮你计过时，你才能规划行程。下次排队时，也帮后面的人计一次吧。",
+sign:"Jalan lah。先看，再出发。",
+hFaq:"常见问题",
+q1:"JalanLah 会用很多流量吗？",a1:"不会。整个页面比一张 Instagram 照片还小，实时数据每分钟只下载一点点。只有镜头图片比较大，而且只在你打开「实时镜头」时才加载。",
+q2:"关卡信号不好也能用吗？",a2:"可以。计时在你的手机上进行，CIQ里断网也会继续算。按「过关了！」时如果没信号，时间会先存在手机里，恢复网络后自动发送，而且是正确的过关时间。",
+q3:"会保存或追踪我的位置吗？",a3:"不会。按开始和结束时，手机只核对你是否在关卡附近，确保数据真实。准确位置从不发送、从不保存。JalanLah 不能在后台追踪你，其他时候也不会用你的位置。",
+q4:"你们收集什么资料？",a4:"只收集计算等待时间需要的：关卡、方向、汽车/摩托/巴士、花了几分钟、什么时候。每部手机有一个随机编号，防止有人刷数据。没有名字、电话、电邮或账号。",
+q5:"为什么有些数字写着「估算」？",a5:"过去90分钟内至少有2个人计时，JalanLah 才显示实时数字。在那之前，会根据一般规律给出估算，并清楚标明。用的人越多，「估算」就越少出现。",
+q6:"怎么防止假的或错误的时间？",a6:"手机在开始和结束时都在关卡附近，时间才完全算数。每部手机每天只能回报几次，服务器也会限制回报速度。我们用中间值，不用平均值，不合理的时间会自动删除。",
+q7:"为什么要相信陌生人的时间？",a7:"因为这些时间来自真的在排队的人，而且算数前都经过核对。一个人决定不了结果，每张卡片也会显示根据几条回报。看镜头的App是从路上有多塞来猜；JalanLah 显示的是大家真正花了多久。不放心的话，也可以看看「实时镜头」。",
+q8:"JalanLah 有包括 RTS 吗？",a8:"还没有。兀兰北到武吉查卡的 RTS 预计在2027年2月通车。通车后 JalanLah 会加入，让你在同一个地方比较长堤、大士和 RTS。",
+q9:"JalanLah 是官方的吗？",a9:"不是。JalanLah 是免费的社区项目，和 ICA、LTA、JPJ 或任何巴士公司都没有关系。时间来自其他旅客，请当作参考。官方通知请看 ICA 和 LTA。",
+q10:"真的免费吗？",a10:"是的。没有广告、不用注册、不用下载App。",
+queued:m=>`已保存（${m} 分钟）。现在没有信号，恢复网络后会自动发送。`,
+busy:"现在回报太多，请一分钟后再试。",
+foot:"免费 · 无广告 · 与 ICA、LTA、JPJ 无关 · 镜头来源：LTA / data.gov.sg"
+});
+Object.assign(T.ms,{
+sTitle:"Kenapa saya bina JalanLah",
+st1:"Saya melintas antara Singapura dan JB hampir setiap hujung minggu, selalunya pada waktu paling sesak. Macam kebanyakan anda, saya semak kamera trafik dan aplikasi masa perjalanan sebelum bertolak. Dan macam kebanyakan anda, saya pernah nampak \"45 minit\" tapi akhirnya beratur dua jam.",
+st2:"Masalahnya bukan aplikasi itu, tapi apa yang diukur. Kamera boleh tunjuk barisan kereta yang panjang, dan aplikasi peta boleh beritahu laju jalan. Tapi kedua-duanya tak tahu berapa kaunter imigresen yang dibuka, berapa panjang barisan bas di Kranji, atau berapa perlahan barisan di dalam CIQ. Itulah yang menentukan bila anda sebenarnya sampai rumah.",
+st3:"Jadi JalanLah bertanya kepada satu-satunya orang yang betul-betul tahu: mereka yang sedang melintas sekarang.",
+hHow:"Cara ia berfungsi",
+hw1:"Bila mula beratur, tekan \"Saya sedang beratur\". Bila selesai imigresen di seberang, tekan \"Dah lepas!\".",
+hw2:"Masa lintasan sebenar anda dikongsi tanpa nama dengan semua pengguna JalanLah.",
+hw3:"Laman ini menunjukkan pusat pemeriksaan mana lebih cepat sekarang, untuk kereta, motosikal atau bas, kedua-dua arah.",
+hTrust:"Kenapa angka ini boleh dipercayai",
+tr1:"Lokasi disemak: masa dikira sepenuhnya hanya jika anda betul-betul berada di pusat pemeriksaan semasa mula dan tamat. Lokasi disemak, tidak disimpan.",
+tr2:"Satu telefon, satu suara: tiada siapa boleh membanjiri angka.",
+tr3:"Laporan pelik ditapis: kami guna nilai tengah, bukan purata, jadi satu laporan salah tak boleh mengelirukan semua orang.",
+tr4:"Jujur bila tak pasti: bila laporan langsung belum cukup, JalanLah beritahu ia anggaran.",
+hNot:"Apa yang JalanLah tak buat",
+notP:"Ia tak kumpul nama, nombor telefon atau akaun anda. Tiada iklan. Ia bukan dikendalikan oleh mana-mana agensi kerajaan, jadi angkanya adalah pengalaman sebenar pengembara.",
+hDeal:"Sama-sama bantu",
+dealP:"JalanLah jadi lebih tepat setiap kali seseorang tekan pemasa. Seseorang telah merekod masa supaya anda boleh merancang. Bila anda beratur nanti, balas budi itu.",
+sign:"Jalan lah. Semak dulu, baru jalan.",
+hFaq:"Soalan lazim",
+q1:"Adakah JalanLah guna banyak data?",a1:"Tidak. Laman ini lebih kecil daripada satu gambar Instagram, dan angka langsung dikemas kini dengan muat turun kecil setiap minit. Hanya imej kamera lebih besar, dan ia dimuatkan hanya bila anda buka tab Kamera.",
+q2:"Boleh guna kalau isyarat lemah di pusat pemeriksaan?",a2:"Boleh. Pemasa berjalan dalam telefon anda, jadi ia terus mengira walaupun talian putus di dalam CIQ. Jika tiada isyarat semasa anda tekan \"Dah lepas!\", masa anda disimpan dalam telefon dan dihantar automatik bila dalam talian semula, dengan masa lintasan yang betul.",
+q3:"Adakah lokasi saya disimpan atau dijejak?",a3:"Tidak. Semasa anda tekan mula dan tamat, telefon hanya semak sama ada anda berada di pusat pemeriksaan, supaya angka jujur. Lokasi tepat anda tidak pernah dihantar atau disimpan. JalanLah tak boleh menjejak anda di latar belakang, dan tak guna lokasi anda pada masa lain.",
+q4:"Maklumat apa yang dikumpul?",a4:"Hanya yang perlu untuk masa menunggu: pusat pemeriksaan, arah, kereta, motor atau bas, berapa minit, dan bila. Setiap telefon dapat ID rawak supaya seorang tak boleh membanjiri angka. Tiada nama, nombor telefon, e-mel atau akaun.",
+q5:"Kenapa ada angka yang tertulis \"anggaran\"?",a5:"JalanLah tunjuk angka langsung hanya bila sekurang-kurangnya 2 orang merekod lintasan dalam 90 minit lepas. Sebelum itu, ia tunjuk anggaran berdasarkan corak biasa dan dilabel dengan jelas. Lebih ramai guna pemasa, lebih jarang anda nampak \"anggaran\".",
+q6:"Bagaimana halang masa palsu atau salah?",a6:"Masa dikira sepenuhnya hanya jika telefon berada di pusat pemeriksaan semasa mula dan tamat. Setiap telefon hanya boleh lapor beberapa kali sehari, dan pelayan menghadkan kelajuan laporan. Kami guna nilai tengah, bukan purata, dan masa yang tak munasabah dibuang automatik.",
+q7:"Kenapa perlu percaya masa daripada orang asing?",a7:"Kerana ia datang daripada orang yang betul-betul beratur, dan disemak sebelum dikira. Seorang tak boleh tentukan angka, dan setiap kad tunjuk berapa laporan digunakan. Aplikasi kamera meneka daripada kesesakan jalan; JalanLah tunjuk berapa lama sebenarnya orang ambil untuk lepas. Jika ragu, semak tab Kamera juga.",
+q8:"Adakah JalanLah termasuk RTS Link?",a8:"Belum. Kereta api RTS Link antara Woodlands North dan Bukit Chagar dijangka dibuka pada Februari 2027. Bila dibuka, JalanLah akan menambahnya, supaya anda boleh bandingkan Tambak, Tuas dan RTS di satu tempat.",
+q9:"Adakah JalanLah rasmi?",a9:"Tidak. JalanLah ialah projek komuniti percuma. Ia tidak dikendalikan oleh atau berkaitan dengan ICA, LTA, JPJ atau mana-mana syarikat bas. Masa datang daripada sesama pengembara, jadi jadikan panduan sahaja. Untuk notis rasmi, semak ICA dan LTA.",
+q10:"Betul-betul percuma?",a10:"Ya. Tiada iklan, tiada pendaftaran, tiada aplikasi untuk dimuat turun.",
+queued:m=>`Disimpan (${m} min). Tiada isyarat sekarang, jadi ia akan dihantar automatik bila dalam talian semula.`,
+busy:"Terlalu banyak laporan sekarang. Sila cuba lagi seminit lagi.",
+foot:"Percuma · Tiada iklan · Tiada kaitan dengan ICA, LTA atau JPJ · Kamera: LTA / data.gov.sg"
+});
 const S={lang:"en",dir:"sg2my",mode:"car",reports:[],shared:false,db:null,tab:"pH"};
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -351,7 +462,7 @@ function render(){
     `<div class="cp${best===id?" best":""}"><div class="name"><span>${name}</span>${best===id?`<span class="tag">${t("best")}</span>`:""}</div>`+
     `<div class="num">${s.est?"~":""}${s.mins}<small>${t("min")}</small></div>`+
     `<div class="meta">${s.est?`<span class="est">${t("est")}</span>`:`${t("reps")(s.n)}${s.v?" · "+t("ver")(s.v):""} · <span class="trend ${s.tr>0?"up":s.tr<0?"down":""}">${s.tr>0?t("up"):s.tr<0?t("down"):t("flat")}</span>`}</div></div>`).join("");
-  const today=S.reports.filter(x=>x.at>=midnight()).length;
+  const today=S.supa&&Number.isFinite(S.todayCount)?S.todayCount:S.reports.filter(x=>x.at>=midnight()).length;
   $("comm").innerHTML=t("comm")(today);
   $("tCtx").textContent=`${t(S.dir)} · ${t(S.mode)}`;
   const now=new Date(),hrs=[];
@@ -365,19 +476,34 @@ function render(){
 
 // Cameras: LTA Traffic Images API (works when self-hosted)
 const CAMS={"2701":"Woodlands Causeway → Johor","2702":"Woodlands Checkpoint → BKE","2704":"Woodlands Flyover","4703":"Second Link at Tuas","4713":"Tuas Checkpoint","4712":"After Tuas West Rd"};
-let camsOk=false;
-function renderCamFb(){if(camsOk)return;$("camArea").innerHTML=`<div class="box">${t("camFb")} <a href="https://onemotoring.lta.gov.sg/content/onemotoring/home/driving/traffic_information/traffic-cameras/woodlands.html">${t("camLink")}</a></div>`}
-async function loadCams(){
+let camsOk=false,camBusy=false,camTry=0,camAt=0;
+const LTA_LINK="https://onemotoring.lta.gov.sg/content/onemotoring/home/driving/traffic_information/traffic-cameras/woodlands.html";
+function renderCamFb(){if(camsOk)return;
+  $("camArea").innerHTML=camBusy?`<div class="box">${t("camLoading")}</div>`:
+  `<div class="box">${t("camFb")} <button id="camRetry" style="background:var(--seg);border-radius:10px;padding:0 14px;font-weight:600;margin:6px 8px 6px 0">${t("retry")}</button><a href="${LTA_LINK}">${t("camLink")}</a></div>`;
+  const b=$("camRetry");if(b)b.addEventListener("click",()=>loadCams(true))}
+// LTA Traffic Images API. Retries on failure (slow mobile data, busy API) and refreshes every 2 minutes while the Cameras tab is open.
+async function loadCams(manual){
+  if(camBusy)return;camBusy=true;if(!camsOk)renderCamFb();
   try{
-    const r=await fetch("https://api.data.gov.sg/v1/transport/traffic-images");const j=await r.json();
+    const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),12000);
+    const r=await fetch("https://api.data.gov.sg/v1/transport/traffic-images?t="+Date.now(),{cache:"no-store",signal:ctl.signal});
+    clearTimeout(tm);if(!r.ok)throw new Error("status "+r.status);
+    const j=await r.json();
     const pick=((j.items&&j.items[0]&&j.items[0].cameras)||[]).filter(c=>CAMS[c.camera_id]&&/^https:\/\//.test(c.image));
-    if(!pick.length)return;
-    camsOk=true;const g=document.createElement("div");g.className="grid";
+    if(!pick.length)throw new Error("no cameras");
+    const g=document.createElement("div");g.className="grid";
     for(const c of pick){const f=document.createElement("figure"),i=document.createElement("img"),cap=document.createElement("figcaption");
-      i.src=c.image;i.alt=CAMS[c.camera_id];i.loading="lazy";cap.textContent=CAMS[c.camera_id]+" · "+new Date(c.timestamp).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});f.append(i,cap);g.append(f)}
-    $("camArea").replaceChildren(g);
-  }catch(e){}
+      i.src=c.image;i.alt=CAMS[c.camera_id];i.loading="lazy";i.referrerPolicy="no-referrer";
+      cap.textContent=CAMS[c.camera_id]+" · "+new Date(c.timestamp).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});f.append(i,cap);g.append(f)}
+    camsOk=true;camTry=0;camAt=Date.now();camBusy=false;$("camArea").replaceChildren(g);
+  }catch(e){
+    camBusy=false;if(!camsOk)renderCamFb();
+    if(!manual&&camTry<3){camTry++;setTimeout(()=>loadCams(),camTry*4000)}
+  }
 }
+setInterval(()=>{if(!document.hidden&&S.tab==="pC"&&Date.now()-camAt>120e3)loadCams()},30e3);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&(!camsOk||Date.now()-camAt>120e3))loadCams()});
 
 // Reports
 function clean(o){const m=Number(o.mins),at=Number(o.at);if(!(m>=3&&m<=360&&at>0))return null;
@@ -390,33 +516,62 @@ const ZONES={woodlands:[1.4555,103.768],tuas:[1.362,103.628]};
 function km(a,b,c,d){const r=Math.PI/180,x=(d-b)*r*Math.cos((a+c)/2*r),y=(c-a)*r;return 6371*Math.hypot(x,y)}
 function where(cp){return new Promise(res=>{try{if(!navigator.geolocation)return res("na");
   navigator.geolocation.getCurrentPosition(p=>{const z=ZONES[cp];res(km(p.coords.latitude,p.coords.longitude,z[0],z[1])<=5?"ok":"far")},()=>res("na"),{timeout:8000,maximumAge:120000})}catch(e){res("na")}})}
+// Shared database is used on the real site (not inside Claude's preview, which blocks outside requests)
+const SUPA_ON=(()=>{try{return /^https?:$/.test(location.protocol)&&!/claude/.test(location.hostname)}catch(e){return false}})();
+// Send one report. Returns ok | limit | cool | busy | bad (rejected, don't retry) | net (no connection, retry later)
+async function sendRec(rec){
+  try{
+    const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),10000);
+    const r=await fetch(SUPA.url+"/rest/v1/crossings",{method:"POST",signal:ctl.signal,headers:{apikey:SUPA.key,"Content-Type":"application/json",Prefer:"return=minimal"},
+      body:JSON.stringify({cp:rec.cp,dir:rec.dir,mode:rec.mode,mins:rec.mins,src:rec.src,geo:rec.geo,dev:rec.dev,at:new Date(rec.at).toISOString()})});
+    clearTimeout(tm);
+    if(r.ok)return"ok";
+    const msg=(await r.text())||"";
+    if(/daily limit/.test(msg))return"limit";if(/too soon/.test(msg))return"cool";if(/busy|network limit/.test(msg))return"busy";
+    return r.status>=500?"net":"bad";
+  }catch(e){return"net"}
+}
+// Offline queue: reports that couldn't be sent wait on the phone and go out when back online
+let flushing=false;
+async function flushQueue(){
+  if(!SUPA_ON||flushing)return;flushing=true;
+  try{
+    let q=store.get("cw_queue",[]).filter(x=>Date.now()-x.at<12*3600e3);let sent=false;
+    while(q.length){const res=await sendRec(q[0]);if(res==="net"||res==="busy")break;if(res==="ok")sent=true;q.shift()}
+    store.set("cw_queue",q);if(sent)supaLoad().catch(()=>{});
+  }finally{flushing=false}
+}
+window.addEventListener("online",()=>flushQueue());
 async function save(cp,mins,src,geo,dir,mode){
   const lim=limited();if(lim)return lim;
   const rec={cp,dir:dir||S.dir,mode:mode||S.mode,mins:Math.round(mins),at:Date.now(),src,geo,dev:DEV};
-  store.set("cw_sent",[...store.get("cw_sent",[]).filter(x=>Date.now()-x<864e5),rec.at]);
   S.last=rec;
-  if(S.supa){try{
-    const r=await fetch(SUPA.url+"/rest/v1/crossings",{method:"POST",headers:{apikey:SUPA.key,"Content-Type":"application/json",Prefer:"return=minimal"},
-      body:JSON.stringify({cp:rec.cp,dir:rec.dir,mode:rec.mode,mins:rec.mins,src:rec.src,geo:rec.geo,dev:rec.dev})});
-    if(r.ok){supaLoad();return t("thanks")(rec.mins)}
-    const msg=(await r.text())||"";S.last=null;
-    if(/daily limit/.test(msg))return t("limit");if(/too soon/.test(msg))return t("cool");
-    S.last=rec;
-  }catch(e){}}
+  if(SUPA_ON){
+    const res=await sendRec(rec);
+    if(res==="ok"){store.set("cw_sent",[...store.get("cw_sent",[]).filter(x=>Date.now()-x<864e5),rec.at]);supaLoad().catch(()=>{});return t("thanks")(rec.mins)}
+    if(res==="net"){store.set("cw_sent",[...store.get("cw_sent",[]).filter(x=>Date.now()-x<864e5),rec.at]);store.set("cw_queue",[...store.get("cw_queue",[]),rec]);return t("queued")(rec.mins)}
+    S.last=null;return res==="limit"?t("limit"):res==="cool"?t("cool"):res==="busy"?t("busy"):t("bad");
+  }
+  store.set("cw_sent",[...store.get("cw_sent",[]).filter(x=>Date.now()-x<864e5),rec.at]);
   if(S.db){try{await S.db.doc("crossings/"+rec.at+"-"+Math.random().toString(36).slice(2,8)).set(rec);return t("thanks")(rec.mins)}catch(e){}}
   const loc=store.get("cw_reports",[]).filter(x=>Date.now()-x.at<7*864e5);loc.push(rec);store.set("cw_reports",loc);
   if(!S.shared){S.reports=loc.map(clean).filter(Boolean);render()}
   return t("thanks")(rec.mins)+" "+t("localOnly");
 }
+// Live numbers: only the last 90 minutes are downloaded, plus a count for today
 async function supaLoad(){
-  const cut=new Date(Math.min(midnight(),Date.now()-6*3600e3)).toISOString();
-  const r=await fetch(SUPA.url+"/rest/v1/crossings?select=cp,dir,mode,mins,src,geo,dev,at&at=gte."+encodeURIComponent(cut)+"&order=at.desc&limit=3000",{headers:{apikey:SUPA.key}});
+  const cut=new Date(Date.now()-90*60e3).toISOString(),H={apikey:SUPA.key};
+  const r=await fetch(SUPA.url+"/rest/v1/crossings?select=cp,dir,mode,mins,src,geo,dev,at&at=gte."+encodeURIComponent(cut)+"&order=at.desc&limit=1000",{headers:H});
   if(!r.ok)throw new Error("supabase "+r.status);
   const j=await r.json();S.supa=true;S.shared=true;
-  S.reports=j.map(x=>clean({...x,at:Date.parse(x.at)})).filter(Boolean);render();
+  S.reports=j.map(x=>clean({...x,at:Date.parse(x.at)})).filter(Boolean);
+  try{const c=await fetch(SUPA.url+"/rest/v1/crossings?select=id&at=gte."+encodeURIComponent(new Date(midnight()).toISOString()),{headers:{...H,Prefer:"count=exact",Range:"0-0"}});
+    const cr=c.headers.get("content-range");const n=cr&&Number(cr.split("/")[1]);if(Number.isFinite(n))S.todayCount=n}catch(e){}
+  render();
 }
 async function connect(){
-  try{await supaLoad();setInterval(()=>{if(!document.hidden)supaLoad().catch(()=>{})},60e3);return}catch(e){}
+  if(SUPA_ON){flushQueue();setInterval(()=>{if(!document.hidden){flushQueue();supaLoad().catch(()=>{})}},60e3);document.addEventListener("visibilitychange",()=>{if(!document.hidden){flushQueue();supaLoad().catch(()=>{})}})}
+  try{if(SUPA_ON){await supaLoad();return}}catch(e){if(SUPA_ON)return}
   try{if(!window.claude||!window.claude.use)return;const db=await claude.use("db");if(!db)return;S.db=db;
     db.collection("crossings").onSnapshot(snap=>{S.shared=true;const cut=Math.min(midnight(),Date.now()-6*3600e3);
       S.reports=snap.docs.map(d=>clean(d.data())).filter(x=>x&&x.at>=cut);render()},()=>{});
@@ -452,7 +607,7 @@ $("mBtn").addEventListener("click",async()=>{const m=Number($("mMin").value);if(
 $("langs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.lang=b.dataset.l;store.set("cw_lang",S.lang);render();showRun()});
 $("dirSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.dir=b.dataset.v;store.set("cw_dir",S.dir);render()});
 $("modeSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.mode=b.dataset.v;store.set("cw_mode",S.mode);render()});
-$("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.tab=b.dataset.p;render()});
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.tab=b.dataset.p;render();if(S.tab==="pC"&&(!camsOk||Date.now()-camAt>120e3))loadCams()});
 
 // Share after a crossing
 function siteUrl(){if(SITE_URL)return SITE_URL;try{if(location.protocol==="https:"&&!/claude/.test(location.hostname))return location.origin+location.pathname}catch(e){}return ""}
