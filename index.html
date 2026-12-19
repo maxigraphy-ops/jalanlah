@@ -72,6 +72,23 @@ header{padding:14px 0 6px}
 .cps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
 .cp{background:var(--card);border-radius:18px;padding:14px 16px;border:2px solid var(--line)}
 .cp.best{border:3px solid var(--go);padding:13px 15px}
+.cp{cursor:pointer;text-align:start;width:100%;font:inherit;color:inherit;display:block}
+.cp:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.cp .more{font-size:13px;font-weight:600;color:var(--ink);margin-top:8px;opacity:.75}
+.cps.one{grid-template-columns:1fr}
+:root{--amb:light-dark(#b86e00,#f2a93b)}
+.num.g{color:var(--go)}.num.a{color:var(--amb)}.num.r{color:var(--red)}
+.lvp{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:0 6px;margin-right:4px;color:#fff}
+.lvp.g{background:var(--go)}.lvp.a{background:var(--amb)}.lvp.r{background:var(--red)}
+.hrs i.pat{opacity:.3}
+.how{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:14px 0 0;font-size:15px;line-height:1.45}
+.mine{font-weight:700;color:var(--go)!important;margin:0 0 6px!important}
+.onb .modes{display:grid;gap:10px;margin-top:16px}
+.onb .modes button{min-height:60px;border-radius:14px;background:var(--seg);font-weight:700;font-size:18px;text-align:start;padding:0 18px}
+.onb .olang{display:flex;gap:6px;margin-bottom:12px}
+.onb .olang button{min-height:36px;padding:0 12px;border-radius:9px;background:var(--seg);font-weight:600;font-size:14px}
+.onb .olang button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.onb p{margin:0;color:var(--mut)}
 .cp .name{font-weight:600;font-size:15px;display:flex;justify-content:space-between;gap:4px 6px;align-items:center;flex-wrap:wrap}
 .tag{background:var(--go);color:#fff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
 .num{font-size:clamp(46px,13vw,60px);font-weight:800;letter-spacing:-.02em;margin-top:6px}
@@ -206,6 +223,7 @@ footer li{margin-bottom:6px}
     <label for="tBp" id="bpLab" data-i="boardAt" style="margin-top:12px" hidden>Boarding at</label>
     <select id="tBp" hidden></select>
     <p id="tDet" style="margin:10px 0 0;font-weight:600;font-size:14px"></p>
+    <div class="how" id="tHow"></div>
     <div class="tips" id="tips">
       <p class="warn" data-i="tip1">Never tap while driving. Let a passenger do it.</p>
       <p data-i="tip2">Only time crossings you really make.</p>
@@ -235,6 +253,35 @@ footer li{margin-bottom:6px}
 </div>
 
 <style>
+.cpd{max-height:88vh;overflow-y:auto}
+.cpd .sub{margin:-6px 0 10px;color:var(--mut)}
+.cpd h3{font-size:16px;margin:18px 0 8px}
+.cpd .rl{list-style:none;margin:0;padding:0}
+.cpd .rl li{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.cpd .rl li:last-child{border:0}
+.cpd .rl .vf{color:var(--go);font-weight:600}
+.cpd .hrs{height:90px}
+.cpd .acts{display:grid;gap:8px;margin-top:18px}
+.cpd .acts .cl{color:var(--mut);font-weight:600}
+</style>
+<div class="scrim" id="onbScrim" hidden>
+  <div class="sheet onb" role="dialog" aria-modal="true" aria-labelledby="onbT">
+    <div class="olang" id="onbLang"><button data-l="en">EN</button><button data-l="zh">中文</button><button data-l="ms">BM</button></div>
+    <h2 id="onbT" data-i="onbT">How do you usually cross?</h2>
+    <p data-i="onbSub">We'll show the right times for you. You can change this anytime at the top.</p>
+    <div class="modes" id="onbModes"><button data-v="car">🚗 <span data-i="car">Car</span></button><button data-v="bike">🏍️ <span data-i="bike">Bike</span></button><button data-v="bus">🚌 <span data-i="bus">Bus</span></button></div>
+  </div>
+</div>
+<div class="scrim" id="cpScrim" hidden>
+  <div class="sheet cpd" role="dialog" aria-modal="true" aria-labelledby="cpT">
+    <h2 id="cpT"></h2>
+    <p class="sub" id="cpSub"></p>
+    <div id="cpBody"></div>
+    <div class="acts"><button class="cta" id="cpTime" data-i="dTime">Time my crossing here</button><button class="cl" id="cpClose" data-i="close">Close</button></div>
+  </div>
+</div>
+
+<style>
 .share .prev{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px 14px;white-space:pre-wrap;font-size:15px;margin:12px 0 0;overflow-wrap:anywhere}
 .share .btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
 .share .btns a,.share .btns button{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:12px;font-weight:700;text-decoration:none;background:var(--seg);color:var(--ink)}
@@ -245,6 +292,7 @@ footer li{margin-bottom:6px}
 <div class="scrim" id="shareScrim" hidden>
   <div class="sheet share" role="dialog" aria-modal="true" aria-labelledby="shT">
     <h2 id="shT" data-i="shareT">Nice! Share your time</h2>
+    <p class="mine" id="shMine"></p>
     <p data-i="shareSub">Post it in your Telegram or WhatsApp group. Every share brings more people to time their queue.</p>
     <div class="prev" id="shPrev"></div>
     <div class="btns">
@@ -450,39 +498,76 @@ function pool(r){
   if(p.length>=3){const m=med(p.map(x=>x.mins));p=p.filter(x=>x.mins<=m*3&&x.mins>=m/3)}
   const v=p.filter(x=>x.src==="timer"&&x.geo==="ok");return v.length>=3?v:p;
 }
+// Past 7 days of reports (real history), used when there are no live reports
+const HIST=()=>S.hist||S.reports;
+function histFor(cp){
+  const now=Date.now(),mine=HIST().filter(x=>x.cp===cp&&x.dir===S.dir&&x.mode===S.mode);
+  const wk=mine.filter(x=>{const d=x.at-(now-7*864e5);return d>=-30*60e3&&d<=60*60e3});
+  const old=mine.filter(x=>now-x.at>=90*60e3).sort((a,b)=>b.at-a.at);
+  return{lw:wk.length?wmed(pool(wk)):null,last:old[0]||null};
+}
+// Next 12 hours: last week's real crossings where we have them, sample pattern otherwise
+function hours(cp){const now=Date.now(),H=HIST().filter(x=>x.cp===cp&&x.dir===S.dir&&x.mode===S.mode),out=[];
+  for(let i=0;i<12;i++){const tt=now+i*3600e3,d=new Date(tt),c=tt-7*864e5;
+    const w=H.filter(x=>Math.abs(x.at-c)<=30*60e3);
+    out.push(w.length?[d.getHours(),wmed(pool(w)),true]:[d.getHours(),base(cp,S.dir,S.mode,d.getHours(),d.getDay()),false])}
+  return out}
+function hoursHtml(cp){const hrs=hours(cp),hm=Math.max(...hrs.map(x=>x[1])),nm=normFor(cp),any=hrs.some(x=>x[2]);
+  return [hrs.map(([h,m,real])=>`<div title="${m} min"><i class="${m<nm*.9?"lo":m>nm*1.5?"hi":""}${any&&!real?" pat":""}" style="height:${Math.round(m/hm*100)}%"></i><span>${String(h).padStart(2,"0")}</span></div>`).join(""),any]}
+// Normal (calm) time for this checkpoint and mode, used for colours
+const normFor=cp=>NORM[S.mode]*(cp==="tuas"?(S.mode==="bus"?.9:.6):1);
+const lvlOf=(cp,m)=>{const r=m/normFor(cp);return r<=1.3?"g":r<=2?"a":"r"};
+function ago(at){const m=Math.max(1,Math.round((Date.now()-at)/60e3));return m<60?t("agoM")(m):m<48*60?t("agoH")(Math.round(m/60)):t("agoD")(Math.round(m/1440))}
 function stat(cp){
   const now=Date.now(),d=new Date();
   const r=pool(S.reports.filter(x=>x.cp===cp&&x.dir===S.dir&&x.mode===S.mode&&now-x.at<90*60e3));
-  if(r.length<2)return{mins:base(cp,S.dir,S.mode,d.getHours(),d.getDay()),n:r.length,v:0,est:true,tr:0};
+  if(r.length<2){const hf=histFor(cp);
+    if(hf.lw)return{mins:hf.lw,n:r.length,v:0,est:true,src:"lw",tr:0,last:hf.last};
+    return{mins:base(cp,S.dir,S.mode,d.getHours(),d.getDay()),n:r.length,v:0,est:true,src:"pat",tr:0,last:hf.last}}
   const a=wmed(r.filter(x=>now-x.at<30*60e3)),b=wmed(r.filter(x=>now-x.at>=30*60e3));
-  return{mins:wmed(r),n:r.length,v:r.filter(x=>x.src==="timer"&&x.geo==="ok").length,est:false,tr:a&&b?(a>b*1.15?1:a<b*.85?-1:0):0};
+  return{mins:wmed(r),n:r.length,v:r.filter(x=>x.src==="timer"&&x.geo==="ok").length,est:false,tr:a&&b?(a>b*1.15?1:a<b*.85?-1:0):0,lastAt:Math.max(...r.map(x=>x.at))};
 }
 const midnight=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()};
 
+function cpMeta(s,cp){const L=lvlOf(cp,s.mins),lv=`<span class="lvp ${L}">${t("c"+L)}</span>`;
+  if(s.est)return `${lv}<span class="est">${s.src==="lw"?t("lwTag"):t("est")}</span>${s.last?`<br>${t("lastRep")(s.last.mins,ago(s.last.at))}`:""}`;
+  return `${lv}${t("reps")(s.n)}${s.v?" · "+t("ver")(s.v):""} · <span class="trend ${s.tr>0?"up":s.tr<0?"down":""}">${s.tr>0?t("up"):s.tr<0?t("down"):t("flat")}</span><br>${t("latest")(ago(s.lastAt))}`}
 function render(){
   document.documentElement.lang=S.lang==="zh"?"zh-Hans":S.lang;
   for(const el of document.querySelectorAll("[data-i]")){const v=t(el.dataset.i);if(typeof v==="string")el.textContent=v}
   for(const b of $("langs").children)b.setAttribute("aria-pressed",b.dataset.l===S.lang);
   for(const b of $("dirSeg").children)b.setAttribute("aria-pressed",b.dataset.v===S.dir);
   for(const b of $("modeSeg").children)b.setAttribute("aria-pressed",b.dataset.v===S.mode);
-  const w=stat("woodlands"),u=stat("tuas");
-  const diff=Math.abs(w.mins-u.mins),best=diff<5?null:(w.mins<u.mins?"woodlands":"tuas");
-  $("verdict").textContent=best?t("go")(best==="woodlands"?t("wd"):t("tu")):t("same");
-  $("why").textContent=best?t("why")(diff):t("whySame");
-  $("cps").innerHTML=[["woodlands",t("wd"),w],["tuas",t("tu"),u]].map(([id,name,s])=>
-    `<div class="cp${best===id?" best":""}"><div class="name"><span>${name}</span>${best===id?`<span class="tag">${t("best")}</span>`:""}</div>`+
-    `<div class="num">${s.est?"~":""}${s.mins}<small>${t("min")}</small></div>`+
-    `${S.mode==="bus"?`<div class="meta">${t("afterBoard")}</div>`:""}<div class="meta">${s.est?`<span class="est">${t("est")}</span>`:`${t("reps")(s.n)}${s.v?" · "+t("ver")(s.v):""} · <span class="trend ${s.tr>0?"up":s.tr<0?"down":""}">${s.tr>0?t("up"):s.tr<0?t("down"):t("flat")}</span>`}</div></div>`).join("");
+  const w=stat("woodlands"),u=stat("tuas"),bus=S.mode==="bus";
+  const both=!w.est&&!u.est,diff=Math.abs(w.mins-u.mins);
+  // Only recommend a checkpoint when both numbers come from real reports
+  const best=!bus&&both&&diff>=5?(w.mins<u.mins?"woodlands":"tuas"):null;
+  let h,why;
+  if(bus){
+    // Bus riders follow their bus route, so give a bus answer instead of "Go Tuas"
+    h=w.est?t("noLiveBus"):t("busLive")(w.mins);
+    const q=Object.keys(BPS).filter(k=>BPS[k].dir===S.dir).map(k=>[k,busLevel(k)]).filter(x=>x[1]>0).sort((a,b)=>a[1]-b[1]);
+    why=q.length?t("busQnow")(bpName(q[0][0]),t("lv"+q[0][1])):t("busWhy");
+  }else if(both){h=best?t("go")(best==="woodlands"?t("wd"):t("tu")):t("same");why=best?t("why")(diff):t("whySame")}
+  else if(w.est&&u.est){h=t("noLive");why=w.src==="lw"||u.src==="lw"?t("noLiveWhyLw"):t("noLiveWhy")}
+  else{const L=w.est?["tuas",u,t("wd")]:["woodlands",w,t("tu")];h=t("liveOne")(L[0]==="woodlands"?t("wd"):t("tu"),L[1].mins);why=t("liveOneWhy")(L[2])}
+  $("verdict").textContent=h;$("why").textContent=why;
+  const cards=bus?[["woodlands",t("wd"),w]]:[["woodlands",t("wd"),w],["tuas",t("tu"),u]];
+  $("cps").className="cps"+(bus?" one":"");
+  $("cps").innerHTML=cards.map(([id,name,s])=>
+    `<button type="button" class="cp${best===id?" best":""}" data-cp="${id}"><div class="name"><span>${name}</span>${best===id?`<span class="tag">${t("best")}</span>`:""}</div>`+
+    `<div class="num ${lvlOf(id,s.mins)}">${s.est?"~":""}${s.mins}<small>${t("min")}</small></div>`+
+    `${bus?`<div class="meta">${t("afterBoard")}</div>`:""}<div class="meta">${cpMeta(s,id)}</div><div class="more">${t("tap")}</div></button>`).join("");
   const today=S.supa&&Number.isFinite(S.todayCount)?S.todayCount:S.reports.filter(x=>x.at>=midnight()).length;
-  $("comm").innerHTML=t("comm")(today);
+  const lastAny=[...S.reports,...(S.hist||[])].filter(x=>x.dir===S.dir).reduce((a,x)=>Math.max(a,x.at),0);
+  $("comm").innerHTML=t("comm")(today)+(lastAny?`<br>${t("lastAny")(ago(lastAny))}`:"");
+  $("tHow").innerHTML=t(S.mode==="bus"?"howBus":"howCar");
   $("tCtx").textContent=`${t(S.dir)} · ${t(S.mode)}`;
-  const now=new Date(),hrs=[];
-  for(let i=0;i<12;i++){const d=new Date(now.getTime()+i*3600e3);hrs.push([d.getHours(),base("woodlands",S.dir,S.mode,d.getHours(),d.getDay())])}
-  const hm=Math.max(...hrs.map(h=>h[1])),nm=NORM[S.mode];
-  $("hrs").innerHTML=hrs.map(([h,m])=>`<div title="${m} min"><i class="${m<nm*.9?"lo":m>nm*1.5?"hi":""}" style="height:${Math.round(m/hm*100)}%"></i><span>${String(h).padStart(2,"0")}</span></div>`).join("");
-  $("hLeg").textContent=t("hLeg");
+  const [hh,hany]=hoursHtml("woodlands");$("hrs").innerHTML=hh;
+  $("hLeg").textContent=hany?t("hLegLw"):t("hLeg");
   for(const b of $("tabs").children){const on=b.dataset.p===S.tab;b.setAttribute("aria-selected",on);$(b.dataset.p).hidden=!on}
   renderCamFb();renderBus();
+  if(S.cpOpen&&!$("cpScrim").hidden)openCp(S.cpOpen);
 }
 
 // Cameras: LTA Traffic Images API (works when self-hosted)
@@ -507,7 +592,7 @@ async function loadCams(manual){
     for(const c of pick){const f=document.createElement("figure"),i=document.createElement("img"),cap=document.createElement("figcaption");
       i.src=c.image;i.alt=CAMS[c.camera_id];i.loading="lazy";i.referrerPolicy="no-referrer";
       cap.textContent=CAMS[c.camera_id]+" · "+new Date(c.timestamp).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});f.append(i,cap);g.append(f)}
-    camsOk=true;camTry=0;camAt=Date.now();camBusy=false;$("camArea").replaceChildren(g);
+    S.cams=pick;camsOk=true;camTry=0;if(!$("cpScrim").hidden&&S.cpOpen)openCp(S.cpOpen);camAt=Date.now();camBusy=false;$("camArea").replaceChildren(g);
   }catch(e){
     camBusy=false;if(!camsOk)renderCamFb();
     if(!manual&&camTry<3){camTry++;setTimeout(()=>loadCams(),camTry*4000)}
@@ -557,13 +642,14 @@ async function save(cp,mins,src,geo,dir,mode,extra){
   const lim=limited();if(lim)return lim;
   const rec={cp,dir:dir||S.dir,mode:mode||S.mode,mins:Math.round(mins),at:Date.now(),src,geo,dev:DEV,bp:extra&&extra.bp||null,board:extra&&Number.isFinite(extra.board)?Math.round(extra.board):null};
   S.last=rec;
+  const mine=()=>store.set("cw_mine",(store.get("cw_mine",0)||0)+1);
   if(SUPA_ON){
     const res=await sendRec(rec);
-    if(res==="ok"){store.set("cw_sent",[...store.get("cw_sent",[]).filter(x=>Date.now()-x<864e5),rec.at]);supaLoad().catch(()=>{});return t("thanks")(rec.mins)}
-    if(res==="net"){store.set("cw_sent",[...store.get("cw_sent",[]).filter(x=>Date.now()-x<864e5),rec.at]);store.set("cw_queue",[...store.get("cw_queue",[]),rec]);return t("queued")(rec.mins)}
+    if(res==="ok"){mine();store.set("cw_sent",[...store.get("cw_sent",[]).filter(x=>Date.now()-x<864e5),rec.at]);supaLoad().catch(()=>{});return t("thanks")(rec.mins)}
+    if(res==="net"){mine();store.set("cw_sent",[...store.get("cw_sent",[]).filter(x=>Date.now()-x<864e5),rec.at]);store.set("cw_queue",[...store.get("cw_queue",[]),rec]);return t("queued")(rec.mins)}
     S.last=null;return res==="limit"?t("limit"):res==="cool"?t("cool"):res==="busy"?t("busy"):t("bad");
   }
-  store.set("cw_sent",[...store.get("cw_sent",[]).filter(x=>Date.now()-x<864e5),rec.at]);
+  mine();store.set("cw_sent",[...store.get("cw_sent",[]).filter(x=>Date.now()-x<864e5),rec.at]);
   if(S.db){try{await S.db.doc("crossings/"+rec.at+"-"+Math.random().toString(36).slice(2,8)).set(rec);return t("thanks")(rec.mins)}catch(e){}}
   const loc=store.get("cw_reports",[]).filter(x=>Date.now()-x.at<7*864e5);loc.push(rec);store.set("cw_reports",loc);
   if(!S.shared){S.reports=loc.map(clean).filter(Boolean);render()}
@@ -580,7 +666,17 @@ async function supaLoad(){
     const cr=c.headers.get("content-range");const n=cr&&Number(cr.split("/")[1]);if(Number.isFinite(n))S.todayCount=n}catch(e){}
   render();loadQueue();
 }
+// Past 7 days, downloaded at most every 30 minutes and kept on the phone
+async function histLoad(){
+  if(!SUPA_ON)return;const c=store.get("cw_hist",null);
+  if(c&&Date.now()-c.at<30*60e3&&Array.isArray(c.rows)){S.hist=c.rows.map(clean).filter(Boolean);render();return}
+  try{const cut=new Date(Date.now()-7*864e5).toISOString();
+    const r=await fetch(SUPA.url+"/rest/v1/crossings?select=cp,dir,mode,mins,src,geo,dev,at&at=gte."+encodeURIComponent(cut)+"&order=at.desc&limit=3000",{headers:{apikey:SUPA.key}});
+    if(!r.ok)return;const rows=(await r.json()).map(x=>({...x,at:Date.parse(x.at)}));
+    store.set("cw_hist",{at:Date.now(),rows});S.hist=rows.map(clean).filter(Boolean);render()}catch(e){}
+}
 async function connect(){
+  if(SUPA_ON){histLoad();setInterval(()=>{if(!document.hidden)histLoad()},5*60e3)}
   if(SUPA_ON){flushQueue();setInterval(()=>{if(!document.hidden){flushQueue();supaLoad().catch(()=>{})}},60e3);document.addEventListener("visibilitychange",()=>{if(!document.hidden){flushQueue();supaLoad().catch(()=>{})}})}
   try{if(SUPA_ON){await supaLoad();return}}catch(e){if(SUPA_ON)return}
   try{if(!window.claude||!window.claude.use)return;const db=await claude.use("db");if(!db)return;S.db=db;
@@ -630,15 +726,15 @@ const ROUTES={
 Object.assign(T.en,{busQ:"Bus queues",b1:"Short",b2:"Long",b3:"Very long",board:"🚌 On the bus",boardAt:"Boarding at",detecting:"📍 Finding where you are…",detected:x=>`📍 Detected: ${x}`,notDetected:"Couldn't detect your location. Please choose below.",
   waitBoard:(m,n)=>`~${m} min to board (${n} timed)`,lv1:"Short queue",lv2:"Long queue",lv3:"Very long queue",qAgo:(n,m)=>`${n} report${n==1?"":"s"}, ${m} min ago`,noInfo:"No reports yet",
   howQ:"How's the queue here?",qThanks:"Thanks! Queue report added.",qCool:"You just reported this stop. Try again in a few minutes.",routes:"Buses from here",
-  checked:"Routes last checked 18 Dec 2026 and can change. Check the operator:",inBusQ:"In bus queue",onBus:"On the bus",afterBoard:"from boarding to cleared"});
+  checked:"Routes last checked 18 Dec 2026 and can change. Check the operator:",inBusQ:"In bus queue",onBus:"On the bus",afterBoard:"from boarding to cleared",checkDir:"(On the bridge: please check the direction above.)",busHint:"Taking the bus? Choose Bus at the top."});
 Object.assign(T.zh,{busQ:"巴士排队情况",b1:"人少",b2:"人多",b3:"非常多",board:"🚌 上车了",boardAt:"上车地点",detecting:"📍 正在定位…",detected:x=>`📍 已定位：${x}`,notDetected:"无法定位，请在下面选择。",
   waitBoard:(m,n)=>`排队上车约 ${m} 分钟（${n} 人计时）`,lv1:"人少",lv2:"人多",lv3:"非常多人",qAgo:(n,m)=>`${n} 条回报，${m} 分钟前`,noInfo:"还没有回报",
   howQ:"这里排队情况如何？",qThanks:"谢谢！已加入排队回报。",qCool:"你刚回报过这个车站，请几分钟后再试。",routes:"这里的巴士",
-  checked:"路线于2026年12月18日核对，可能会变动。请查看巴士公司：",inBusQ:"排队等巴士",onBus:"在巴士上",afterBoard:"从上车到过关"});
+  checked:"路线于2026年12月18日核对，可能会变动。请查看巴士公司：",inBusQ:"排队等巴士",onBus:"在巴士上",afterBoard:"从上车到过关",checkDir:"（在桥上：请确认上面的方向。）",busHint:"坐巴士？请在上方选「巴士」。"});
 Object.assign(T.ms,{busQ:"Barisan bas",b1:"Pendek",b2:"Panjang",b3:"Sangat panjang",board:"🚌 Dah naik bas",boardAt:"Naik di",detecting:"📍 Mencari lokasi anda…",detected:x=>`📍 Dikesan: ${x}`,notDetected:"Lokasi tidak dapat dikesan. Sila pilih di bawah.",
   waitBoard:(m,n)=>`~${m} min untuk naik (${n} direkod)`,lv1:"Barisan pendek",lv2:"Barisan panjang",lv3:"Barisan sangat panjang",qAgo:(n,m)=>`${n} laporan, ${m} min lalu`,noInfo:"Belum ada laporan",
   howQ:"Bagaimana barisan di sini?",qThanks:"Terima kasih! Laporan barisan ditambah.",qCool:"Anda baru melapor hentian ini. Cuba lagi beberapa minit lagi.",routes:"Bas dari sini",
-  checked:"Laluan disemak 18 Dis 2026 dan boleh berubah. Semak pengendali:",inBusQ:"Beratur bas",onBus:"Dalam bas",afterBoard:"dari naik bas hingga lepas"});
+  checked:"Laluan disemak 18 Dis 2026 dan boleh berubah. Semak pengendali:",inBusQ:"Beratur bas",onBus:"Dalam bas",afterBoard:"dari naik bas hingga lepas",checkDir:"(Di atas jambatan: sila semak arah di atas.)",busHint:"Naik bas? Pilih Bas di atas."});
 
 function getPos(){return new Promise(res=>{try{if(!navigator.geolocation)return res(null);
   navigator.geolocation.getCurrentPosition(p=>res([p.coords.latitude,p.coords.longitude]),()=>res(null),{timeout:8000,maximumAge:60000})}catch(e){res(null)}})}
@@ -646,11 +742,14 @@ const dist=(p,ll)=>km(p[0],p[1],ll[0],ll[1]);
 // Work out checkpoint, direction and (for buses) boarding point from a location
 function detectFrom(p){
   if(!p)return null;
-  for(const [id,b] of Object.entries(BPS)){
-    if(dist(p,b.ll)<=0.5&&!(id==="jbs"&&S.mode!=="bus"))return{cp:b.cp,dir:b.dir,bp:id,mode:"bus"};
-  }
-  let best=null;for(const s of SIDES){const d=dist(p,s.ll);if(d<=s.r&&(!best||d<best.d))best={...s,d}}
-  return best?{cp:best.cp,dir:best.dir}:null;
+  // Boarding points only for people already in Bus mode: a car or bike passing a bus stop is never switched to bus
+  let nearBp=null;
+  for(const [id,b] of Object.entries(BPS)){if(dist(p,b.ll)<=0.5){if(id!=="jbs")nearBp=id;if(S.mode==="bus")return{cp:b.cp,dir:b.dir,bp:id}}}
+  const c=SIDES.map(s=>({...s,d:dist(p,s.ll)})).filter(s=>s.d<=s.r).sort((a,b)=>a.d-b.d);
+  if(!c.length)return null;
+  // On the bridge both sides are close: keep the direction the person already chose and ask them to check it
+  if(c[1]&&c[1].cp===c[0].cp&&c[1].d-c[0].d<0.6)return{cp:c[0].cp,dir:S.dir,unsure:true,nearBp};
+  return{cp:c[0].cp,dir:c[0].dir,nearBp};
 }
 // Start check: at the boarding point (1 km) for buses that board before the checkpoint, else near the crossing (5 km)
 function startCheck(run,p){if(!p)return"na";
@@ -668,11 +767,10 @@ async function detectIntoSheet(){
   if(!d){$("tDet").textContent=p?"":t("notDetected");return}
   let changed=false;
   if(d.dir!==S.dir){S.dir=d.dir;store.set("cw_dir",S.dir);changed=true}
-  if(d.mode&&d.mode!==S.mode){S.mode=d.mode;store.set("cw_mode",S.mode);changed=true}
   if(changed)render();
   $("tCp").value=d.cp;fillBp(d.bp||$("tBp").value);
   $("tCtx").textContent=`${t(S.dir)} · ${t(S.mode)}`;
-  $("tDet").textContent=t("detected")(`${d.bp?bpName(d.bp)+" · ":""}${d.cp==="woodlands"?t("wd"):t("tu")} · ${t(S.dir)}`);
+  $("tDet").textContent=t("detected")(`${d.bp?bpName(d.bp)+" · ":""}${d.cp==="woodlands"?t("wd"):t("tu")} · ${t(S.dir)}`)+(d.unsure?" "+t("checkDir"):"")+(d.nearBp&&S.mode!=="bus"?" "+t("busHint"):"");
 }
 // Quick bus-queue reports (Short / Long / Very long)
 S.queue=[];
@@ -689,6 +787,7 @@ async function reportQueue(bp,level){
   else S.queue.unshift({bp,level,at:Date.now()});
   sent[bp]=Date.now();store.set("cw_qsent",sent);toast(t("qThanks"));loadQueue();renderBus();
 }
+function busLevel(id){const now=Date.now(),q=S.queue.filter(x=>x.bp===id&&now-x.at<45*60e3).slice(0,5);return q.length?Math.round(q.reduce((a,x)=>a+x.level,0)/q.length):0}
 function renderBus(){
   const box=$("busBox");if(!box)return;
   if(S.mode!=="bus"){box.hidden=true;return}box.hidden=false;
@@ -705,14 +804,14 @@ function renderBus(){
       <p class="mut" style="margin:6px 0">${t("howQ")}</p>
       <div class="qbtn">${[1,2,3].map(l=>`<button data-bp="${id}" data-l="${l}" class="l${l}">${t("b"+l)}</button>`).join("")}</div>
       <details><summary>${t("routes")}</summary><ul>${r.map(x=>`<li>${x}</li>`).join("")}</ul>
-      <p class="mut">${t("checked")} <a href="https://www.causewaylink.com.my/">Causeway Link</a> · <a href="https://www.sbstransit.com.sg/">SBS Transit</a></p></details></div>`}).join("");
+      <p class="mut">${t("checked")} <a href="https://www.causewaylink.com.my/">Causeway Link</a> · <a href="https://www.sbstransit.com.sg/">SBS Transit</a></p></details></div>`}).join("")+`<p class="mut" style="margin:10px 0 0;font-size:13px">${t("tuasBus")}</p>`;
 }
 document.addEventListener("click",e=>{const b=e.target.closest("#busBox .qbtn button");if(b)reportQueue(b.dataset.bp,Number(b.dataset.l))});
 
 // UI: toast, sheet, dock timer
 let toastT=null;
 function toast(m){const el=$("toast");el.textContent=m;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true},4500)}
-function openSheet(){const w=stat("woodlands"),u=stat("tuas");$("tCp").value=w.mins<=u.mins?"woodlands":"tuas";fillBp(store.get("cw_bp",""));$("tCtx").textContent=`${t(S.dir)} · ${t(S.mode)}`;$("scrim").hidden=false;$("startBtn").focus();detectIntoSheet()}
+function openSheet(){const w=stat("woodlands"),u=stat("tuas");$("tCp").value=S.mode==="bus"||w.mins<=u.mins?"woodlands":"tuas";fillBp(store.get("cw_bp",""));$("tCtx").textContent=`${t(S.dir)} · ${t(S.mode)}`;$("scrim").hidden=false;$("startBtn").focus();detectIntoSheet()}
 function closeSheet(){$("scrim").hidden=true}
 let tick=null;
 function showRun(){const run=store.get("cw_run",null);$("dIdle").hidden=!!run;$("dRun").hidden=!run;clearInterval(tick);
@@ -755,6 +854,7 @@ function openShare(r){
   const u=siteUrl(),tm=new Date(r.at).toLocaleString(t("loc"),{weekday:"short",hour:"numeric",minute:"2-digit"});
   shareText=t("shMsg")(r.cp==="woodlands"?t("wd"):t("tu"),t(r.dir),t(r.mode),r.mins,tm,u);
   $("shPrev").textContent=shareText;
+  $("shMine").textContent=t("mineN")(store.get("cw_mine",1)||1);
   const e=encodeURIComponent;
   $("shWa").href="https://wa.me/?text="+e(shareText);
   $("shTg").href=u?"https://t.me/share/url?url="+e(u)+"&text="+e(shareText.replace(u,"").trim()):"https://t.me/share/url?url="+e(shareText);
@@ -794,8 +894,87 @@ function checkRun(){const run=store.get("cw_run",null);if(!run||!$("chkScrim").h
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkRun()});
 setInterval(checkRun,60e3);
 
+// Checkpoint detail panel (tap a checkpoint card)
+const CAM_CP={woodlands:["2701","2702","2704"],tuas:["4703","4713","4712"]};
+Object.assign(T.en,{noLive:"No live reports yet",noLiveWhy:"These are rough estimates. Be the first to time your crossing!",
+  liveOne:(n,m)=>`${n}: ~${m} min`,liveOneWhy:o=>`Live from real reports · ${o} is only an estimate`,
+  busLive:m=>`~${m} min after boarding`,noLiveBus:"No live bus reports yet",busWhy:"Woodlands buses · check the stop queues below",
+  busQnow:(n,l)=>`Shortest queue now: ${n} (${l})`,tuasBus:"Tuas bus routes aren't covered yet.",
+  tap:"Tap for details ›",dLatest:"Latest reports",dNone:"No reports in the last 90 minutes. Be the first!",dAgo:m=>`${m} min ago`,
+  dChk:"✓ checked",dTimed:"timed",dTyped:"typed in",dHrs:"Next 12 hrs (sample pattern)",dCams:"Live cameras",dCamWait:"Loading cameras…",
+  dStops:"Bus stop queues",dTime:"Time my crossing here",close:"Close"});
+Object.assign(T.zh,{noLive:"暂时没有实时数据",noLiveWhy:"下面只是大概估计。来当今天第一个计时的人吧！",
+  liveOne:(n,m)=>`${n}：约 ${m} 分钟`,liveOneWhy:o=>`来自真实回报 · ${o}只是估计`,
+  busLive:m=>`上车后约 ${m} 分钟过关`,noLiveBus:"暂时没有巴士实时数据",busWhy:"兀兰巴士 · 看看下面各站排队情况",
+  busQnow:(n,l)=>`目前排队最少：${n}（${l}）`,tuasBus:"大士的巴士路线暂未收录。",
+  tap:"查看详情 ›",dLatest:"最新回报",dNone:"过去90分钟没有回报。来当第一个吧！",dAgo:m=>`${m} 分钟前`,
+  dChk:"✓ 已核实",dTimed:"计时",dTyped:"手动输入",dHrs:"未来12小时（参考规律）",dCams:"实时摄像头",dCamWait:"摄像头加载中…",
+  dStops:"巴士站排队情况",dTime:"我要在这里计时",close:"关闭"});
+Object.assign(T.ms,{noLive:"Belum ada laporan langsung",noLiveWhy:"Ini anggaran kasar sahaja. Jadilah yang pertama merekod lintasan anda!",
+  liveOne:(n,m)=>`${n}: ~${m} min`,liveOneWhy:o=>`Daripada laporan sebenar · ${o} hanya anggaran`,
+  busLive:m=>`~${m} min selepas naik bas`,noLiveBus:"Belum ada laporan bas langsung",busWhy:"Bas Woodlands · semak barisan di hentian di bawah",
+  busQnow:(n,l)=>`Barisan paling pendek: ${n} (${l})`,tuasBus:"Laluan bas Tuas belum dimasukkan.",
+  tap:"Lihat butiran ›",dLatest:"Laporan terkini",dNone:"Tiada laporan dalam 90 minit lepas. Jadilah yang pertama!",dAgo:m=>`${m} min lalu`,
+  dChk:"✓ disemak",dTimed:"dipemasa",dTyped:"ditaip",dHrs:"12 jam akan datang (corak contoh)",dCams:"Kamera langsung",dCamWait:"Memuatkan kamera…",
+  dStops:"Barisan di hentian bas",dTime:"Rekod lintasan saya di sini",close:"Tutup"});
+Object.assign(T.en,{cg:"Normal",ca:"Busy",cr:"Very busy",lwTag:"last week, this hour",lastRep:(m,a)=>`Last report: ${m} min, ${a}`,latest:a=>`Latest ${a}`,
+  agoM:m=>`${m} min ago`,agoH:h=>`${h} hr${h==1?"":"s"} ago`,agoD:d=>`${d} day${d==1?"":"s"} ago`,
+  noLiveWhyLw:"Showing last week at this hour. Time your crossing to make it live!",lastAny:a=>`Last report ${a}`,
+  howCar:"⏱ Tap <b>Start</b> when you join the queue. Tap <b>Cleared!</b> only after your last checkpoint, when both sides are done.",
+  howBus:"⏱ Tap <b>Start</b> when you join the bus queue, <b>On the bus</b> when you board, and <b>Cleared!</b> after both checkpoints.",
+  hLegLw:"Woodlands · solid = last week's real crossings · faded = sample pattern",dHrsLw:"Next 12 hrs (last week's real crossings)",
+  mineN:n=>n<=1?"Your first timed crossing. Thank you for helping everyone 🙏":`You've now timed ${n} crossings. Thank you for helping everyone 🙏`,
+  onbT:"How do you usually cross?",onbSub:"We'll show the right times for you. You can change this anytime at the top."});
+Object.assign(T.zh,{cg:"正常",ca:"较塞",cr:"非常塞",lwTag:"上周此时",lastRep:(m,a)=>`最近回报：${m} 分钟，${a}`,latest:a=>`最新 ${a}`,
+  agoM:m=>`${m} 分钟前`,agoH:h=>`${h} 小时前`,agoD:d=>`${d} 天前`,
+  noLiveWhyLw:"显示的是上周同一时间。来计时，让数据变成实时！",lastAny:a=>`最近一次回报：${a}`,
+  howCar:"⏱ 开始排队时按<b>开始计时</b>。两边关卡都过了，才按<b>过关了！</b>",
+  howBus:"⏱ 排队等巴士时按<b>开始计时</b>，上车时按<b>上车了</b>，两边关卡都过了再按<b>过关了！</b>",
+  hLegLw:"兀兰 · 实色＝上周真实记录 · 淡色＝示例规律",dHrsLw:"未来12小时（上周真实记录）",
+  mineN:n=>n<=1?"这是你第一次计时，谢谢你帮大家 🙏":`你已经帮大家计时 ${n} 次了，谢谢你 🙏`,
+  onbT:"你通常怎么过关？",onbSub:"我们会显示适合你的时间。之后可以随时在上方更改。"});
+Object.assign(T.ms,{cg:"Biasa",ca:"Sesak",cr:"Sangat sesak",lwTag:"minggu lepas, waktu ini",lastRep:(m,a)=>`Laporan terakhir: ${m} min, ${a}`,latest:a=>`Terkini ${a}`,
+  agoM:m=>`${m} min lalu`,agoH:h=>`${h} jam lalu`,agoD:d=>`${d} hari lalu`,
+  noLiveWhyLw:"Ini masa minggu lepas pada waktu yang sama. Rekod lintasan anda supaya jadi langsung!",lastAny:a=>`Laporan terakhir ${a}`,
+  howCar:"⏱ Tekan <b>Mula</b> bila anda mula beratur. Tekan <b>Dah lepas!</b> hanya selepas pusat pemeriksaan terakhir, bila kedua-dua belah selesai.",
+  howBus:"⏱ Tekan <b>Mula</b> bila beratur untuk bas, <b>Dah naik bas</b> bila naik, dan <b>Dah lepas!</b> selepas kedua-dua pusat pemeriksaan.",
+  hLegLw:"Woodlands · pekat = lintasan sebenar minggu lepas · pudar = corak contoh",dHrsLw:"12 jam akan datang (lintasan sebenar minggu lepas)",
+  mineN:n=>n<=1?"Lintasan pertama anda direkod. Terima kasih kerana membantu semua 🙏":`Anda sudah merekod ${n} lintasan. Terima kasih kerana membantu semua 🙏`,
+  onbT:"Biasanya anda melintas dengan apa?",onbSub:"Kami akan tunjuk masa yang sesuai untuk anda. Boleh tukar bila-bila masa di atas."});
+const esc=x=>String(x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function openCp(cp){
+  S.cpOpen=cp;const st=stat(cp),now=Date.now(),d=new Date();
+  $("cpT").textContent=cp==="woodlands"?t("wdF"):t("tuF");
+  $("cpSub").textContent=`${t(S.dir)} · ${t(S.mode)}`;
+  let h=`<div class="num ${lvlOf(cp,st.mins)}">${st.est?"~":""}${st.mins}<small>${t("min")}</small></div>${S.mode==="bus"?`<div class="mut">${t("afterBoard")}</div>`:""}<div class="mut" style="font-size:13px;margin-top:4px">${cpMeta(st,cp)}</div>`;
+  const rs=S.reports.filter(x=>x.cp===cp&&x.dir===S.dir&&x.mode===S.mode&&now-x.at<90*60e3).sort((a,b)=>b.at-a.at).slice(0,6);
+  h+=`<h3>${t("dLatest")}</h3>`+(rs.length?`<ul class="rl">${rs.map(x=>{const b=x.src==="timer"?(x.geo==="ok"?`<span class="vf">${t("dChk")}</span>`:t("dTimed")):t("dTyped");
+    return `<li><span><b>${x.mins} ${t("min")}</b>${x.bp&&x.bp!=="other"?" · "+esc(bpName(x.bp)):""}</span><span class="mut">${t("dAgo")(Math.max(1,Math.round((now-x.at)/60e3)))} · ${b}</span></li>`}).join("")}</ul>`:`<p class="mut" style="margin:0">${t("dNone")}</p>`);
+  if(S.mode==="bus"&&cp==="woodlands"){const ids=Object.keys(BPS).filter(k=>BPS[k].dir===S.dir);
+    h+=`<h3>${t("dStops")}</h3><ul class="rl">${ids.map(k=>{const l=busLevel(k);return `<li><span>${esc(bpName(k))}</span><span class="lvl l${l}">${l?t("lv"+l):t("noInfo")}</span></li>`}).join("")}</ul>`}
+  const [dh,dany]=hoursHtml(cp);h+=`<h3>${dany?t("dHrsLw"):t("dHrs")}</h3><div class="hrs">${dh}</div>`;
+  const cams=(S.cams||[]).filter(c=>CAM_CP[cp].includes(c.camera_id));
+  h+=`<h3>${t("dCams")}</h3>`+(cams.length?`<div class="grid">${cams.map(c=>`<figure><img src="${esc(c.image)}" alt="${esc(CAMS[c.camera_id])}" loading="lazy" referrerpolicy="no-referrer"><figcaption>${esc(CAMS[c.camera_id])} · ${new Date(c.timestamp).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}</figcaption></figure>`).join("")}</div>`:`<p class="mut" style="margin:0">${t("dCamWait")}</p>`);
+  $("cpBody").innerHTML=h;
+  if($("cpScrim").hidden){$("cpScrim").hidden=false;$("cpScrim").querySelector(".sheet").scrollTop=0;$("cpClose").focus()}
+  if(!cams.length&&!camBusy)loadCams(true);
+}
+function closeCp(){$("cpScrim").hidden=true;S.cpOpen=null}
+$("cps").addEventListener("click",e=>{const b=e.target.closest(".cp");if(b)openCp(b.dataset.cp)});
+$("cpClose").addEventListener("click",closeCp);
+$("cpScrim").addEventListener("click",e=>{if(e.target===$("cpScrim"))closeCp()});
+$("cpTime").addEventListener("click",()=>{const cp=S.cpOpen;closeCp();openSheet();if(cp)$("tCp").value=cp});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("cpScrim").hidden)closeCp()});
+
+// First visit: ask how they usually cross
+const firstVisit=(()=>{try{return localStorage.getItem("cw_mode")===null&&!store.get("cw_onb",false)}catch(e){return false}})();
+function onbLang(){for(const b of $("onbLang").children)b.setAttribute("aria-pressed",b.dataset.l===S.lang)}
+$("onbLang").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.lang=b.dataset.l;store.set("cw_lang",S.lang);render();showRun();onbLang()});
+$("onbModes").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.mode=b.dataset.v;store.set("cw_mode",S.mode);store.set("cw_onb",true);$("onbScrim").hidden=true;render()});
+
 loadLocal();render();showRun();loadCams();connect();checkRun();
 setInterval(render,60e3);
+if(firstVisit&&!store.get("cw_run",null)){onbLang();$("onbScrim").hidden=false}
 }
 </script>
 </body>
