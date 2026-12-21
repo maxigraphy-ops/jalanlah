@@ -6,6 +6,12 @@
 <title>JalanLah</title>
 <meta name="claude:search" content="JalanLah is a live checkpoint clearance tracker for crossing between Singapore and Johor Bahru via Woodlands Causeway or Tuas Second Link. Travellers see at a glance which checkpoint is faster right now by car, motorbike or bus, and tap a sticky timer button when they join and clear the queue to share their real clearance time. Works in English, Chinese and Malay, like a crowdsourced Waze for border queues.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2215%22%20fill%3D%22%23ffc400%22/%3E%3Crect%20x%3D%2220%22%20y%3D%225%22%20width%3D%2224%22%20height%3D%2254%22%20rx%3D%2212%22%20fill%3D%22%23141414%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2217%22%20r%3D%226.5%22%20fill%3D%22%235a2320%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%226.5%22%20fill%3D%22%235a4a1c%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2246%22%20r%3D%227.5%22%20fill%3D%22%2300e05a%22/%3E%3Ccircle%20cx%3D%2229.5%22%20cy%3D%2243.5%22%20r%3D%222.2%22%20fill%3D%22%23fff%22%20opacity%3D%22.55%22/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#ffc400">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="JalanLah">
+<meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -609,9 +615,10 @@ function render(){
     `<button type="button" class="cp${best===id?" best":""}" data-cp="${id}"><div class="name"><span>${name}</span>${best===id?`<span class="tag">${t("best")}</span>`:""}</div>`+
     `<div class="num ${lvlOf(id,s.mins)}">${s.est?"~":""}${s.mins}<small>${t("min")}</small></div>`+
     `${bus?`<div class="meta">${t("afterBoard")}</div>`:""}<div class="meta">${cpMeta(s,id)}</div><div class="more">${t("tap")}</div></button>`).join("")+(bus?stopsCard():"");
-  const today=S.supa&&Number.isFinite(S.todayCount)?S.todayCount:S.reports.filter(x=>x.at>=midnight()).length;
+  const today=(S.supa||S.cached)&&Number.isFinite(S.todayCount)?S.todayCount:S.reports.filter(x=>x.at>=midnight()).length;
   const lastAny=[...S.reports,...(S.hist||[])].filter(x=>x.dir===S.dir).reduce((a,x)=>Math.max(a,x.at),0);
-  $("comm").innerHTML=t("comm")(today)+(lastAny?`<br>${t("lastAny")(ago(lastAny))}`:"");
+  const stale=SUPA_ON&&!S.fresh?(navigator.onLine===false?t("offline"):t("updating")):"";
+  $("comm").innerHTML=t("comm")(today)+(lastAny?`<br>${t("lastAny")(ago(lastAny))}`:"")+(stale?`<br><b>${stale}</b>`:"");
   $("tHow").innerHTML=t(S.mode==="bus"?"howBus":"howCar");
   $("tCtx").textContent=`${t(S.dir)} · ${t(S.mode)}`;
   const [hh,hany]=hoursHtml("woodlands");$("hrs").innerHTML=hh;
@@ -650,7 +657,7 @@ async function loadCams(manual){
   }
 }
 setInterval(()=>{if(!document.hidden&&S.tab==="pC"&&Date.now()-camAt>120e3)loadCams()},30e3);
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&(!camsOk||Date.now()-camAt>120e3))loadCams()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.tab==="pC"&&(!camsOk||Date.now()-camAt>120e3))loadCams()});
 
 // Reports
 function clean(o){const m=Number(o.mins),at=Number(o.at);if(!(m>=3&&m<=360&&at>0))return null;
@@ -711,10 +718,11 @@ async function supaLoad(){
   const cut=new Date(Date.now()-90*60e3).toISOString(),H={apikey:SUPA.key};
   const r=await fetch(SUPA.url+"/rest/v1/crossings?select=cp,dir,mode,mins,src,geo,dev,at,bp,board_mins&at=gte."+encodeURIComponent(cut)+"&order=at.desc&limit=1000",{headers:H});
   if(!r.ok)throw new Error("supabase "+r.status);
-  const j=await r.json();S.supa=true;S.shared=true;
+  const j=await r.json();S.supa=true;S.shared=true;S.fresh=true;
   S.reports=j.map(x=>clean({...x,at:Date.parse(x.at)})).filter(Boolean);
   try{const c=await fetch(SUPA.url+"/rest/v1/crossings?select=id&at=gte."+encodeURIComponent(new Date(midnight()).toISOString()),{headers:{...H,Prefer:"count=exact",Range:"0-0"}});
     const cr=c.headers.get("content-range");const n=cr&&Number(cr.split("/")[1]);if(Number.isFinite(n))S.todayCount=n}catch(e){}
+  store.set("cw_live",{at:Date.now(),rows:S.reports,today:S.todayCount||0,day:midnight()});
   render();loadQueue();
 }
 // Past 7 days, downloaded at most every 30 minutes and kept on the phone
@@ -854,7 +862,7 @@ async function loadQueue(){
   if(!SUPA_ON)return;
   try{const r=await fetch(SUPA.url+"/rest/v1/bus_queue?select=bp,level,at&at=gte."+encodeURIComponent(new Date(Date.now()-45*60e3).toISOString())+"&order=at.desc&limit=500",{headers:{apikey:SUPA.key}});
     if(!r.ok)return;const j=await r.json();
-    S.queue=j.map(x=>({bp:String(x.bp),level:Number(x.level),at:Date.parse(x.at)})).filter(x=>BPS[x.bp]&&x.level>=1&&x.level<=3&&x.at>0);render()}catch(e){}
+    S.queue=j.map(x=>({bp:String(x.bp),level:Number(x.level),at:Date.parse(x.at)})).filter(x=>BPS[x.bp]&&x.level>=1&&x.level<=3&&x.at>0);store.set("cw_qlive",S.queue);render()}catch(e){}
 }
 async function reportQueue(bp,level){
   const sent=store.get("cw_qsent",{});if(sent[bp]&&Date.now()-sent[bp]<10*60e3){toast(t("qCool"));return}
@@ -1051,13 +1059,13 @@ $("onbModes").addEventListener("click",e=>{const b=e.target.closest("button");if
 // ---------- Queue scene (bus mode): cute animals for JalanLah riders waiting at a stop and on the bus ----------
 // Counts come from Supabase (rider_counts), refreshed every 30 s. Each phone only says which stop and
 // whether it's waiting or on the bus (rider_set). No names, no location. Rows vanish after 3 hours.
-Object.assign(T.en,{snT:"Bus stops now",snNone:"No reports",qsTitle:n=>`JalanLah riders at ${n} now`,qsWait:n=>`🧍 ${n} waiting`,qsOnBus:n=>`🚌 ${n} on the bus`,
+Object.assign(T.en,{offline:"📴 You're offline. Showing the last saved numbers.",updating:"Updating…",snT:"Bus stops now",snNone:"No reports",qsTitle:n=>`JalanLah riders at ${n} now`,qsWait:n=>`🧍 ${n} waiting`,qsOnBus:n=>`🚌 ${n} on the bus`,
   qsNote:"Only people using JalanLah are shown, not the whole queue. Start your timer to join them 👋",
   qsEmpty:"No JalanLah riders here yet. Start your timer and be the first! 👋",qsYou:"YOU",qsBus:"JALANLAH RIDERS"});
-Object.assign(T.zh,{snT:"各车站现况",snNone:"暂无回报",qsTitle:n=>`${n} · 正在用 JalanLah 的人`,qsWait:n=>`🧍 ${n} 人在排队`,qsOnBus:n=>`🚌 ${n} 人在车上`,
+Object.assign(T.zh,{offline:"📴 你现在离线，显示的是上次保存的数据。",updating:"更新中…",snT:"各车站现况",snNone:"暂无回报",qsTitle:n=>`${n} · 正在用 JalanLah 的人`,qsWait:n=>`🧍 ${n} 人在排队`,qsOnBus:n=>`🚌 ${n} 人在车上`,
   qsNote:"这里只显示正在用 JalanLah 的人，不是整条队伍。开始计时就能加入他们 👋",
   qsEmpty:"这里还没有 JalanLah 用户。开始计时，当第一个吧！👋",qsYou:"你",qsBus:"JALANLAH RIDERS"});
-Object.assign(T.ms,{snT:"Hentian bas sekarang",snNone:"Tiada laporan",qsTitle:n=>`Pengguna JalanLah di ${n} sekarang`,qsWait:n=>`🧍 ${n} menunggu`,qsOnBus:n=>`🚌 ${n} dalam bas`,
+Object.assign(T.ms,{offline:"📴 Anda di luar talian. Menunjukkan data terakhir yang disimpan.",updating:"Mengemas kini…",snT:"Hentian bas sekarang",snNone:"Tiada laporan",qsTitle:n=>`Pengguna JalanLah di ${n} sekarang`,qsWait:n=>`🧍 ${n} menunggu`,qsOnBus:n=>`🚌 ${n} dalam bas`,
   qsNote:"Hanya pengguna JalanLah ditunjukkan, bukan seluruh barisan. Mula pemasa untuk sertai mereka 👋",
   qsEmpty:"Belum ada pengguna JalanLah di sini. Mula pemasa dan jadilah yang pertama! 👋",qsYou:"ANDA",qsBus:"JALANLAH RIDERS"});
 const QS_ROUTES={kranji:"CW1 · 170X · 170",queen:"CW2 · 170",wdlint:"950",jbs:"CW1 · CW2 · 170X · 950",larkin:"170",jth:"CW3 · CW4 · CW4S",boonlay:"CW6",tuaslink:"CW7",perling:"CW3 · CW6",ciq2:"CW3 · CW4 · CW6 · CW7"};
@@ -1147,7 +1155,7 @@ function qsMine(){const run=store.get("cw_run",null);
   if(run&&run.mode==="bus"&&run.bp&&run.bp!=="other"&&(run.stage==="queue"||run.stage==="onbus"))return{bp:run.bp,stage:run.stage==="queue"?"queue":"bus"};return null}
 async function qsLoad(){if(!SUPA_ON)return;
   try{const r=await fetch(SUPA.url+"/rest/v1/rpc/rider_counts",{method:"POST",headers:{apikey:SUPA.key,"Content-Type":"application/json"},body:"{}"});
-    if(!r.ok)return;const c={};for(const x of await r.json()){c[x.bp]=c[x.bp]||{queue:0,bus:0};c[x.bp][x.stage]=x.n}QS.counts=c;render()}catch(e){}}
+    if(!r.ok)return;const c={};for(const x of await r.json()){c[x.bp]=c[x.bp]||{queue:0,bus:0};c[x.bp][x.stage]=x.n}QS.counts=c;store.set("cw_rc",{at:Date.now(),c});render()}catch(e){}}
 let qsSyncing=false;
 async function riderSync(){if(!SUPA_ON||qsSyncing)return;
   const m=qsMine(),want=m?m.bp+":"+m.stage:"off",had=store.get("cw_rs","off");
@@ -1210,7 +1218,17 @@ setInterval(()=>{if(document.hidden||S.mode!=="bus"||QS.busy)return;const gQ=$("
 setInterval(()=>{if(!document.hidden&&S.mode==="bus"){qsLoad();riderSync()}},30e3);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){riderSync();if(S.mode==="bus")qsLoad()}});
 
-loadLocal();render();showRun();loadCams();connect();checkRun();
+loadLocal();
+// Show the last numbers saved on this phone straight away, while fresh ones load
+if(SUPA_ON){const L=store.get("cw_live",null);
+  if(L&&Array.isArray(L.rows)&&Date.now()-L.at<6*3600e3){S.reports=L.rows.map(clean).filter(Boolean);S.shared=true;if(L.day===midnight()){S.todayCount=L.today;S.cached=true}}
+  const Q=store.get("cw_qlive",null);if(Array.isArray(Q))S.queue=Q.filter(x=>BPS[x.bp]&&Date.now()-x.at<45*60e3);
+  const C=store.get("cw_rc",null);if(C&&Date.now()-C.at<30*60e3)QS.counts=C.c||{}}
+render();showRun();if(S.tab==="pC")loadCams();connect();checkRun();
+window.addEventListener("online",()=>{flushQueue();supaLoad().catch(()=>{});qsLoad();render()});
+window.addEventListener("offline",()=>render());
+// Phone cache (service worker): opens fast and works offline. Only on the real website.
+if(SUPA_ON&&"serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{})})}
 setInterval(render,60e3);
 if(firstVisit&&!store.get("cw_run",null)){onbLang();$("onbScrim").hidden=false}
 }
