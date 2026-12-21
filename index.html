@@ -76,6 +76,13 @@ header{padding:14px 0 6px}
 .cp:focus-visible{outline:3px solid var(--y);outline-offset:2px}
 .cp .more{font-size:13px;font-weight:600;color:var(--ink);margin-top:8px;opacity:.75}
 .cps.one{grid-template-columns:1fr}
+.cp.sn{cursor:default;padding-bottom:8px}
+.snl{list-style:none;margin:6px 0 0;padding:0}
+.snl button{border-radius:0;display:flex;gap:8px;align-items:flex-start;width:100%;text-align:start;padding:7px 0;min-height:44px;border-top:1px solid var(--line);font:inherit;color:inherit;background:none;cursor:pointer}
+.snl li:first-child button{border-top:0}
+.snl .sx{display:flex;flex-direction:column;min-width:0}.snl b{font-size:14px;line-height:1.25}.snl small{font-size:12px;color:var(--mut)}
+.sd{flex:none;width:10px;height:10px;border-radius:50%;background:var(--line);margin-top:4px}
+.sd.l1{background:var(--go)}.sd.l2{background:var(--amb)}.sd.l3{background:var(--red)}
 :root{--amb:light-dark(#b86e00,#f2a93b)}
 .num.g{color:var(--go)}.num.a{color:var(--amb)}.num.r{color:var(--red)}
 .lvp{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:0 6px;margin-right:4px;color:#fff}
@@ -139,7 +146,6 @@ header{padding:14px 0 6px}
   <div class="wrap">
     <div class="verdict"><h1 id="verdict">…</h1><p id="why"></p></div>
     <div class="cps" id="cps"></div>
-    <p class="comm" id="comm"></p>
     <section id="qsBox" class="qs" hidden aria-label="JalanLah riders scene">
       <div class="qs-top"><span class="qs-live"><span class="qs-dot"></span><span id="qsTitle"></span></span><span class="qs-pills"><span class="qs-pill" id="qsQ"></span><span class="qs-pill" id="qsB"></span></span></div>
       <div class="qs-stops" id="qsStops"></div>
@@ -147,6 +153,7 @@ header{padding:14px 0 6px}
       <p class="qs-note" id="qsNote"></p>
       <div class="qs-info" id="qsInfo"></div>
     </section>
+    <p class="comm" id="comm"></p>
     <div id="busBox" class="busbox" hidden></div>
   </div>
 </section>
@@ -569,6 +576,10 @@ const midnight=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()};
 function cpMeta(s,cp){const L=lvlOf(cp,s.mins),lv=`<span class="lvp ${L}">${t("c"+L)}</span>`;
   if(s.est)return `${lv}<span class="est">${s.src==="lw"?t("lwTag"):t("est")}</span>${s.last?`<br>${t("lastRep")(s.last.mins,ago(s.last.at))}`:""}`;
   return `${lv}${t("reps")(s.n)}${s.v?" · "+t("ver")(s.v):""} · <span class="trend ${s.tr>0?"up":s.tr<0?"down":""}">${s.tr>0?t("up"):s.tr<0?t("down"):t("flat")}</span><br>${t("latest")(ago(s.lastAt))}`}
+// Bus mode: a small card listing each stop's queue level and how many JalanLah riders are waiting
+function stopsCard(){const ids=Object.keys(BPS).filter(k=>BPS[k].dir===S.dir);
+  return `<div class="cp sn"><div class="name"><span>${t("snT")}</span></div><ul class="snl">${ids.map(id=>{const l=busLevel(id),n=((QS.counts||{})[id]||{}).queue||0;
+    return `<li><button type="button" data-stop="${id}"><span class="sd l${l}"></span><span class="sx"><b>${bpName(id).replace(/ \(.*\)/,"").replace(/（.*）/,"")}</b><small>${l?t("b"+l):t("snNone")}${n?` · 🧍 ${n}`:""}</small></span></button></li>`}).join("")}</ul></div>`}
 function render(){
   document.documentElement.lang=S.lang==="zh"?"zh-Hans":S.lang;
   for(const el of document.querySelectorAll("[data-i]")){const v=t(el.dataset.i);if(typeof v==="string")el.textContent=v}
@@ -590,11 +601,11 @@ function render(){
   else{const L=w.est?["tuas",u,t("wd")]:["woodlands",w,t("tu")];h=t("liveOne")(L[0]==="woodlands"?t("wd"):t("tu"),L[1].mins);why=t("liveOneWhy")(L[2])}
   $("verdict").textContent=h;$("why").textContent=why;
   const cards=bus?[["woodlands",t("wd"),w]]:[["woodlands",t("wd"),w],["tuas",t("tu"),u]];
-  $("cps").className="cps"+(bus?" one":"");
+  $("cps").className="cps";
   $("cps").innerHTML=cards.map(([id,name,s])=>
     `<button type="button" class="cp${best===id?" best":""}" data-cp="${id}"><div class="name"><span>${name}</span>${best===id?`<span class="tag">${t("best")}</span>`:""}</div>`+
     `<div class="num ${lvlOf(id,s.mins)}">${s.est?"~":""}${s.mins}<small>${t("min")}</small></div>`+
-    `${bus?`<div class="meta">${t("afterBoard")}</div>`:""}<div class="meta">${cpMeta(s,id)}</div><div class="more">${t("tap")}</div></button>`).join("");
+    `${bus?`<div class="meta">${t("afterBoard")}</div>`:""}<div class="meta">${cpMeta(s,id)}</div><div class="more">${t("tap")}</div></button>`).join("")+(bus?stopsCard():"");
   const today=S.supa&&Number.isFinite(S.todayCount)?S.todayCount:S.reports.filter(x=>x.at>=midnight()).length;
   const lastAny=[...S.reports,...(S.hist||[])].filter(x=>x.dir===S.dir).reduce((a,x)=>Math.max(a,x.at),0);
   $("comm").innerHTML=t("comm")(today)+(lastAny?`<br>${t("lastAny")(ago(lastAny))}`:"");
@@ -996,7 +1007,9 @@ function openCp(cp){
   if(!cams.length&&!camBusy)loadCams(true);
 }
 function closeCp(){$("cpScrim").hidden=true;S.cpOpen=null}
-$("cps").addEventListener("click",e=>{const b=e.target.closest(".cp");if(b)openCp(b.dataset.cp)});
+$("cps").addEventListener("click",e=>{const st=e.target.closest("[data-stop]");
+  if(st){QS.stop=st.dataset.stop;qsRender(true);$("qsBox").scrollIntoView({behavior:"smooth",block:"start"});return}
+  const b=e.target.closest(".cp[data-cp]");if(b)openCp(b.dataset.cp)});
 $("cpClose").addEventListener("click",closeCp);
 $("cpScrim").addEventListener("click",e=>{if(e.target===$("cpScrim"))closeCp()});
 $("cpTime").addEventListener("click",()=>{const cp=S.cpOpen;closeCp();openSheet();if(cp)$("tCp").value=cp});
@@ -1011,13 +1024,13 @@ $("onbModes").addEventListener("click",e=>{const b=e.target.closest("button");if
 // ---------- Queue scene (bus mode): cute animals for JalanLah riders waiting at a stop and on the bus ----------
 // Counts come from Supabase (rider_counts), refreshed every 30 s. Each phone only says which stop and
 // whether it's waiting or on the bus (rider_set). No names, no location. Rows vanish after 3 hours.
-Object.assign(T.en,{qsTitle:n=>`JalanLah riders at ${n} now`,qsWait:n=>`🧍 ${n} waiting`,qsOnBus:n=>`🚌 ${n} on the bus`,
+Object.assign(T.en,{snT:"Bus stops now",snNone:"No reports",qsTitle:n=>`JalanLah riders at ${n} now`,qsWait:n=>`🧍 ${n} waiting`,qsOnBus:n=>`🚌 ${n} on the bus`,
   qsNote:"Only people using JalanLah are shown, not the whole queue. Start your timer to join them 👋",
   qsEmpty:"No JalanLah riders here yet. Start your timer and be the first! 👋",qsYou:"YOU",qsBus:"JALANLAH RIDERS"});
-Object.assign(T.zh,{qsTitle:n=>`${n} · 正在用 JalanLah 的人`,qsWait:n=>`🧍 ${n} 人在排队`,qsOnBus:n=>`🚌 ${n} 人在车上`,
+Object.assign(T.zh,{snT:"各车站现况",snNone:"暂无回报",qsTitle:n=>`${n} · 正在用 JalanLah 的人`,qsWait:n=>`🧍 ${n} 人在排队`,qsOnBus:n=>`🚌 ${n} 人在车上`,
   qsNote:"这里只显示正在用 JalanLah 的人，不是整条队伍。开始计时就能加入他们 👋",
   qsEmpty:"这里还没有 JalanLah 用户。开始计时，当第一个吧！👋",qsYou:"你",qsBus:"JALANLAH RIDERS"});
-Object.assign(T.ms,{qsTitle:n=>`Pengguna JalanLah di ${n} sekarang`,qsWait:n=>`🧍 ${n} menunggu`,qsOnBus:n=>`🚌 ${n} dalam bas`,
+Object.assign(T.ms,{snT:"Hentian bas sekarang",snNone:"Tiada laporan",qsTitle:n=>`Pengguna JalanLah di ${n} sekarang`,qsWait:n=>`🧍 ${n} menunggu`,qsOnBus:n=>`🚌 ${n} dalam bas`,
   qsNote:"Hanya pengguna JalanLah ditunjukkan, bukan seluruh barisan. Mula pemasa untuk sertai mereka 👋",
   qsEmpty:"Belum ada pengguna JalanLah di sini. Mula pemasa dan jadilah yang pertama! 👋",qsYou:"ANDA",qsBus:"JALANLAH RIDERS"});
 const QS_ROUTES={kranji:"CW1 · 170X · 170",queen:"CW2 · 170",wdlint:"950",jbs:"CW1 · CW2 · 170X · 950",larkin:"170"};
@@ -1107,7 +1120,7 @@ function qsMine(){const run=store.get("cw_run",null);
   if(run&&run.mode==="bus"&&run.bp&&run.bp!=="other"&&(run.stage==="queue"||run.stage==="onbus"))return{bp:run.bp,stage:run.stage==="queue"?"queue":"bus"};return null}
 async function qsLoad(){if(!SUPA_ON)return;
   try{const r=await fetch(SUPA.url+"/rest/v1/rpc/rider_counts",{method:"POST",headers:{apikey:SUPA.key,"Content-Type":"application/json"},body:"{}"});
-    if(!r.ok)return;const c={};for(const x of await r.json()){c[x.bp]=c[x.bp]||{queue:0,bus:0};c[x.bp][x.stage]=x.n}QS.counts=c;qsRender()}catch(e){}}
+    if(!r.ok)return;const c={};for(const x of await r.json()){c[x.bp]=c[x.bp]||{queue:0,bus:0};c[x.bp][x.stage]=x.n}QS.counts=c;render()}catch(e){}}
 let qsSyncing=false;
 async function riderSync(){if(!SUPA_ON||qsSyncing)return;
   const m=qsMine(),want=m?m.bp+":"+m.stage:"off",had=store.get("cw_rs","off");
@@ -1129,7 +1142,7 @@ function qsRender(force){
   if(me==="queue")q=Math.max(q,1);if(me==="bus")b=Math.max(b,1);
   $("qsStops").innerHTML=ids.map(id=>`<button data-s="${id}" aria-pressed="${id===bp}">${bpName(id)}</button>`).join("");
   $("qsTitle").textContent=t("qsTitle")(bpName(bp));$("qsQ").textContent=t("qsWait")(q);$("qsB").textContent=t("qsOnBus")(b);
-  $("qsNote").textContent=q+b?t("qsNote"):t("qsEmpty");$("qsSign").textContent=bpName(bp).replace(/ \(.*\)/,"");$("qsSignR").textContent=QS_ROUTES[bp]||"";
+  $("qsNote").textContent=q+b?t("qsNote"):t("qsEmpty");$("qsSign").textContent=bpName(bp).replace(/ \(.*\)/,"").replace(/（.*）/,"").replace(/ JB Sentral$/,"");$("qsSignR").textContent=QS_ROUTES[bp]||"";
   $("qsBusT").textContent=t("qsBus");
   const key=[bp,q,b,me,S.lang].join("|"),old=QS.prev,wasMine=QS.me;QS.me=m;
   // You just tapped "Cleared!" while on this stop's bus: drive off with confetti
