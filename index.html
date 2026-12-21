@@ -114,6 +114,11 @@ header{padding:14px 0 6px}
 .qs-stops button{flex:none;min-height:36px;padding:0 12px;border-radius:999px;background:var(--seg);color:var(--ink);font-weight:600;font-size:14px}
 .qs-stops button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 #qsSvg{display:block;width:100%;height:auto}
+.qs-info{padding:12px 14px 14px;border-top:1px solid var(--line)}
+.qs-info .qbtn{margin-top:8px}.qs-info .qbtn button{min-height:54px;line-height:1.2}
+.qs-info .qbtn button small{display:block;font-weight:500;font-size:12px;color:var(--mut);margin-top:2px}
+.qs-info details summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-weight:600;font-size:14px;margin-top:6px}
+.qs-info ul{margin:0 0 6px;padding-left:18px;font-size:14px}
 .qs-note{padding:8px 14px 14px;font-size:13px;color:var(--mut);margin:0}
 .qs-mv{transition:transform 1.3s cubic-bezier(.5,0,.3,1)}
 .qs-bob{animation:qsBob 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:bottom}
@@ -140,6 +145,7 @@ header{padding:14px 0 6px}
       <div class="qs-stops" id="qsStops"></div>
       <svg id="qsSvg" viewBox="0 82 360 154" role="img" aria-label="Cute animal characters for JalanLah riders waiting at the bus stop and on the bus"></svg>
       <p class="qs-note" id="qsNote"></p>
+      <div class="qs-info" id="qsInfo"></div>
     </section>
     <div id="busBox" class="busbox" hidden></div>
   </div>
@@ -578,7 +584,7 @@ function render(){
     // Bus riders follow their bus route, so give a bus answer instead of "Go Tuas"
     h=w.est?t("noLiveBus"):t("busLive")(w.mins);
     const q=Object.keys(BPS).filter(k=>BPS[k].dir===S.dir).map(k=>[k,busLevel(k)]).filter(x=>x[1]>0).sort((a,b)=>a[1]-b[1]);
-    why=q.length?t("busQnow")(bpName(q[0][0]),t("lv"+q[0][1])):t("busWhy");
+    why=q.length?t("busQnow")(bpName(q[0][0]),t("lv"+q[0][1])+", "+t("m"+q[0][1])):t("busWhy");
   }else if(both){h=best?t("go")(best==="woodlands"?t("wd"):t("tu")):t("same");why=best?t("why")(diff):t("whySame")}
   else if(w.est&&u.est){h=t("noLive");why=w.src==="lw"||u.src==="lw"?t("noLiveWhyLw"):t("noLiveWhy")}
   else{const L=w.est?["tuas",u,t("wd")]:["woodlands",w,t("tu")];h=t("liveOne")(L[0]==="woodlands"?t("wd"):t("tu"),L[1].mins);why=t("liveOneWhy")(L[2])}
@@ -754,15 +760,15 @@ const ROUTES={
           zh:["170 → 皇后街（白色车牌开往皇后街）","在拉庆上车需付 RM2 设施费"],
           ms:["170 → Queen Street (bas plat putih ke Queen Street)","Caj kemudahan RM2 bila naik di Larkin"]}
 };
-Object.assign(T.en,{busQ:"Bus queues",b1:"Short",b2:"Long",b3:"Very long",board:"🚌 On the bus",boardAt:"Boarding at",detecting:"📍 Finding where you are…",detected:x=>`📍 Detected: ${x}`,notDetected:"Couldn't detect your location. Please choose below.",
+Object.assign(T.en,{busQ:"Bus queues",b1:"Short",b2:"Long",b3:"Very long",m1:"under 10 min",m2:"10–30 min",m3:"30+ min",board:"🚌 On the bus",boardAt:"Boarding at",detecting:"📍 Finding where you are…",detected:x=>`📍 Detected: ${x}`,notDetected:"Couldn't detect your location. Please choose below.",
   waitBoard:(m,n)=>`~${m} min to board (${n} timed)`,lv1:"Short queue",lv2:"Long queue",lv3:"Very long queue",qAgo:(n,m)=>`${n} report${n==1?"":"s"}, ${m} min ago`,noInfo:"No reports yet",
   howQ:"How's the queue here?",qThanks:"Thanks! Queue report added.",qCool:"You just reported this stop. Try again in a few minutes.",routes:"Buses from here",
   checked:"Routes last checked 18 Dec 2026 and can change. Check the operator:",inBusQ:"In bus queue",onBus:"On the bus",afterBoard:"from boarding to cleared",checkDir:"(On the bridge: please check the direction above.)",busHint:"Taking the bus? Choose Bus at the top."});
-Object.assign(T.zh,{busQ:"巴士排队情况",b1:"人少",b2:"人多",b3:"非常多",board:"🚌 上车了",boardAt:"上车地点",detecting:"📍 正在定位…",detected:x=>`📍 已定位：${x}`,notDetected:"无法定位，请在下面选择。",
+Object.assign(T.zh,{busQ:"巴士排队情况",b1:"人少",b2:"人多",b3:"非常多",m1:"10分钟内",m2:"10–30分钟",m3:"30分钟以上",board:"🚌 上车了",boardAt:"上车地点",detecting:"📍 正在定位…",detected:x=>`📍 已定位：${x}`,notDetected:"无法定位，请在下面选择。",
   waitBoard:(m,n)=>`排队上车约 ${m} 分钟（${n} 人计时）`,lv1:"人少",lv2:"人多",lv3:"非常多人",qAgo:(n,m)=>`${n} 条回报，${m} 分钟前`,noInfo:"还没有回报",
   howQ:"这里排队情况如何？",qThanks:"谢谢！已加入排队回报。",qCool:"你刚回报过这个车站，请几分钟后再试。",routes:"这里的巴士",
   checked:"路线于2026年12月18日核对，可能会变动。请查看巴士公司：",inBusQ:"排队等巴士",onBus:"在巴士上",afterBoard:"从上车到过关",checkDir:"（在桥上：请确认上面的方向。）",busHint:"坐巴士？请在上方选「巴士」。"});
-Object.assign(T.ms,{busQ:"Barisan bas",b1:"Pendek",b2:"Panjang",b3:"Sangat panjang",board:"🚌 Dah naik bas",boardAt:"Naik di",detecting:"📍 Mencari lokasi anda…",detected:x=>`📍 Dikesan: ${x}`,notDetected:"Lokasi tidak dapat dikesan. Sila pilih di bawah.",
+Object.assign(T.ms,{busQ:"Barisan bas",b1:"Pendek",b2:"Panjang",b3:"Sangat panjang",m1:"bawah 10 min",m2:"10–30 min",m3:"30+ min",board:"🚌 Dah naik bas",boardAt:"Naik di",detecting:"📍 Mencari lokasi anda…",detected:x=>`📍 Dikesan: ${x}`,notDetected:"Lokasi tidak dapat dikesan. Sila pilih di bawah.",
   waitBoard:(m,n)=>`~${m} min untuk naik (${n} direkod)`,lv1:"Barisan pendek",lv2:"Barisan panjang",lv3:"Barisan sangat panjang",qAgo:(n,m)=>`${n} laporan, ${m} min lalu`,noInfo:"Belum ada laporan",
   howQ:"Bagaimana barisan di sini?",qThanks:"Terima kasih! Laporan barisan ditambah.",qCool:"Anda baru melapor hentian ini. Cuba lagi beberapa minit lagi.",routes:"Bas dari sini",
   checked:"Laluan disemak 18 Dis 2026 dan boleh berubah. Semak pengendali:",inBusQ:"Beratur bas",onBus:"Dalam bas",afterBoard:"dari naik bas hingga lepas",checkDir:"(Di atas jambatan: sila semak arah di atas.)",busHint:"Naik bas? Pilih Bas di atas."});
@@ -809,35 +815,34 @@ async function loadQueue(){
   if(!SUPA_ON)return;
   try{const r=await fetch(SUPA.url+"/rest/v1/bus_queue?select=bp,level,at&at=gte."+encodeURIComponent(new Date(Date.now()-45*60e3).toISOString())+"&order=at.desc&limit=500",{headers:{apikey:SUPA.key}});
     if(!r.ok)return;const j=await r.json();
-    S.queue=j.map(x=>({bp:String(x.bp),level:Number(x.level),at:Date.parse(x.at)})).filter(x=>BPS[x.bp]&&x.level>=1&&x.level<=3&&x.at>0);renderBus()}catch(e){}
+    S.queue=j.map(x=>({bp:String(x.bp),level:Number(x.level),at:Date.parse(x.at)})).filter(x=>BPS[x.bp]&&x.level>=1&&x.level<=3&&x.at>0);render()}catch(e){}
 }
 async function reportQueue(bp,level){
   const sent=store.get("cw_qsent",{});if(sent[bp]&&Date.now()-sent[bp]<10*60e3){toast(t("qCool"));return}
   if(SUPA_ON){try{const r=await fetch(SUPA.url+"/rest/v1/bus_queue",{method:"POST",headers:{apikey:SUPA.key,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({bp,level,dev:DEV})});
       if(!r.ok){const m=await r.text();toast(/too soon/.test(m)?t("qCool"):/daily|network|busy/.test(m)?t("busy"):t("bad"));return}}catch(e){toast(t("busy"));return}}
   else S.queue.unshift({bp,level,at:Date.now()});
-  sent[bp]=Date.now();store.set("cw_qsent",sent);toast(t("qThanks"));loadQueue();renderBus();
+  sent[bp]=Date.now();store.set("cw_qsent",sent);toast(t("qThanks"));loadQueue();renderBus();qsInfo();
 }
 function busLevel(id){const now=Date.now(),q=S.queue.filter(x=>x.bp===id&&now-x.at<45*60e3).slice(0,5);return q.length?Math.round(q.reduce((a,x)=>a+x.level,0)/q.length):0}
-function renderBus(){
-  const box=$("busBox");if(!box)return;
-  if(S.mode!=="bus"){box.hidden=true;return}box.hidden=false;
-  const now=Date.now(),ids=Object.keys(BPS).filter(k=>BPS[k].dir===S.dir);
-  box.innerHTML=`<h2>${t("busQ")}</h2>`+ids.map(id=>{
-    const waits=pool(S.reports.filter(x=>x.mode==="bus"&&x.bp===id&&Number.isFinite(x.board)&&now-x.at<90*60e3).map(x=>({...x,mins:Math.max(x.board,1)})));
-    const q=S.queue.filter(x=>x.bp===id&&now-x.at<45*60e3);
-    let status=t("noInfo"),lvl=0;
-    if(waits.length){status=t("waitBoard")(wmed(waits),waits.length)}
-    if(q.length){const recent=q.slice(0,5);lvl=Math.round(recent.reduce((a,x)=>a+x.level,0)/recent.length);
-      const qs=`${t("lv"+lvl)} · ${t("qAgo")(q.length,Math.max(1,Math.round((now-q[0].at)/60e3)))}`;status=waits.length?status+" · "+qs:qs}
-    const r=(ROUTES[id]||{})[S.lang]||(ROUTES[id]||{}).en||[];
-    return `<div class="bp"><div class="bph"><b>${bpName(id)}</b><span class="lvl l${lvl}">${status}</span></div>
-      <p class="mut" style="margin:6px 0">${t("howQ")}</p>
-      <div class="qbtn">${[1,2,3].map(l=>`<button data-bp="${id}" data-l="${l}" class="l${l}">${t("b"+l)}</button>`).join("")}</div>
-      <details><summary>${t("routes")}</summary><ul>${r.map(x=>`<li>${x}</li>`).join("")}</ul>
-      <p class="mut">${t("checked")} <a href="https://www.causewaylink.com.my/">Causeway Link</a> · <a href="https://www.sbstransit.com.sg/">SBS Transit</a></p></details></div>`}).join("")+`<p class="mut" style="margin:10px 0 0;font-size:13px">${t("tuasBus")}</p>`;
+function renderBus(){const box=$("busBox");if(box)box.hidden=true}
+// Queue status, one-tap report and bus routes for the stop chosen in the scene
+function qsInfo(){
+  const id=QS.stop,box=$("qsInfo");if(!id||!box)return;const now=Date.now();
+  const waits=pool(S.reports.filter(x=>x.mode==="bus"&&x.bp===id&&Number.isFinite(x.board)&&now-x.at<90*60e3).map(x=>({...x,mins:Math.max(x.board,1)})));
+  const q=S.queue.filter(x=>x.bp===id&&now-x.at<45*60e3);
+  let status=t("noInfo"),lvl=0;
+  if(waits.length)status=t("waitBoard")(wmed(waits),waits.length);
+  if(q.length){const recent=q.slice(0,5);lvl=Math.round(recent.reduce((a,x)=>a+x.level,0)/recent.length);
+    const qs=`${t("lv"+lvl)} (${t("m"+lvl)}) · ${t("qAgo")(q.length,Math.max(1,Math.round((now-q[0].at)/60e3)))}`;status=waits.length?status+" · "+qs:qs}
+  const r=(ROUTES[id]||{})[S.lang]||(ROUTES[id]||{}).en||[];
+  box.innerHTML=`<div class="bph"><b>${t("howQ")}</b><span class="lvl l${lvl}">${status}</span></div>
+    <div class="qbtn">${[1,2,3].map(l=>`<button data-bp="${id}" data-l="${l}" class="l${l}">${t("b"+l)}<small>${t("m"+l)}</small></button>`).join("")}</div>
+    <details><summary>${t("routes")}</summary><ul>${r.map(x=>`<li>${x}</li>`).join("")}</ul>
+    <p class="mut">${t("checked")} <a href="https://www.causewaylink.com.my/">Causeway Link</a> · <a href="https://www.sbstransit.com.sg/">SBS Transit</a></p></details>
+    <p class="mut" style="margin:4px 0 0;font-size:13px">${t("tuasBus")}</p>`;
 }
-document.addEventListener("click",e=>{const b=e.target.closest("#busBox .qbtn button");if(b)reportQueue(b.dataset.bp,Number(b.dataset.l))});
+document.addEventListener("click",e=>{const b=e.target.closest("#qsInfo .qbtn button");if(b)reportQueue(b.dataset.bp,Number(b.dataset.l))});
 
 // UI: toast, sheet, dock timer
 let toastT=null;
@@ -1129,6 +1134,7 @@ function qsRender(force){
   const key=[bp,q,b,me,S.lang].join("|"),old=QS.prev,wasMine=QS.me;QS.me=m;
   // You just tapped "Cleared!" while on this stop's bus: drive off with confetti
   if(wasMine&&wasMine.stage==="bus"&&!m&&wasMine.bp===bp&&!QS.busy&&Date.now()-(QS.cleared||0)<5000)qsDepart();
+  qsInfo();
   if(!force&&old.key===key)return;
   QS.prev={key,bp,q,b};
   if(QS.busy)return;
