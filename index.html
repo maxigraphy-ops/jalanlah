@@ -104,12 +104,43 @@ header{padding:14px 0 6px}
 .lvl{font-size:13px;color:var(--mut)}.lvl.l1{color:var(--go)}.lvl.l2{color:#b86e00}.lvl.l3{color:var(--red)}
 .qbtn{display:flex;gap:6px;flex-wrap:wrap}.qbtn button{flex:1;min-width:0;background:var(--seg);font-weight:600;font-size:14px;padding:0 8px;border-radius:10px}
 .bp details summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-weight:600;font-size:14px}.bp ul{margin:0 0 6px;padding-left:18px;font-size:14px}
+.qs{background:var(--card);border:2px solid var(--line);border-radius:20px;overflow:hidden;margin-top:14px}
+.qs-top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px 8px;flex-wrap:wrap}
+.qs-live{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:15px}
+.qs-dot{width:9px;height:9px;border-radius:50%;background:var(--go);animation:qsPulse 1.8s infinite}
+@keyframes qsPulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--go) 60%,transparent)}100%{box-shadow:0 0 0 10px transparent}}
+.qs-pills{display:flex;gap:6px;flex-wrap:wrap}.qs-pill{background:var(--seg);border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700}
+.qs-stops{display:flex;gap:6px;padding:0 14px 8px;overflow-x:auto}
+.qs-stops button{flex:none;min-height:36px;padding:0 12px;border-radius:999px;background:var(--seg);color:var(--ink);font-weight:600;font-size:14px}
+.qs-stops button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#qsSvg{display:block;width:100%;height:auto}
+.qs-note{padding:8px 14px 14px;font-size:13px;color:var(--mut);margin:0}
+.qs-mv{transition:transform 1.3s cubic-bezier(.5,0,.3,1)}
+.qs-bob{animation:qsBob 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:bottom}
+@keyframes qsBob{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(-1.5px) scaleY(1.02)}}
+.qs-eyes{animation:qsBlink 4.5s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes qsBlink{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.qs-popwrap{transform-box:fill-box;transform-origin:bottom}.qs-pop{animation:qsPop .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes qsPop{0%{transform:scale(0)}100%{transform:scale(1)}}
+.qs-youtag{animation:qsYb 1s ease-in-out infinite;transform-box:fill-box;transform-origin:bottom}
+@keyframes qsYb{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.qs-cloud{animation:qsDrift 40s linear infinite}@keyframes qsDrift{from{transform:translateX(-80px)}to{transform:translateX(440px)}}
+.qs-busbody{animation:qsIdle 1.2s ease-in-out infinite}@keyframes qsIdle{0%,100%{transform:translateY(0)}50%{transform:translateY(-.8px)}}
+.qs-bus{transition:transform 1.8s cubic-bezier(.6,0,.4,1)}
+.qs-wheel{transform-box:fill-box;transform-origin:center}.qs-spin .qs-wheel{animation:qsSpin .4s linear infinite}@keyframes qsSpin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.qs-bob,.qs-eyes,.qs-cloud,.qs-busbody,.qs-youtag,.qs-dot,.qs-pop{animation:none}.qs-mv,.qs-bus{transition:none}}
 </style>
 <section class="answer">
   <div class="wrap">
     <div class="verdict"><h1 id="verdict">…</h1><p id="why"></p></div>
     <div class="cps" id="cps"></div>
     <p class="comm" id="comm"></p>
+    <section id="qsBox" class="qs" hidden aria-label="JalanLah riders scene">
+      <div class="qs-top"><span class="qs-live"><span class="qs-dot"></span><span id="qsTitle"></span></span><span class="qs-pills"><span class="qs-pill" id="qsQ"></span><span class="qs-pill" id="qsB"></span></span></div>
+      <div class="qs-stops" id="qsStops"></div>
+      <svg id="qsSvg" viewBox="0 82 360 154" role="img" aria-label="Cute animal characters for JalanLah riders waiting at the bus stop and on the bus"></svg>
+      <p class="qs-note" id="qsNote"></p>
+    </section>
     <div id="busBox" class="busbox" hidden></div>
   </div>
 </section>
@@ -566,7 +597,7 @@ function render(){
   const [hh,hany]=hoursHtml("woodlands");$("hrs").innerHTML=hh;
   $("hLeg").textContent=hany?t("hLegLw"):t("hLeg");
   for(const b of $("tabs").children){const on=b.dataset.p===S.tab;b.setAttribute("aria-selected",on);$(b.dataset.p).hidden=!on}
-  renderCamFb();renderBus();
+  renderCamFb();renderBus();qsRender();
   if(S.cpOpen&&!$("cpScrim").hidden)openCp(S.cpOpen);
 }
 
@@ -676,7 +707,7 @@ async function histLoad(){
     store.set("cw_hist",{at:Date.now(),rows});S.hist=rows.map(clean).filter(Boolean);render()}catch(e){}
 }
 async function connect(){
-  if(SUPA_ON){histLoad();setInterval(()=>{if(!document.hidden)histLoad()},5*60e3)}
+  if(SUPA_ON){histLoad();qsLoad();riderSync();setInterval(()=>{if(!document.hidden)histLoad()},5*60e3)}
   if(SUPA_ON){flushQueue();setInterval(()=>{if(!document.hidden){flushQueue();supaLoad().catch(()=>{})}},60e3);document.addEventListener("visibilitychange",()=>{if(!document.hidden){flushQueue();supaLoad().catch(()=>{})}})}
   try{if(SUPA_ON){await supaLoad();return}}catch(e){if(SUPA_ON)return}
   try{if(!window.claude||!window.claude.use)return;const db=await claude.use("db");if(!db)return;S.db=db;
@@ -818,7 +849,7 @@ function showRun(){const run=store.get("cw_run",null);$("dIdle").hidden=!!run;$(
   if(run){const q=run.stage==="queue";$("boardBtn").hidden=!q;$("doneBtn").hidden=q;
     $("runAt").textContent=q?`${t("inBusQ")} · ${bpName(run.bp)}`:run.stage==="onbus"?`${t("onBus")} · ${run.cp==="woodlands"?t("wd"):t("tu")}`:`${t("inQ")} · ${run.cp==="woodlands"?t("wd"):t("tu")}`;
     const from=run.stage==="onbus"&&run.boardAt?run.boardAt:run.start;
-    const up=()=>{const s=Math.floor((Date.now()-from)/1000);$("clock").textContent=`${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`};up();tick=setInterval(up,1000)}}
+    const up=()=>{const s=Math.floor((Date.now()-from)/1000);$("clock").textContent=`${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`};up();tick=setInterval(up,1000)}riderSync();qsRender()}
 
 $("openSheet").addEventListener("click",()=>{const lim=limited();if(lim){toast(lim);return}openSheet()});
 $("scrim").addEventListener("click",e=>{if(e.target===$("scrim"))closeSheet()});
@@ -832,7 +863,7 @@ $("startBtn").addEventListener("click",async()=>{
   const run=store.get("cw_run",null);if(run&&run.start===start){run.g0=startCheck(run,p);store.set("cw_run",run)}});
 $("boardBtn").addEventListener("click",()=>{const run=store.get("cw_run",null);if(!run)return;run.boardAt=Date.now();run.stage="onbus";store.set("cw_run",run);showRun()});
 $("cancelBtn").addEventListener("click",()=>{store.set("cw_run",null);showRun()});
-$("doneBtn").addEventListener("click",async()=>{const run=store.get("cw_run",null);if(!run)return;const m=(Date.now()-(run.boardAt||run.start))/60e3;
+$("doneBtn").addEventListener("click",async()=>{const run=store.get("cw_run",null);if(!run)return;QS.cleared=Date.now();const m=(Date.now()-(run.boardAt||run.start))/60e3;
   const extra=run.mode==="bus"?{bp:run.bp,board:run.boardAt?(run.boardAt-run.start)/60e3:null}:null;
   store.set("cw_run",null);showRun();if(m<3||m>360){toast(t("bad"));return}
   const g1=await where(run.cp);if(run.g0==="far"){toast(t("far"));return}
@@ -971,6 +1002,167 @@ const firstVisit=(()=>{try{return localStorage.getItem("cw_mode")===null&&!store
 function onbLang(){for(const b of $("onbLang").children)b.setAttribute("aria-pressed",b.dataset.l===S.lang)}
 $("onbLang").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.lang=b.dataset.l;store.set("cw_lang",S.lang);render();showRun();onbLang()});
 $("onbModes").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.mode=b.dataset.v;store.set("cw_mode",S.mode);store.set("cw_onb",true);$("onbScrim").hidden=true;render()});
+
+// ---------- Queue scene (bus mode): cute animals for JalanLah riders waiting at a stop and on the bus ----------
+// Counts come from Supabase (rider_counts), refreshed every 30 s. Each phone only says which stop and
+// whether it's waiting or on the bus (rider_set). No names, no location. Rows vanish after 3 hours.
+Object.assign(T.en,{qsTitle:n=>`JalanLah riders at ${n} now`,qsWait:n=>`🧍 ${n} waiting`,qsOnBus:n=>`🚌 ${n} on the bus`,
+  qsNote:"Only people using JalanLah are shown, not the whole queue. Start your timer to join them 👋",
+  qsEmpty:"No JalanLah riders here yet. Start your timer and be the first! 👋",qsYou:"YOU",qsBus:"JALANLAH RIDERS"});
+Object.assign(T.zh,{qsTitle:n=>`${n} · 正在用 JalanLah 的人`,qsWait:n=>`🧍 ${n} 人在排队`,qsOnBus:n=>`🚌 ${n} 人在车上`,
+  qsNote:"这里只显示正在用 JalanLah 的人，不是整条队伍。开始计时就能加入他们 👋",
+  qsEmpty:"这里还没有 JalanLah 用户。开始计时，当第一个吧！👋",qsYou:"你",qsBus:"JALANLAH RIDERS"});
+Object.assign(T.ms,{qsTitle:n=>`Pengguna JalanLah di ${n} sekarang`,qsWait:n=>`🧍 ${n} menunggu`,qsOnBus:n=>`🚌 ${n} dalam bas`,
+  qsNote:"Hanya pengguna JalanLah ditunjukkan, bukan seluruh barisan. Mula pemasa untuk sertai mereka 👋",
+  qsEmpty:"Belum ada pengguna JalanLah di sini. Mula pemasa dan jadilah yang pertama! 👋",qsYou:"ANDA",qsBus:"JALANLAH RIDERS"});
+const QS_ROUTES={kranji:"CW1 · 170X · 170",queen:"CW2 · 170",wdlint:"950",jbs:"CW1 · CW2 · 170X · 950",larkin:"170"};
+const QS_SAYS=["Lama lagi? 😩","Jam teruk!","快到了吗？","Mana bas ni?","Go go go!","好塞啊…","Sabar je 🙏","Almost there!","Lapar dah 🍜","加油！"];
+const QS_SHIRT=["#ff6b6b","#4d96ff","#6bcb77","#ffb84c","#a66cff","#ff8fab","#2ec4b6","#577590"];
+const QS_SPECIES=[
+  {n:"cat",fur:["#f4b26b","#cfcfd4","#4a4a52","#fff2df"]},{n:"bear",fur:["#a3734f","#d8b48c","#7a5a45"]},
+  {n:"rabbit",fur:["#ffffff","#f1e4d6","#cbbcae"]},{n:"chick",fur:["#ffd84d"]},{n:"frog",fur:["#7ccf6b","#5fbf8f"]},{n:"penguin",fur:["#3a3f58"]}];
+const QS_MAXQ=6,QS_MAXB=8,QS_S=1.22,QSNS="http://www.w3.org/2000/svg";
+const QS={stop:null,counts:{},prev:{},me:null,busy:false};
+function qsHash(s){let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0}
+function qsRng(seed){return()=>{seed=seed+0x6D2B79F5|0;let x=Math.imul(seed^seed>>>15,1|seed);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296}}
+function qsLook(seed){const r=qsRng(seed),pick=a=>a[Math.floor(r()*a.length)],sp=Math.floor(r()*QS_SPECIES.length);
+  return{sp,fur:pick(QS_SPECIES[sp].fur),shirt:pick(QS_SHIRT),cap:pick(QS_SHIRT),acc:Math.floor(r()*3)}}
+function qsAvatar(L,you){
+  const h=[],f=L.fur,sp=QS_SPECIES[L.sp].n,dk="rgba(0,0,0,.18)";
+  if(sp==="cat")h.push(`<path d="M-12,-35 L-11,-47 L-3,-40Z" fill="${f}"/><path d="M12,-35 L11,-47 L3,-40Z" fill="${f}"/><path d="M-10.3,-37.5 L-9.8,-44 L-5.5,-40.2Z" fill="#ff9fb0"/><path d="M10.3,-37.5 L9.8,-44 L5.5,-40.2Z" fill="#ff9fb0"/>`);
+  if(sp==="bear")h.push(`<circle cx="-10" cy="-40" r="5" fill="${f}"/><circle cx="10" cy="-40" r="5" fill="${f}"/><circle cx="-10" cy="-40" r="2.6" fill="${dk}"/><circle cx="10" cy="-40" r="2.6" fill="${dk}"/>`);
+  if(sp==="rabbit")h.push(`<ellipse cx="-5.5" cy="-47" rx="3.6" ry="10" fill="${f}" transform="rotate(-10 -5.5 -47)"/><ellipse cx="5.5" cy="-47" rx="3.6" ry="10" fill="${f}" transform="rotate(10 5.5 -47)"/><ellipse cx="-5.5" cy="-46" rx="1.8" ry="7" fill="#ffb3c1" transform="rotate(-10 -5.5 -46)"/><ellipse cx="5.5" cy="-46" rx="1.8" ry="7" fill="#ffb3c1" transform="rotate(10 5.5 -46)"/>`);
+  if(sp==="frog")h.push(`<circle cx="-6.5" cy="-39" r="5.5" fill="${f}"/><circle cx="6.5" cy="-39" r="5.5" fill="${f}"/>`);
+  h.push(`<rect x="-5.6" y="-7" width="4.6" height="7" rx="2.3" fill="#3b3b46"/><rect x="1" y="-7" width="4.6" height="7" rx="2.3" fill="#3b3b46"/>`);
+  h.push(`<ellipse cx="-8.6" cy="-10.5" rx="2.6" ry="3.6" fill="${f}"/><ellipse cx="8.6" cy="-10.5" rx="2.6" ry="3.6" fill="${f}"/>`);
+  h.push(`<path d="M-8,-5 Q-9,-18 0,-18 Q9,-18 8,-5 Z" fill="${you?"#ffc400":L.shirt}"/>`);
+  h.push(`<circle cy="-29" r="13" fill="${f}"/>`);
+  if(sp==="penguin")h.push(`<path d="M-10,-25 Q-11,-35 -4,-35 Q0,-32 4,-35 Q11,-35 10,-25 Q8,-17 0,-17 Q-8,-17 -10,-25Z" fill="#fff"/>`);
+  if(sp==="chick")h.push(`<path d="M-1,-42 Q0,-47 2,-43 Q3,-47 4,-42Z" fill="#f2b705"/>`);
+  if(sp==="bear")h.push(`<ellipse cx="0" cy="-23.5" rx="5.5" ry="4" fill="rgba(255,255,255,.45)"/>`);
+  const ey=sp==="frog"?-38.5:-28,ex=sp==="frog"?6.5:4.8,eyeC=sp==="penguin"?"#1a1a2a":"#2a1d1a";
+  h.push(`<g class="qs-eyes" style="animation-delay:${(qsHash(L.fur+L.shirt)%40)/10}s"><ellipse cx="${-ex}" cy="${ey}" rx="2.5" ry="3.1" fill="${eyeC}"/><ellipse cx="${ex}" cy="${ey}" rx="2.5" ry="3.1" fill="${eyeC}"/><circle cx="${-ex-.8}" cy="${ey-1.3}" r="1" fill="#fff"/><circle cx="${ex-.8}" cy="${ey-1.3}" r="1" fill="#fff"/><circle cx="${-ex+.8}" cy="${ey+1.2}" r=".45" fill="#fff"/><circle cx="${ex+.8}" cy="${ey+1.2}" r=".45" fill="#fff"/></g>`);
+  h.push(`<ellipse cx="-8.2" cy="-24" rx="2.6" ry="1.5" fill="#ff7a8a" opacity=".5"/><ellipse cx="8.2" cy="-24" rx="2.6" ry="1.5" fill="#ff7a8a" opacity=".5"/>`);
+  if(sp==="chick"||sp==="penguin")h.push(`<path d="M-2.6,-24.5 L2.6,-24.5 L0,-21.2Z" fill="#ff9f1c"/>`);
+  else if(sp==="frog")h.push(`<path d="M-5,-25 Q0,-20.5 5,-25" stroke="#2f6b35" stroke-width="1.2" fill="none" stroke-linecap="round"/>`);
+  else{h.push(`<path d="M-1.4,-25.6 L1.4,-25.6 L0,-24Z" fill="${sp==="bear"?"#3b2a20":"#ff8aa0"}"/><path d="M-2.2,-23.2 Q-1.1,-22 0,-23.2 Q1.1,-22 2.2,-23.2" stroke="#7a3b2e" stroke-width=".9" fill="none" stroke-linecap="round"/>`);
+    if(sp==="cat")h.push(`<path d="M-13,-25.5 L-7.5,-24.8 M-13,-22.8 L-7.5,-23.6 M13,-25.5 L7.5,-24.8 M13,-22.8 L7.5,-23.6" stroke="rgba(0,0,0,.35)" stroke-width=".7"/>`)}
+  if(L.acc===1&&sp!=="rabbit"&&sp!=="frog")h.push(`<path d="M-12.5,-35 Q-12.5,-45.5 0,-45.5 Q12.5,-45.5 12.5,-35Z" fill="${L.cap}"/><path d="M2,-36 h14 q3,0 .5,3 h-14.5z" fill="${L.cap}"/>`);
+  if(L.acc===2)h.push(`<g transform="translate(${sp==="rabbit"?-9:-8},-39)"><path d="M0,0 L-5,-3 L-5,3Z M0,0 L5,-3 L5,3Z" fill="${L.cap}"/><circle r="1.6" fill="${L.cap}"/></g>`);
+  return h.join("");
+}
+const qsPos=i=>[150-i*24,186-i*2.6];
+const QS_SEATS=[...Array(QS_MAXB)].map((_,i)=>19+Math.floor(i/2)*32+(i%2)*13);
+function qsEl(tag,attrs,parent){const e=document.createElementNS(QSNS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+function qsInit(){
+  const svg=$("qsSvg");if(!svg||svg.dataset.ready)return;svg.dataset.ready="1";
+  svg.innerHTML=`<defs><linearGradient id="qsSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="light-dark(#dff1ff,#1c2a3a)"/><stop offset="1" stop-color="light-dark(#fff7dc,#2a2a33)"/></linearGradient>
+  <clipPath id="qsWin"><rect x="12" y="-58" width="26" height="22" rx="4"/><rect x="44" y="-58" width="26" height="22" rx="4"/><rect x="76" y="-58" width="26" height="22" rx="4"/><rect x="108" y="-58" width="26" height="22" rx="4"/></clipPath></defs>
+  <rect y="82" width="360" height="154" fill="url(#qsSky)"/>
+  <g class="qs-cloud" style="animation-delay:-8s"><ellipse cx="40" cy="98" rx="22" ry="7" fill="#fff" opacity=".8"/><ellipse cx="55" cy="93" rx="14" ry="8" fill="#fff" opacity=".8"/></g>
+  <g class="qs-cloud" style="animation-delay:-28s;animation-duration:55s"><ellipse cx="40" cy="112" rx="16" ry="5" fill="#fff" opacity=".6"/><ellipse cx="50" cy="108" rx="10" ry="6" fill="#fff" opacity=".6"/></g>
+  <path d="M0,128 L40,118 L72,124 L110,110 L150,121 L190,112 L240,122 L290,108 L330,119 L360,114 L360,150 L0,150Z" fill="light-dark(#cfe6d2,#22332b)"/>
+  <rect y="146" width="360" height="52" fill="light-dark(#ece7da,#3a3a40)"/><path d="M0,146 H360" stroke="light-dark(#ddd6c4,#303036)" stroke-width="2"/>
+  <rect y="194" width="360" height="5" fill="#ffc400"/><rect y="199" width="360" height="37" fill="light-dark(#6d6f76,#26272c)"/>
+  <path d="M0,222 H360" stroke="#fff" stroke-width="2" stroke-dasharray="14 12" opacity=".5"/>
+  <rect x="116" y="112" width="64" height="40" rx="3" fill="light-dark(#cfe9f3,#2d4651)" opacity=".85"/>
+  <rect x="117" y="112" width="3" height="72" fill="light-dark(#2f6f5e,#3e8f79)"/><rect x="176" y="112" width="3" height="72" fill="light-dark(#2f6f5e,#3e8f79)"/>
+  <path d="M108,112 L188,112 L182,102 L114,102Z" fill="light-dark(#2f6f5e,#3e8f79)"/><rect x="122" y="150" width="52" height="5" rx="2" fill="light-dark(#9b8f7a,#555)"/>
+  <rect x="188" y="118" width="2.5" height="66" fill="#555"/><rect x="166" y="96" width="56" height="26" rx="5" fill="var(--ink)"/>
+  <text x="194" y="107" text-anchor="middle" font-size="7.5" font-weight="700" fill="var(--bg)" font-family="Inter,sans-serif" id="qsSign"></text>
+  <text x="194" y="117" text-anchor="middle" font-size="6" fill="#ffc400" font-family="Inter,sans-serif" id="qsSignR"></text>
+  <g id="qsQueue"></g>
+  <g id="qsBusG" class="qs-bus" style="transform:translate(196px,232px)"><g class="qs-busbody">
+    <ellipse cx="80" cy="0" rx="78" ry="4" fill="rgba(0,0,0,.18)"/>
+    <path d="M6,-64 L18,-74 L162,-74 L150,-64Z" fill="#8fa8ff"/><path d="M150,-64 L162,-74 L162,-22 L150,-12Z" fill="#4258c9"/>
+    <path d="M152,-58 L160,-66 L160,-42 L152,-36Z" fill="#9fd3ea"/>
+    <rect x="0" y="-64" width="150" height="54" rx="9" fill="#5b74f0" stroke="#4258c9" stroke-width="1.5"/>
+    <rect x="12" y="-58" width="122" height="22" rx="4" fill="#bfe3f2"/><g id="qsSeats" clip-path="url(#qsWin)"></g>
+    <g fill="none" stroke="#5b74f0" stroke-width="6"><path d="M41,-58 v22"/><path d="M73,-58 v22"/><path d="M105,-58 v22"/></g>
+    <rect x="138" y="-56" width="9" height="42" rx="2" fill="#9fd3ea" stroke="#4258c9"/>
+    <rect x="0" y="-30" width="150" height="6" fill="#ffc400"/>
+    <text x="70" y="-25.3" text-anchor="middle" font-size="5.4" font-weight="800" fill="#161616" font-family="Archivo,Inter,sans-serif" letter-spacing=".5" id="qsBusT">JALANLAH RIDERS</text>
+    <rect x="146" y="-20" width="6" height="4" rx="1" fill="#fff6b0"/>
+    <g transform="translate(32,-9)"><g class="qs-wheel"><circle r="9" fill="#2a2a2a"/><circle r="4" fill="#bbb"/><path d="M0,-4 V4 M-4,0 H4" stroke="#777" stroke-width="1.2"/></g></g>
+    <g transform="translate(122,-9)"><g class="qs-wheel"><circle r="9" fill="#2a2a2a"/><circle r="4" fill="#bbb"/><path d="M0,-4 V4 M-4,0 H4" stroke="#777" stroke-width="1.2"/></g></g>
+    <g id="qsYouBus"></g></g></g>
+  <g id="qsFx"></g>`;
+  $("qsStops").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;QS.stop=b.dataset.s;qsRender(true)});
+}
+function qsYouTag(parent,y){const g=qsEl("g",{},parent);g.classList.add("qs-youtag");
+  g.innerHTML=`<rect x="-13" y="${y}" width="26" height="11" rx="5.5" fill="#161616"/><text x="0" y="${y+8}" text-anchor="middle" font-size="7" font-weight="800" fill="#ffc400" font-family="Inter,sans-serif">${t("qsYou")}</text>`;return g}
+function qsPerson(L,you,parent,x,y,scale,inBus,pop){
+  const outer=qsEl("g",{},parent);outer.classList.add("qs-mv");outer.style.transform=`translate(${x}px,${y}px) scale(${scale})`;
+  const pw=qsEl("g",{},outer);pw.classList.add("qs-popwrap");if(pop)pw.classList.add("qs-pop");
+  if(!inBus)qsEl("ellipse",{cx:0,cy:0,rx:10,ry:3.4,fill:"rgba(0,0,0,.16)"},pw);
+  const b=qsEl("g",{},pw);b.classList.add("qs-bob");b.style.animationDelay=((x*7)%20)/10+"s";b.innerHTML=qsAvatar(L,you);
+  if(you&&!inBus)qsYouTag(b,-66);return outer}
+// The phone's own state, from the running timer
+function qsMine(){const run=store.get("cw_run",null);
+  if(run&&run.mode==="bus"&&run.bp&&run.bp!=="other"&&(run.stage==="queue"||run.stage==="onbus"))return{bp:run.bp,stage:run.stage==="queue"?"queue":"bus"};return null}
+async function qsLoad(){if(!SUPA_ON)return;
+  try{const r=await fetch(SUPA.url+"/rest/v1/rpc/rider_counts",{method:"POST",headers:{apikey:SUPA.key,"Content-Type":"application/json"},body:"{}"});
+    if(!r.ok)return;const c={};for(const x of await r.json()){c[x.bp]=c[x.bp]||{queue:0,bus:0};c[x.bp][x.stage]=x.n}QS.counts=c;qsRender()}catch(e){}}
+let qsSyncing=false;
+async function riderSync(){if(!SUPA_ON||qsSyncing)return;
+  const m=qsMine(),want=m?m.bp+":"+m.stage:"off",had=store.get("cw_rs","off");
+  if(want===had&&!(m&&Date.now()-store.get("cw_rsAt",0)>60*60e3))return;
+  qsSyncing=true;
+  try{const r=await fetch(SUPA.url+"/rest/v1/rpc/rider_set",{method:"POST",headers:{apikey:SUPA.key,"Content-Type":"application/json"},
+      body:JSON.stringify({p_dev:DEV,p_bp:m?m.bp:null,p_stage:m?m.stage:"off"})});
+    if(r.ok){store.set("cw_rs",want);store.set("cw_rsAt",Date.now());await qsLoad()}}catch(e){}finally{qsSyncing=false}}
+function qsRender(force){
+  const box=$("qsBox");if(!box)return;
+  if(S.mode!=="bus"){box.hidden=true;return}
+  qsInit();box.hidden=false;
+  const ids=Object.keys(BPS).filter(k=>BPS[k].dir===S.dir),m=qsMine();
+  if(m&&BPS[m.bp].dir===S.dir&&(QS.me?.bp!==m.bp||!QS.stop))QS.stop=m.bp;
+  if(!ids.includes(QS.stop))QS.stop=ids.slice().sort((a,b)=>{const ca=QS.counts[a]||{},cb=QS.counts[b]||{};return((cb.queue||0)+(cb.bus||0))-((ca.queue||0)+(ca.bus||0))})[0];
+  const bp=QS.stop,c=QS.counts[bp]||{queue:0,bus:0},synced=store.get("cw_rs","off")===(m?m.bp+":"+m.stage:"off");
+  let q=c.queue||0,b=c.bus||0;const me=m&&m.bp===bp?m.stage:null;
+  if(me&&!synced){if(me==="queue")q++;else b++}
+  if(me==="queue")q=Math.max(q,1);if(me==="bus")b=Math.max(b,1);
+  $("qsStops").innerHTML=ids.map(id=>`<button data-s="${id}" aria-pressed="${id===bp}">${bpName(id)}</button>`).join("");
+  $("qsTitle").textContent=t("qsTitle")(bpName(bp));$("qsQ").textContent=t("qsWait")(q);$("qsB").textContent=t("qsOnBus")(b);
+  $("qsNote").textContent=q+b?t("qsNote"):t("qsEmpty");$("qsSign").textContent=bpName(bp).replace(/ \(.*\)/,"");$("qsSignR").textContent=QS_ROUTES[bp]||"";
+  $("qsBusT").textContent=t("qsBus");
+  const key=[bp,q,b,me,S.lang].join("|"),old=QS.prev,wasMine=QS.me;QS.me=m;
+  // You just tapped "Cleared!" while on this stop's bus: drive off with confetti
+  if(wasMine&&wasMine.stage==="bus"&&!m&&wasMine.bp===bp&&!QS.busy&&Date.now()-(QS.cleared||0)<5000)qsDepart();
+  if(!force&&old.key===key)return;
+  QS.prev={key,bp,q,b};
+  if(QS.busy)return;
+  const oq=old.bp===bp?old.q:q,ob=old.bp===bp?old.b:b;
+  // others are drawn with looks that stay the same for each place in the line
+  const othersQ=q-(me==="queue"?1:0),othersB=b-(me==="bus"?1:0);
+  const gQ=$("qsQueue"),gS=$("qsSeats");gQ.innerHTML="";gS.innerHTML="";$("qsYouBus").innerHTML="";
+  const line=[];for(let i=0;i<othersQ;i++)line.push({L:qsLook(qsHash(bp+"q"+i)),you:false,i});
+  let shown=line.slice(0,me==="queue"?QS_MAXQ-1:QS_MAXQ);if(me==="queue")shown.push({L:qsLook(qsHash(DEV)),you:true});
+  const extra=q-shown.length;
+  for(let k=shown.length-1;k>=0;k--){const [x,y]=qsPos(k),p=shown[k];qsPerson(p.L,p.you,gQ,x,y,QS_S,false,p.you?wasMine?.stage!=="queue":p.i>=oq)}
+  if(extra>0){const [x,y]=qsPos(QS_MAXQ);const g=qsEl("g",{transform:`translate(${x+8},${y-20})`},gQ);
+    g.innerHTML=`<rect x="-14" y="-10" width="28" height="18" rx="9" fill="var(--ink)"/><text y="3" text-anchor="middle" font-size="9" font-weight="800" fill="var(--bg)" font-family="Inter,sans-serif">+${extra}</text>`}
+  const seats=[];if(me==="bus")seats.push({L:qsLook(qsHash(DEV)),you:true});
+  for(let i=0;i<othersB&&seats.length<QS_MAXB;i++)seats.push({L:qsLook(qsHash(bp+"b"+i)),you:false,i});
+  seats.forEach((p,k)=>qsPerson(p.L,p.you,gS,QS_SEATS[k],-30,.66,true,p.you?wasMine?.stage!=="bus":p.i>=ob));
+  const yi=seats.findIndex(p=>p.you);if(yi>=0){const g=qsEl("g",{transform:`translate(${QS_SEATS[yi]},-80)`},$("qsYouBus"));qsYouTag(g,-6);qsEl("path",{d:"M-3,5 l3,4 l3,-4z",fill:"#161616"},g)}
+}
+function qsDepart(){const g=$("qsBusG");if(!g||matchMedia("(prefers-reduced-motion: reduce)").matches)return;QS.busy=true;
+  g.classList.add("qs-spin");g.style.transform="translate(420px,232px)";
+  const fx=$("qsFx");for(let i=0;i<22;i++){const c=qsEl("rect",{x:150+Math.random()*60,y:120,width:4,height:6,rx:1,fill:QS_SHIRT[i%QS_SHIRT.length]},fx);
+    c.animate([{transform:"translate(0,0) rotate(0)",opacity:1},{transform:`translate(${(Math.random()-.5)*220}px,${40+Math.random()*90}px) rotate(${Math.random()*540}deg)`,opacity:0}],{duration:1400+Math.random()*600,easing:"cubic-bezier(.2,.6,.4,1)"}).onfinish=()=>c.remove()}
+  setTimeout(()=>{g.style.transition="none";g.style.transform="translate(-180px,232px)";
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{g.style.transition="";g.style.transform="translate(196px,232px)";
+      setTimeout(()=>{g.classList.remove("qs-spin");QS.busy=false;qsRender(true)},1800)}))},1800)}
+// Little speech bubbles from people waiting
+setInterval(()=>{if(document.hidden||S.mode!=="bus"||QS.busy)return;const gQ=$("qsQueue");if(!gQ)return;
+  const n=Math.min(QS_MAXQ,(QS.prev.q||0))-(QS.me&&QS.me.stage==="queue"&&QS.me.bp===QS.stop?1:0);if(n<2)return;
+  const i=1+Math.floor(Math.random()*(Math.min(n,QS_MAXQ)-1)),[x,y]=qsPos(i),txt=QS_SAYS[Math.floor(Math.random()*QS_SAYS.length)],w=Math.max(40,[...txt].length*5.2+12);
+  const g=qsEl("g",{},$("qsFx"));g.style.opacity=0;g.style.transition="opacity .3s";
+  g.innerHTML=`<rect x="${x-w/2}" y="${y-76}" width="${w}" height="16" rx="8" fill="var(--card)" stroke="var(--line)"/><path d="M${x-3},${y-60.5} l3,5 l3,-5z" fill="var(--card)"/><text x="${x}" y="${y-65}" text-anchor="middle" font-size="8" font-weight="600" fill="var(--ink)" font-family="Inter,sans-serif">${txt}</text>`;
+  requestAnimationFrame(()=>g.style.opacity=1);setTimeout(()=>{g.style.opacity=0;setTimeout(()=>g.remove(),350)},2600)},3800);
+setInterval(()=>{if(!document.hidden&&S.mode==="bus"){qsLoad();riderSync()}},30e3);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){riderSync();if(S.mode==="bus")qsLoad()}});
 
 loadLocal();render();showRun();loadCams();connect();checkRun();
 setInterval(render,60e3);
