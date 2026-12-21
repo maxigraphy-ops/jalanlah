@@ -76,7 +76,8 @@ header{padding:14px 0 6px}
 .cp:focus-visible{outline:3px solid var(--y);outline-offset:2px}
 .cp .more{font-size:13px;font-weight:600;color:var(--ink);margin-top:8px;opacity:.75}
 .cps.one{grid-template-columns:1fr}
-.cp.sn{cursor:default;padding-bottom:8px}
+.cp.sn{cursor:default;padding-bottom:8px;grid-column:1/-1}
+.sng{display:grid;grid-template-columns:1fr 1fr;gap:14px}.sgh{font-size:12px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin-top:6px}
 .snl{list-style:none;margin:6px 0 0;padding:0}
 .snl button{border-radius:0;display:flex;gap:8px;align-items:flex-start;width:100%;text-align:start;padding:7px 0;min-height:44px;border-top:1px solid var(--line);font:inherit;color:inherit;background:none;cursor:pointer}
 .snl li:first-child button{border-top:0}
@@ -577,9 +578,10 @@ function cpMeta(s,cp){const L=lvlOf(cp,s.mins),lv=`<span class="lvp ${L}">${t("c
   if(s.est)return `${lv}<span class="est">${s.src==="lw"?t("lwTag"):t("est")}</span>${s.last?`<br>${t("lastRep")(s.last.mins,ago(s.last.at))}`:""}`;
   return `${lv}${t("reps")(s.n)}${s.v?" · "+t("ver")(s.v):""} · <span class="trend ${s.tr>0?"up":s.tr<0?"down":""}">${s.tr>0?t("up"):s.tr<0?t("down"):t("flat")}</span><br>${t("latest")(ago(s.lastAt))}`}
 // Bus mode: a small card listing each stop's queue level and how many JalanLah riders are waiting
-function stopsCard(){const ids=Object.keys(BPS).filter(k=>BPS[k].dir===S.dir);
-  return `<div class="cp sn"><div class="name"><span>${t("snT")}</span></div><ul class="snl">${ids.map(id=>{const l=busLevel(id),n=((QS.counts||{})[id]||{}).queue||0;
-    return `<li><button type="button" data-stop="${id}"><span class="sd l${l}"></span><span class="sx"><b>${bpName(id).replace(/ \(.*\)/,"").replace(/（.*）/,"")}</b><small>${l?t("b"+l):t("snNone")}${n?` · 🧍 ${n}`:""}</small></span></button></li>`}).join("")}</ul></div>`}
+function stopsCard(){const grp=cp=>Object.keys(BPS).filter(k=>BPS[k].dir===S.dir&&BPS[k].cp===cp);
+  const li=id=>{const l=busLevel(id),n=((QS.counts||{})[id]||{}).queue||0;
+    return `<li><button type="button" data-stop="${id}"><span class="sd l${l}"></span><span class="sx"><b>${bpName(id).replace(/ \(.*\)/,"").replace(/（.*）/,"")}</b><small>${l?t("b"+l):t("snNone")}${n?` · 🧍 ${n}`:""}</small></span></button></li>`};
+  return `<div class="cp sn"><div class="name"><span>${t("snT")}</span></div><div class="sng">${["woodlands","tuas"].map(cp=>`<div><div class="sgh">${cp==="woodlands"?t("wd"):t("tu")}</div><ul class="snl">${grp(cp).map(li).join("")}</ul></div>`).join("")}</div></div>`}
 function render(){
   document.documentElement.lang=S.lang==="zh"?"zh-Hans":S.lang;
   for(const el of document.querySelectorAll("[data-i]")){const v=t(el.dataset.i);if(typeof v==="string")el.textContent=v}
@@ -593,14 +595,15 @@ function render(){
   let h,why;
   if(bus){
     // Bus riders follow their bus route, so give a bus answer instead of "Go Tuas"
-    h=w.est?t("noLiveBus"):t("busLive")(w.mins);
+    const lv=[["woodlands",w],["tuas",u]].filter(x=>!x[1].est);
+    h=!lv.length?t("noLiveBus"):lv.length===2?t("busBoth")(w.mins,u.mins):t("busLiveCp")(lv[0][0]==="woodlands"?t("wd"):t("tu"),lv[0][1].mins);
     const q=Object.keys(BPS).filter(k=>BPS[k].dir===S.dir).map(k=>[k,busLevel(k)]).filter(x=>x[1]>0).sort((a,b)=>a[1]-b[1]);
-    why=q.length?t("busQnow")(bpName(q[0][0]),t("lv"+q[0][1])+", "+t("m"+q[0][1])):t("busWhy");
+    why=q.length?t(q.length>1?"busQnow":"busQone")(bpName(q[0][0]),t("lv"+q[0][1])+", "+t("m"+q[0][1])):t("busWhy");
   }else if(both){h=best?t("go")(best==="woodlands"?t("wd"):t("tu")):t("same");why=best?t("why")(diff):t("whySame")}
   else if(w.est&&u.est){h=t("noLive");why=w.src==="lw"||u.src==="lw"?t("noLiveWhyLw"):t("noLiveWhy")}
   else{const L=w.est?["tuas",u,t("wd")]:["woodlands",w,t("tu")];h=t("liveOne")(L[0]==="woodlands"?t("wd"):t("tu"),L[1].mins);why=t("liveOneWhy")(L[2])}
   $("verdict").textContent=h;$("why").textContent=why;
-  const cards=bus?[["woodlands",t("wd"),w]]:[["woodlands",t("wd"),w],["tuas",t("tu"),u]];
+  const cards=[["woodlands",t("wd"),w],["tuas",t("tu"),u]];
   $("cps").className="cps";
   $("cps").innerHTML=cards.map(([id,name,s])=>
     `<button type="button" class="cp${best===id?" best":""}" data-cp="${id}"><div class="name"><span>${name}</span>${best===id?`<span class="tag">${t("best")}</span>`:""}</div>`+
@@ -740,7 +743,12 @@ const BPS={
   queen:{dir:"sg2my",cp:"woodlands",ll:[1.3007,103.8556]},
   wdlint:{dir:"sg2my",cp:"woodlands",ll:[1.4368,103.7866]},
   jbs:{dir:"my2sg",cp:"woodlands",ll:[1.4628,103.7646]},
-  larkin:{dir:"my2sg",cp:"woodlands",ll:[1.4962,103.7432]}
+  larkin:{dir:"my2sg",cp:"woodlands",ll:[1.4962,103.7432]},
+  jth:{dir:"sg2my",cp:"tuas",ll:[1.3327,103.7433]},
+  boonlay:{dir:"sg2my",cp:"tuas",ll:[1.3390,103.7056]},
+  tuaslink:{dir:"sg2my",cp:"tuas",ll:[1.3405,103.6368]},
+  perling:{dir:"my2sg",cp:"tuas",ll:[1.4833,103.6796]},
+  ciq2:{dir:"my2sg",cp:"tuas",ll:[1.3740,103.6265]}
 };
 // Each side of each crossing, used to work out checkpoint and direction
 const SIDES=[
@@ -750,9 +758,9 @@ const SIDES=[
   {cp:"tuas",dir:"my2sg",ll:[1.3730,103.6200],r:4}
 ];
 const BPN={
-  en:{kranji:"Kranji MRT",queen:"Queen Street (Bugis)",wdlint:"Woodlands Interchange",jbs:"JB Sentral",larkin:"Larkin Sentral",other:"Other / already at checkpoint"},
-  zh:{kranji:"克兰芝地铁站",queen:"皇后街车站（武吉士）",wdlint:"兀兰转换站",jbs:"新山中央车站 JB Sentral",larkin:"拉庆车站 Larkin",other:"其他 / 已在关卡"},
-  ms:{kranji:"MRT Kranji",queen:"Queen Street (Bugis)",wdlint:"Pertukaran Woodlands",jbs:"JB Sentral",larkin:"Larkin Sentral",other:"Lain-lain / sudah di pusat pemeriksaan"}
+  en:{kranji:"Kranji MRT",queen:"Queen Street (Bugis)",wdlint:"Woodlands Interchange",jbs:"JB Sentral",larkin:"Larkin Sentral",jth:"Jurong Town Hall Interchange",boonlay:"Boon Lay MRT",tuaslink:"Tuas Link MRT",perling:"Perling Mall",ciq2:"CIQ Second Link (Johor)",other:"Other / already at checkpoint"},
+  zh:{kranji:"克兰芝地铁站",queen:"皇后街车站（武吉士）",wdlint:"兀兰转换站",jbs:"新山中央车站 JB Sentral",larkin:"拉庆车站 Larkin",jth:"裕廊镇大会堂转换站",boonlay:"文礼地铁站",tuaslink:"大士连路地铁站",perling:"百令广场 Perling Mall",ciq2:"第二通道关卡（柔佛）",other:"其他 / 已在关卡"},
+  ms:{kranji:"MRT Kranji",queen:"Queen Street (Bugis)",wdlint:"Pertukaran Woodlands",jbs:"JB Sentral",larkin:"Larkin Sentral",jth:"Pertukaran Jurong Town Hall",boonlay:"MRT Boon Lay",tuaslink:"MRT Tuas Link",perling:"Perling Mall",ciq2:"CIQ Laluan Kedua (Johor)",other:"Lain-lain / sudah di pusat pemeriksaan"}
 };
 const bpName=id=>(BPN[S.lang]||BPN.en)[id]||id;
 // Route info (checked 18 Dec 2026 against landtransportguru.net cross-border listings)
@@ -769,20 +777,35 @@ const ROUTES={
        ms:["CW2 → Queen Street (24 jam)","CW1 → MRT Kranji","170X → MRT Kranji","950 → Pertukaran Woodlands"]},
   larkin:{en:["170 → Queen Street (white-plate buses go to Queen Street)","RM2 facilities charge when boarding at Larkin"],
           zh:["170 → 皇后街（白色车牌开往皇后街）","在拉庆上车需付 RM2 设施费"],
-          ms:["170 → Queen Street (bas plat putih ke Queen Street)","Caj kemudahan RM2 bila naik di Larkin"]}
+          ms:["170 → Queen Street (bas plat putih ke Queen Street)","Caj kemudahan RM2 bila naik di Larkin"]},
+  jth:{en:["CW3 → Perling Mall (daily, last bus ~11:30pm)","CW4 → Pontian via Gelang Patah (weekdays only, last bus ~6:20pm)","CW4S → Sutera Mall","Board at Jurong Town Hall Interchange, Venture Drive (about 10–15 min walk from Jurong East MRT)"],
+       zh:["CW3 → 百令广场（每天，末班车约晚上11:30）","CW4 → 笨珍，经振林山（只限平日，末班车约傍晚6:20）","CW4S → Sutera Mall","在裕廊镇大会堂转换站上车（Venture Drive，从裕廊东地铁站步行约10–15分钟）"],
+       ms:["CW3 → Perling Mall (setiap hari, bas terakhir ~11:30mlm)","CW4 → Pontian melalui Gelang Patah (hari bekerja sahaja, bas terakhir ~6:20ptg)","CW4S → Sutera Mall","Naik di Pertukaran Jurong Town Hall, Venture Drive (~10–15 min jalan kaki dari MRT Jurong East)"]},
+  boonlay:{en:["CW6 → Perling Mall (daily, about every 20–30 min, last bus ~11pm)","Board at the pick-up point on Boon Lay Way, opposite Boon Lay MRT"],
+       zh:["CW6 → 百令广场（每天，约每20–30分钟一班，末班车约晚上11点）","在文礼地铁站对面、Boon Lay Way 的上落客点上车"],
+       ms:["CW6 → Perling Mall (setiap hari, ~setiap 20–30 min, bas terakhir ~11mlm)","Naik di tempat ambil/turun di Boon Lay Way, bertentangan MRT Boon Lay"]},
+  tuaslink:{en:["CW7 → CIQ Second Link / Gelang Patah (daily, about every 15–30 min, last bus ~11pm)","Board at the stop opposite Tuas Link MRT (stop 25421, Tuas West Drive)"],
+       zh:["CW7 → 第二通道关卡 / 振林山（每天，约每15–30分钟一班，末班车约晚上11点）","在大士连路地铁站对面的车站上车（车站 25421，Tuas West Drive）"],
+       ms:["CW7 → CIQ Laluan Kedua / Gelang Patah (setiap hari, ~setiap 15–30 min, bas terakhir ~11mlm)","Naik di hentian bertentangan MRT Tuas Link (hentian 25421, Tuas West Drive)"]},
+  perling:{en:["CW3 → Jurong Town Hall Interchange (last bus ~9:30pm)","CW6 → Boon Lay MRT (last bus ~9:30pm)"],
+       zh:["CW3 → 裕廊镇大会堂转换站（末班车约晚上9:30）","CW6 → 文礼地铁站（末班车约晚上9:30）"],
+       ms:["CW3 → Pertukaran Jurong Town Hall (bas terakhir ~9:30mlm)","CW6 → MRT Boon Lay (bas terakhir ~9:30mlm)"]},
+  ciq2:{en:["After Malaysian immigration, any Tuas Causeway Link bus with a valid ticket","CW7 → Tuas Link MRT (last bus ~10:15pm)","CW6 → Boon Lay MRT (last bus ~10pm)","CW3 / CW4 → Jurong Town Hall Interchange"],
+       zh:["过了马来西亚关卡后，持有效车票可搭任何经大士的 Causeway Link 巴士","CW7 → 大士连路地铁站（末班车约晚上10:15）","CW6 → 文礼地铁站（末班车约晚上10点）","CW3 / CW4 → 裕廊镇大会堂转换站"],
+       ms:["Selepas imigresen Malaysia, mana-mana bas Causeway Link Tuas dengan tiket sah","CW7 → MRT Tuas Link (bas terakhir ~10:15mlm)","CW6 → MRT Boon Lay (bas terakhir ~10mlm)","CW3 / CW4 → Pertukaran Jurong Town Hall"]}
 };
 Object.assign(T.en,{busQ:"Bus queues",b1:"Short",b2:"Long",b3:"Very long",m1:"under 10 min",m2:"10–30 min",m3:"30+ min",board:"🚌 On the bus",boardAt:"Boarding at",detecting:"📍 Finding where you are…",detected:x=>`📍 Detected: ${x}`,notDetected:"Couldn't detect your location. Please choose below.",
   waitBoard:(m,n)=>`~${m} min to board (${n} timed)`,lv1:"Short queue",lv2:"Long queue",lv3:"Very long queue",qAgo:(n,m)=>`${n} report${n==1?"":"s"}, ${m} min ago`,noInfo:"No reports yet",
   howQ:"How's the queue here?",qThanks:"Thanks! Queue report added.",qCool:"You just reported this stop. Try again in a few minutes.",routes:"Buses from here",
-  checked:"Routes last checked 18 Dec 2026 and can change. Check the operator:",inBusQ:"In bus queue",onBus:"On the bus",afterBoard:"from boarding to cleared",checkDir:"(On the bridge: please check the direction above.)",busHint:"Taking the bus? Choose Bus at the top."});
+  checked:"Routes last checked December 2026 and can change. Check the operator:",inBusQ:"In bus queue",onBus:"On the bus",afterBoard:"from boarding to cleared",checkDir:"(On the bridge: please check the direction above.)",busHint:"Taking the bus? Choose Bus at the top."});
 Object.assign(T.zh,{busQ:"巴士排队情况",b1:"人少",b2:"人多",b3:"非常多",m1:"10分钟内",m2:"10–30分钟",m3:"30分钟以上",board:"🚌 上车了",boardAt:"上车地点",detecting:"📍 正在定位…",detected:x=>`📍 已定位：${x}`,notDetected:"无法定位，请在下面选择。",
   waitBoard:(m,n)=>`排队上车约 ${m} 分钟（${n} 人计时）`,lv1:"人少",lv2:"人多",lv3:"非常多人",qAgo:(n,m)=>`${n} 条回报，${m} 分钟前`,noInfo:"还没有回报",
   howQ:"这里排队情况如何？",qThanks:"谢谢！已加入排队回报。",qCool:"你刚回报过这个车站，请几分钟后再试。",routes:"这里的巴士",
-  checked:"路线于2026年12月18日核对，可能会变动。请查看巴士公司：",inBusQ:"排队等巴士",onBus:"在巴士上",afterBoard:"从上车到过关",checkDir:"（在桥上：请确认上面的方向。）",busHint:"坐巴士？请在上方选「巴士」。"});
+  checked:"路线于2026年12月核对，可能会变动。请查看巴士公司：",inBusQ:"排队等巴士",onBus:"在巴士上",afterBoard:"从上车到过关",checkDir:"（在桥上：请确认上面的方向。）",busHint:"坐巴士？请在上方选「巴士」。"});
 Object.assign(T.ms,{busQ:"Barisan bas",b1:"Pendek",b2:"Panjang",b3:"Sangat panjang",m1:"bawah 10 min",m2:"10–30 min",m3:"30+ min",board:"🚌 Dah naik bas",boardAt:"Naik di",detecting:"📍 Mencari lokasi anda…",detected:x=>`📍 Dikesan: ${x}`,notDetected:"Lokasi tidak dapat dikesan. Sila pilih di bawah.",
   waitBoard:(m,n)=>`~${m} min untuk naik (${n} direkod)`,lv1:"Barisan pendek",lv2:"Barisan panjang",lv3:"Barisan sangat panjang",qAgo:(n,m)=>`${n} laporan, ${m} min lalu`,noInfo:"Belum ada laporan",
   howQ:"Bagaimana barisan di sini?",qThanks:"Terima kasih! Laporan barisan ditambah.",qCool:"Anda baru melapor hentian ini. Cuba lagi beberapa minit lagi.",routes:"Bas dari sini",
-  checked:"Laluan disemak 18 Dis 2026 dan boleh berubah. Semak pengendali:",inBusQ:"Beratur bas",onBus:"Dalam bas",afterBoard:"dari naik bas hingga lepas",checkDir:"(Di atas jambatan: sila semak arah di atas.)",busHint:"Naik bas? Pilih Bas di atas."});
+  checked:"Laluan disemak Disember 2026 dan boleh berubah. Semak pengendali:",inBusQ:"Beratur bas",onBus:"Dalam bas",afterBoard:"dari naik bas hingga lepas",checkDir:"(Di atas jambatan: sila semak arah di atas.)",busHint:"Naik bas? Pilih Bas di atas."});
 
 function getPos(){return new Promise(res=>{try{if(!navigator.geolocation)return res(null);
   navigator.geolocation.getCurrentPosition(p=>res([p.coords.latitude,p.coords.longitude]),()=>res(null),{timeout:8000,maximumAge:60000})}catch(e){res(null)}})}
@@ -792,7 +815,7 @@ function detectFrom(p){
   if(!p)return null;
   // Boarding points only for people already in Bus mode: a car or bike passing a bus stop is never switched to bus
   let nearBp=null;
-  for(const [id,b] of Object.entries(BPS)){if(dist(p,b.ll)<=0.5){if(id!=="jbs")nearBp=id;if(S.mode==="bus")return{cp:b.cp,dir:b.dir,bp:id}}}
+  for(const [id,b] of Object.entries(BPS)){if(dist(p,b.ll)<=0.5){if(id!=="jbs"&&id!=="ciq2")nearBp=id;if(S.mode==="bus")return{cp:b.cp,dir:b.dir,bp:id}}}
   const c=SIDES.map(s=>({...s,d:dist(p,s.ll)})).filter(s=>s.d<=s.r).sort((a,b)=>a.d-b.d);
   if(!c.length)return null;
   // On the bridge both sides are close: keep the direction the person already chose and ask them to check it
@@ -806,7 +829,11 @@ function startCheck(run,p){if(!p)return"na";
 function fillBp(sel){const ids=Object.keys(BPS).filter(k=>BPS[k].dir===S.dir).concat("other");
   $("tBp").innerHTML=ids.map(k=>`<option value="${k}">${bpName(k)}</option>`).join("");
   $("tBp").value=ids.includes(sel)?sel:ids[0];
-  const bus=S.mode==="bus";$("tBp").hidden=!bus;$("bpLab").hidden=!bus}
+  const bus=S.mode==="bus";$("tBp").hidden=!bus;$("bpLab").hidden=!bus;
+  if(bus&&BPS[$("tBp").value])$("tCp").value=BPS[$("tBp").value].cp}
+$("tBp").addEventListener("change",()=>{const b=BPS[$("tBp").value];if(b)$("tCp").value=b.cp});
+$("tCp").addEventListener("change",()=>{if(S.mode!=="bus")return;const cur=BPS[$("tBp").value];if(cur&&cur.cp===$("tCp").value)return;
+  const first=Object.keys(BPS).find(k=>BPS[k].dir===S.dir&&BPS[k].cp===$("tCp").value);if(first)$("tBp").value=first});
 let lastFix=null;
 async function detectIntoSheet(){
   $("tDet").textContent=t("detecting");
@@ -816,7 +843,8 @@ async function detectIntoSheet(){
   let changed=false;
   if(d.dir!==S.dir){S.dir=d.dir;store.set("cw_dir",S.dir);changed=true}
   if(changed)render();
-  $("tCp").value=d.cp;fillBp(d.bp||$("tBp").value);
+  // At a checkpoint (not a bus stop) on the bus: they boarded somewhere else, so "Other" and keep the detected checkpoint
+  fillBp(d.bp||(S.mode==="bus"?"other":$("tBp").value));$("tCp").value=d.cp;
   $("tCtx").textContent=`${t(S.dir)} · ${t(S.mode)}`;
   $("tDet").textContent=t("detected")(`${d.bp?bpName(d.bp)+" · ":""}${d.cp==="woodlands"?t("wd"):t("tu")} · ${t(S.dir)}`)+(d.unsure?" "+t("checkDir"):"")+(d.nearBp&&S.mode!=="bus"?" "+t("busHint"):"");
 }
@@ -850,15 +878,14 @@ function qsInfo(){
   box.innerHTML=`<div class="bph"><b>${t("howQ")}</b><span class="lvl l${lvl}">${status}</span></div>
     <div class="qbtn">${[1,2,3].map(l=>`<button data-bp="${id}" data-l="${l}" class="l${l}">${t("b"+l)}<small>${t("m"+l)}</small></button>`).join("")}</div>
     <details><summary>${t("routes")}</summary><ul>${r.map(x=>`<li>${x}</li>`).join("")}</ul>
-    <p class="mut">${t("checked")} <a href="https://www.causewaylink.com.my/">Causeway Link</a> · <a href="https://www.sbstransit.com.sg/">SBS Transit</a></p></details>
-    <p class="mut" style="margin:4px 0 0;font-size:13px">${t("tuasBus")}</p>`;
+    <p class="mut">${t("checked")} <a href="https://www.causewaylink.com.my/">Causeway Link</a> · <a href="https://www.sbstransit.com.sg/">SBS Transit</a></p></details>`;
 }
 document.addEventListener("click",e=>{const b=e.target.closest("#qsInfo .qbtn button");if(b)reportQueue(b.dataset.bp,Number(b.dataset.l))});
 
 // UI: toast, sheet, dock timer
 let toastT=null;
 function toast(m){const el=$("toast");el.textContent=m;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true},4500)}
-function openSheet(){const w=stat("woodlands"),u=stat("tuas");$("tCp").value=S.mode==="bus"||w.mins<=u.mins?"woodlands":"tuas";fillBp(store.get("cw_bp",""));$("tCtx").textContent=`${t(S.dir)} · ${t(S.mode)}`;$("scrim").hidden=false;$("startBtn").focus();detectIntoSheet()}
+function openSheet(){const w=stat("woodlands"),u=stat("tuas");$("tCp").value=w.mins<=u.mins?"woodlands":"tuas";fillBp(store.get("cw_bp",""));$("tCtx").textContent=`${t(S.dir)} · ${t(S.mode)}`;$("scrim").hidden=false;$("startBtn").focus();detectIntoSheet()}
 function closeSheet(){$("scrim").hidden=true}
 let tick=null;
 function showRun(){const run=store.get("cw_run",null);$("dIdle").hidden=!!run;$("dRun").hidden=!run;clearInterval(tick);
@@ -871,7 +898,7 @@ $("openSheet").addEventListener("click",()=>{const lim=limited();if(lim){toast(l
 $("scrim").addEventListener("click",e=>{if(e.target===$("scrim"))closeSheet()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("scrim").hidden)closeSheet()});
 $("startBtn").addEventListener("click",async()=>{
-  const start=Date.now(),cp=$("tCp").value,bus=S.mode==="bus",bp=bus?$("tBp").value:null;
+  const bus=S.mode==="bus",bp=bus?$("tBp").value:null,start=Date.now(),cp=bus&&BPS[bp]?BPS[bp].cp:$("tCp").value;
   if(bp)store.set("cw_bp",bp);
   const run0={start,cp,dir:S.dir,mode:S.mode,bp,stage:bus&&bp&&bp!=="other"?"queue":"go",g0:"na"};
   store.set("cw_run",run0);closeSheet();showRun();
@@ -945,21 +972,21 @@ setInterval(checkRun,60e3);
 const CAM_CP={woodlands:["2701","2702","2704"],tuas:["4703","4713","4712"]};
 Object.assign(T.en,{noLive:"No live reports yet",noLiveWhy:"These are rough estimates. Be the first to time your crossing!",
   liveOne:(n,m)=>`${n}: ~${m} min`,liveOneWhy:o=>`Live from real reports · ${o} is only an estimate`,
-  busLive:m=>`~${m} min after boarding`,noLiveBus:"No live bus reports yet",busWhy:"Woodlands buses · check the stop queues below",
+  busLive:m=>`~${m} min after boarding`,noLiveBus:"No live bus reports yet",busWhy:"Check the bus stop queues below",busQone:(n,l)=>`Latest queue report: ${n} (${l})`,busBoth:(a,b)=>`Woodlands ~${a} · Tuas ~${b} min`,busLiveCp:(n,m)=>`${n} buses: ~${m} min`,
   busQnow:(n,l)=>`Shortest queue now: ${n} (${l})`,tuasBus:"Tuas bus routes aren't covered yet.",
   tap:"Tap for details ›",dLatest:"Latest reports",dNone:"No reports in the last 90 minutes. Be the first!",dAgo:m=>`${m} min ago`,
   dChk:"✓ checked",dTimed:"timed",dTyped:"typed in",dHrs:"Next 12 hrs (sample pattern)",dCams:"Live cameras",dCamWait:"Loading cameras…",
   dStops:"Bus stop queues",dTime:"Time my crossing here",close:"Close"});
 Object.assign(T.zh,{noLive:"暂时没有实时数据",noLiveWhy:"下面只是大概估计。来当今天第一个计时的人吧！",
   liveOne:(n,m)=>`${n}：约 ${m} 分钟`,liveOneWhy:o=>`来自真实回报 · ${o}只是估计`,
-  busLive:m=>`上车后约 ${m} 分钟过关`,noLiveBus:"暂时没有巴士实时数据",busWhy:"兀兰巴士 · 看看下面各站排队情况",
+  busLive:m=>`上车后约 ${m} 分钟过关`,noLiveBus:"暂时没有巴士实时数据",busWhy:"看看下面各车站排队情况",busQone:(n,l)=>`最新排队回报：${n}（${l}）`,busBoth:(a,b)=>`兀兰 ~${a} · 大士 ~${b} 分钟`,busLiveCp:(n,m)=>`${n}巴士：约 ${m} 分钟`,
   busQnow:(n,l)=>`目前排队最少：${n}（${l}）`,tuasBus:"大士的巴士路线暂未收录。",
   tap:"查看详情 ›",dLatest:"最新回报",dNone:"过去90分钟没有回报。来当第一个吧！",dAgo:m=>`${m} 分钟前`,
   dChk:"✓ 已核实",dTimed:"计时",dTyped:"手动输入",dHrs:"未来12小时（参考规律）",dCams:"实时摄像头",dCamWait:"摄像头加载中…",
   dStops:"巴士站排队情况",dTime:"我要在这里计时",close:"关闭"});
 Object.assign(T.ms,{noLive:"Belum ada laporan langsung",noLiveWhy:"Ini anggaran kasar sahaja. Jadilah yang pertama merekod lintasan anda!",
   liveOne:(n,m)=>`${n}: ~${m} min`,liveOneWhy:o=>`Daripada laporan sebenar · ${o} hanya anggaran`,
-  busLive:m=>`~${m} min selepas naik bas`,noLiveBus:"Belum ada laporan bas langsung",busWhy:"Bas Woodlands · semak barisan di hentian di bawah",
+  busLive:m=>`~${m} min selepas naik bas`,noLiveBus:"Belum ada laporan bas langsung",busWhy:"Semak barisan di hentian bas di bawah",busQone:(n,l)=>`Laporan barisan terkini: ${n} (${l})`,busBoth:(a,b)=>`Woodlands ~${a} · Tuas ~${b} min`,busLiveCp:(n,m)=>`Bas ${n}: ~${m} min`,
   busQnow:(n,l)=>`Barisan paling pendek: ${n} (${l})`,tuasBus:"Laluan bas Tuas belum dimasukkan.",
   tap:"Lihat butiran ›",dLatest:"Laporan terkini",dNone:"Tiada laporan dalam 90 minit lepas. Jadilah yang pertama!",dAgo:m=>`${m} min lalu`,
   dChk:"✓ disemak",dTimed:"dipemasa",dTyped:"ditaip",dHrs:"12 jam akan datang (corak contoh)",dCams:"Kamera langsung",dCamWait:"Memuatkan kamera…",
@@ -997,7 +1024,7 @@ function openCp(cp){
   const rs=S.reports.filter(x=>x.cp===cp&&x.dir===S.dir&&x.mode===S.mode&&now-x.at<90*60e3).sort((a,b)=>b.at-a.at).slice(0,6);
   h+=`<h3>${t("dLatest")}</h3>`+(rs.length?`<ul class="rl">${rs.map(x=>{const b=x.src==="timer"?(x.geo==="ok"?`<span class="vf">${t("dChk")}</span>`:t("dTimed")):t("dTyped");
     return `<li><span><b>${x.mins} ${t("min")}</b>${x.bp&&x.bp!=="other"?" · "+esc(bpName(x.bp)):""}</span><span class="mut">${t("dAgo")(Math.max(1,Math.round((now-x.at)/60e3)))} · ${b}</span></li>`}).join("")}</ul>`:`<p class="mut" style="margin:0">${t("dNone")}</p>`);
-  if(S.mode==="bus"&&cp==="woodlands"){const ids=Object.keys(BPS).filter(k=>BPS[k].dir===S.dir);
+  if(S.mode==="bus"){const ids=Object.keys(BPS).filter(k=>BPS[k].dir===S.dir&&BPS[k].cp===cp);
     h+=`<h3>${t("dStops")}</h3><ul class="rl">${ids.map(k=>{const l=busLevel(k);return `<li><span>${esc(bpName(k))}</span><span class="lvl l${l}">${l?t("lv"+l):t("noInfo")}</span></li>`}).join("")}</ul>`}
   const [dh,dany]=hoursHtml(cp);h+=`<h3>${dany?t("dHrsLw"):t("dHrs")}</h3><div class="hrs">${dh}</div>`;
   const cams=(S.cams||[]).filter(c=>CAM_CP[cp].includes(c.camera_id));
@@ -1033,7 +1060,7 @@ Object.assign(T.zh,{snT:"各车站现况",snNone:"暂无回报",qsTitle:n=>`${n}
 Object.assign(T.ms,{snT:"Hentian bas sekarang",snNone:"Tiada laporan",qsTitle:n=>`Pengguna JalanLah di ${n} sekarang`,qsWait:n=>`🧍 ${n} menunggu`,qsOnBus:n=>`🚌 ${n} dalam bas`,
   qsNote:"Hanya pengguna JalanLah ditunjukkan, bukan seluruh barisan. Mula pemasa untuk sertai mereka 👋",
   qsEmpty:"Belum ada pengguna JalanLah di sini. Mula pemasa dan jadilah yang pertama! 👋",qsYou:"ANDA",qsBus:"JALANLAH RIDERS"});
-const QS_ROUTES={kranji:"CW1 · 170X · 170",queen:"CW2 · 170",wdlint:"950",jbs:"CW1 · CW2 · 170X · 950",larkin:"170"};
+const QS_ROUTES={kranji:"CW1 · 170X · 170",queen:"CW2 · 170",wdlint:"950",jbs:"CW1 · CW2 · 170X · 950",larkin:"170",jth:"CW3 · CW4 · CW4S",boonlay:"CW6",tuaslink:"CW7",perling:"CW3 · CW6",ciq2:"CW3 · CW4 · CW6 · CW7"};
 const QS_SAYS=["Lama lagi? 😩","Jam teruk!","快到了吗？","Mana bas ni?","Go go go!","好塞啊…","Sabar je 🙏","Almost there!","Lapar dah 🍜","加油！"];
 const QS_SHIRT=["#ff6b6b","#4d96ff","#6bcb77","#ffb84c","#a66cff","#ff8fab","#2ec4b6","#577590"];
 const QS_SPECIES=[
