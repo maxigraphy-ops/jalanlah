@@ -1,7 +1,7 @@
 // JalanLah service worker: lets the page open fast and work offline.
 // Page: network first (so updates arrive straight away), saved copy if the network is slow or offline.
 // Fonts, icons, manifest: saved on the phone. Live data and camera images: never cached here.
-const VERSION = "jl-2026-12-21a";
+const VERSION = "jl-2026-12-22a";
 const PAGE = "jl-page", STATIC = "jl-static-" + VERSION;
 const STATIC_FILES = ["./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
@@ -25,7 +25,7 @@ self.addEventListener("activate", e => {
 // Try the network; if it takes longer than `ms`, answer from the saved copy and keep updating it in the background.
 async function pageRequest(req, event) {
   const cache = await caches.open(PAGE);
-  const net = fetch(req, { cache: "no-store" }).then(r => {
+  const net = fetch(req, { cache: "no-store", redirect: "manual" }).then(r => {
     if (r.ok) cache.put("./", r.clone());
     return r;
   });
@@ -35,6 +35,8 @@ async function pageRequest(req, event) {
   const timeout = new Promise(res => setTimeout(() => res(null), 3500));
   try {
     const r = await Promise.race([net, timeout]);
+    // A redirect (e.g. the site moved address) must be followed, never replaced by the saved copy
+    if (r && (r.type === "opaqueredirect" || (r.status >= 300 && r.status < 400))) return r;
     return r && r.ok ? r : saved;
   } catch (err) { return saved; }
 }
