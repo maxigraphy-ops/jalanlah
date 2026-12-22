@@ -219,6 +219,7 @@ header{padding:14px 0 6px}
       <div class="qs-info" id="qsInfo"></div>
     </section>
     <p class="comm" id="comm"></p>
+    <a class="tgj" id="tgJoin" href="https://t.me/jalanlahmy" target="_blank" rel="noopener"><span class="tgj-i" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path fill="#fff" d="M9.8 15.6 9.6 19c.4 0 .6-.2.8-.4l1.9-1.8 4 2.9c.7.4 1.3.2 1.5-.7l2.7-12.6c.3-1.1-.4-1.6-1.1-1.3L3.6 10.8c-1.1.4-1 1-.2 1.3l4 1.2 9.3-5.9c.4-.3.8-.1.5.2z"/></svg></span><span><b id="tgJT"></b><small id="tgJS"></small></span><span class="tgj-go" aria-hidden="true">›</span></a>
     <div id="busBox" class="busbox" hidden></div>
   </div>
 </section>
@@ -256,6 +257,11 @@ header{padding:14px 0 6px}
 
 <style>
 footer{padding:8px 0 24px;border-top:1px solid var(--line)}
+.tgj{display:flex;align-items:center;gap:12px;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 14px;margin:2px 0 14px;color:inherit;text-decoration:none}
+.tgj:hover{border-color:#229ed9}
+.tgj-i{flex:none;width:36px;height:36px;border-radius:50%;background:#229ed9;display:grid;place-items:center}
+.tgj b{display:block;font-size:15px}.tgj small{display:block;color:var(--mut);font-size:13px;margin-top:1px}
+.tgj-go{margin-left:auto;font-size:22px;color:var(--mut)}
 footer details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
 footer h2{font-size:22px;margin:4px 0 8px}
 footer h2 span{color:var(--go)}
@@ -697,6 +703,7 @@ function render(){
   const stale=SUPA_ON&&!S.fresh?(navigator.onLine===false?t("offline"):t("updating")):"";
   $("comm").innerHTML=t("comm")(today)+(lastAny?`<br>${t("lastAny")(ago(lastAny))}`:"")+(stale?`<br><b>${stale}</b>`:"");
   $("tHow").innerHTML=t(S.mode==="bus"?"howBus":"howCar");
+  $("tgJT").textContent=t("tgJT");$("tgJS").textContent=t("tgJS");
   $("tCtx").textContent=`${t(S.dir)} · ${t(S.mode)}`;
   const [hh,hany]=hoursHtml("woodlands");$("hrs").innerHTML=hh;
   $("hLeg").textContent=hany?t("hLegLw"):t("hLeg");
@@ -879,15 +886,15 @@ const ROUTES={
        zh:["过了马来西亚关卡后，持有效车票可搭任何经大士的 Causeway Link 巴士","CW7 → 大士连路地铁站（末班车约晚上10:15）","CW6 → 文礼地铁站（末班车约晚上10点）","CW3 / CW4 → 裕廊镇大会堂转换站"],
        ms:["Selepas imigresen Malaysia, mana-mana bas Causeway Link Tuas dengan tiket sah","CW7 → MRT Tuas Link (bas terakhir ~10:15mlm)","CW6 → MRT Boon Lay (bas terakhir ~10mlm)","CW3 / CW4 → Pertukaran Jurong Town Hall"]}
 };
-Object.assign(T.en,{qcT:"Report this queue?",qcAt:n=>`at ${n}`,qcNote:"Everyone will see this, so please only report what you can see right now.",qcYes:"Yes, report",qcNo:"Cancel",busQ:"Bus queues",b1:"Short",b2:"Long",b3:"Very long",m1:"under 10 min",m2:"10–30 min",m3:"30+ min",board:"🚌 On the bus",boardAt:"Boarding at",detecting:"📍 Finding where you are…",detected:x=>`📍 Detected: ${x}`,notDetected:"Couldn't detect your location. Please choose below.",
+Object.assign(T.en,{tgJT:"Get updates on Telegram",tgJS:"Peak-hour times in your chat · ask @JalanLah_Bot anytime",qcT:"Report this queue?",qcAt:n=>`at ${n}`,qcNote:"Everyone will see this, so please only report what you can see right now.",qcYes:"Yes, report",qcNo:"Cancel",busQ:"Bus queues",b1:"Short",b2:"Long",b3:"Very long",m1:"under 10 min",m2:"10–30 min",m3:"30+ min",board:"🚌 On the bus",boardAt:"Boarding at",detecting:"📍 Finding where you are…",detected:x=>`📍 Detected: ${x}`,notDetected:"Couldn't detect your location. Please choose below.",
   waitBoard:(m,n)=>`~${m} min to board (${n} timed)`,lv1:"Short queue",lv2:"Long queue",lv3:"Very long queue",qAgo:(n,m)=>`${n} report${n==1?"":"s"}, ${m} min ago`,noInfo:"No reports yet",
   howQ:"How's the queue here?",qThanks:"Thanks! Queue report added.",qCool:"You just reported this stop. Try again in a few minutes.",routes:"Buses from here",
   checked:"Routes last checked December 2026 and can change. Check the operator:",inBusQ:"In bus queue",onBus:"On the bus",afterBoard:"from boarding to cleared",checkDir:"(On the bridge: please check the direction above.)",busHint:"Taking the bus? Choose Bus at the top."});
-Object.assign(T.zh,{qcT:"确认提交排队情况？",qcAt:n=>`地点：${n}`,qcNote:"大家都会看到这个报告，请只提交你现在看到的情况。",qcYes:"确认提交",qcNo:"取消",busQ:"巴士排队情况",b1:"人少",b2:"人多",b3:"非常多",m1:"10分钟内",m2:"10–30分钟",m3:"30分钟以上",board:"🚌 上车了",boardAt:"上车地点",detecting:"📍 正在定位…",detected:x=>`📍 已定位：${x}`,notDetected:"无法定位，请在下面选择。",
+Object.assign(T.zh,{tgJT:"在 Telegram 获取更新",tgJS:"高峰时段自动推送 · 随时问 @JalanLah_Bot",qcT:"确认提交排队情况？",qcAt:n=>`地点：${n}`,qcNote:"大家都会看到这个报告，请只提交你现在看到的情况。",qcYes:"确认提交",qcNo:"取消",busQ:"巴士排队情况",b1:"人少",b2:"人多",b3:"非常多",m1:"10分钟内",m2:"10–30分钟",m3:"30分钟以上",board:"🚌 上车了",boardAt:"上车地点",detecting:"📍 正在定位…",detected:x=>`📍 已定位：${x}`,notDetected:"无法定位，请在下面选择。",
   waitBoard:(m,n)=>`排队上车约 ${m} 分钟（${n} 人计时）`,lv1:"人少",lv2:"人多",lv3:"非常多人",qAgo:(n,m)=>`${n} 条回报，${m} 分钟前`,noInfo:"还没有回报",
   howQ:"这里排队情况如何？",qThanks:"谢谢！已加入排队回报。",qCool:"你刚回报过这个车站，请几分钟后再试。",routes:"这里的巴士",
   checked:"路线于2026年12月核对，可能会变动。请查看巴士公司：",inBusQ:"排队等巴士",onBus:"在巴士上",afterBoard:"从上车到过关",checkDir:"（在桥上：请确认上面的方向。）",busHint:"坐巴士？请在上方选「巴士」。"});
-Object.assign(T.ms,{qcT:"Hantar laporan barisan ini?",qcAt:n=>`di ${n}`,qcNote:"Semua orang akan nampak laporan ini, jadi hanya laporkan apa yang anda nampak sekarang.",qcYes:"Ya, hantar",qcNo:"Batal",busQ:"Barisan bas",b1:"Pendek",b2:"Panjang",b3:"Sangat panjang",m1:"bawah 10 min",m2:"10–30 min",m3:"30+ min",board:"🚌 Dah naik bas",boardAt:"Naik di",detecting:"📍 Mencari lokasi anda…",detected:x=>`📍 Dikesan: ${x}`,notDetected:"Lokasi tidak dapat dikesan. Sila pilih di bawah.",
+Object.assign(T.ms,{tgJT:"Dapatkan kemas kini di Telegram",tgJS:"Masa waktu puncak terus ke chat · tanya @JalanLah_Bot bila-bila masa",qcT:"Hantar laporan barisan ini?",qcAt:n=>`di ${n}`,qcNote:"Semua orang akan nampak laporan ini, jadi hanya laporkan apa yang anda nampak sekarang.",qcYes:"Ya, hantar",qcNo:"Batal",busQ:"Barisan bas",b1:"Pendek",b2:"Panjang",b3:"Sangat panjang",m1:"bawah 10 min",m2:"10–30 min",m3:"30+ min",board:"🚌 Dah naik bas",boardAt:"Naik di",detecting:"📍 Mencari lokasi anda…",detected:x=>`📍 Dikesan: ${x}`,notDetected:"Lokasi tidak dapat dikesan. Sila pilih di bawah.",
   waitBoard:(m,n)=>`~${m} min untuk naik (${n} direkod)`,lv1:"Barisan pendek",lv2:"Barisan panjang",lv3:"Barisan sangat panjang",qAgo:(n,m)=>`${n} laporan, ${m} min lalu`,noInfo:"Belum ada laporan",
   howQ:"Bagaimana barisan di sini?",qThanks:"Terima kasih! Laporan barisan ditambah.",qCool:"Anda baru melapor hentian ini. Cuba lagi beberapa minit lagi.",routes:"Bas dari sini",
   checked:"Laluan disemak Disember 2026 dan boleh berubah. Semak pengendali:",inBusQ:"Beratur bas",onBus:"Dalam bas",afterBoard:"dari naik bas hingga lepas",checkDir:"(Di atas jambatan: sila semak arah di atas.)",busHint:"Naik bas? Pilih Bas di atas."});
