@@ -177,6 +177,8 @@ header{padding:14px 0 6px}
 .qs-stops button{flex:none;min-height:36px;padding:0 12px;border-radius:999px;background:var(--seg);color:var(--ink);font-weight:600;font-size:14px}
 .qs-stops button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 #qsSvg{display:block;width:100%;height:auto}
+.qs3d{position:relative}.qs3d canvas{display:block;width:100%;aspect-ratio:360/170;background:#cfe3ef}
+.qs3d-chip{position:absolute;left:10px;top:10px;background:rgba(17,17,17,.78);color:#fff;border-radius:999px;padding:5px 11px;font-size:13px;font-weight:700}
 .qs-info{padding:12px 14px 14px;border-top:1px solid var(--line)}
 .qs-info .qbtn{margin-top:8px}.qs-info .qbtn button{min-height:54px;line-height:1.2}
 .qs-info .qbtn button small{display:block;font-weight:500;font-size:12px;color:var(--mut);margin-top:2px}
@@ -206,6 +208,7 @@ header{padding:14px 0 6px}
     <section id="qsBox" class="qs" hidden aria-label="JalanLah riders scene">
       <div class="qs-top"><span class="qs-dot"></span><b id="qsTitle"></b><span class="qs-counts" id="qsCounts"></span></div>
       <div class="qs-empty" id="qsEmptyLine" hidden></div>
+      <div class="qs3d" id="qs3dWrap" hidden><canvas id="qs3d" aria-hidden="true"></canvas><span class="qs3d-chip" id="qs3dChip" hidden></span></div>
       <svg id="qsSvg" viewBox="0 80 360 154" role="img" aria-label="Cute animal characters for JalanLah riders waiting at the bus stop and on the bus"></svg>
       <p class="qs-note" id="qsNote"></p>
       <div class="qs-info" id="qsInfo"></div>
@@ -302,6 +305,19 @@ footer li{margin-bottom:6px}
 <div class="toast" id="toast" role="status" hidden></div>
 
 <style>
+.cfm{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:20px}
+.cfm[hidden]{display:none}
+.cfm-box{background:var(--card);color:var(--ink);border-radius:20px;width:100%;max-width:360px;padding:20px 18px 16px;box-shadow:0 12px 40px rgba(0,0,0,.25);animation:cfmIn .18s ease-out}
+@keyframes cfmIn{from{transform:scale(.94);opacity:0}to{transform:none;opacity:1}}
+.cfm-box h2{margin:0 0 12px;font-size:19px}
+.cfm-lv{display:flex;flex-direction:column;align-items:center;gap:2px;border-radius:14px;padding:12px;font-weight:800;font-size:20px;color:#fff}
+.cfm-lv small{font-weight:600;font-size:14px;opacity:.92}
+.cfm-lv.l1{background:var(--go)}.cfm-lv.l2{background:var(--amb)}.cfm-lv.l3{background:var(--red)}
+.cfm-at{text-align:center;font-weight:600;margin:10px 0 4px}
+.cfm-note{text-align:center;color:var(--mut);font-size:13px;margin:0 0 14px}
+.cfm-btns{display:flex;gap:8px}.cfm-btns button{flex:1;min-height:48px;border-radius:12px;font-weight:700;font-size:15px}
+.cfm-no{background:var(--seg);color:var(--ink)}.cfm-yes{background:var(--ink);color:var(--bg)}
+@media (prefers-reduced-motion:reduce){.cfm-box{animation:none}}
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:8;display:flex;align-items:flex-end;justify-content:center}
 .sheet{background:var(--card);width:100%;max-width:640px;border-radius:22px 22px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom))}
 .sheet h2{font-size:22px;margin-bottom:12px}
@@ -315,6 +331,9 @@ footer li{margin-bottom:6px}
 .man button{background:var(--seg);font-weight:600;padding:0 16px;border-radius:12px;flex:none}
 .sheet details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--mut);font-size:14px;margin-top:6px}
 </style>
+<div class="cfm" id="cfm" hidden><div class="cfm-box" role="alertdialog" aria-modal="true" aria-labelledby="cfmT" aria-describedby="cfmNote">
+  <h2 id="cfmT"></h2><div class="cfm-lv" id="cfmLv"></div><p class="cfm-at" id="cfmAt"></p><p class="cfm-note" id="cfmNote"></p>
+  <div class="cfm-btns"><button class="cfm-no" id="cfmNo"></button><button class="cfm-yes" id="cfmYes"></button></div></div></div>
 <div class="scrim" id="scrim" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sT">
     <h2 id="sT" data-i="sheetT">Time your crossing</h2>
@@ -852,15 +871,15 @@ const ROUTES={
        zh:["过了马来西亚关卡后，持有效车票可搭任何经大士的 Causeway Link 巴士","CW7 → 大士连路地铁站（末班车约晚上10:15）","CW6 → 文礼地铁站（末班车约晚上10点）","CW3 / CW4 → 裕廊镇大会堂转换站"],
        ms:["Selepas imigresen Malaysia, mana-mana bas Causeway Link Tuas dengan tiket sah","CW7 → MRT Tuas Link (bas terakhir ~10:15mlm)","CW6 → MRT Boon Lay (bas terakhir ~10mlm)","CW3 / CW4 → Pertukaran Jurong Town Hall"]}
 };
-Object.assign(T.en,{busQ:"Bus queues",b1:"Short",b2:"Long",b3:"Very long",m1:"under 10 min",m2:"10–30 min",m3:"30+ min",board:"🚌 On the bus",boardAt:"Boarding at",detecting:"📍 Finding where you are…",detected:x=>`📍 Detected: ${x}`,notDetected:"Couldn't detect your location. Please choose below.",
+Object.assign(T.en,{qcT:"Report this queue?",qcAt:n=>`at ${n}`,qcNote:"Everyone will see this, so please only report what you can see right now.",qcYes:"Yes, report",qcNo:"Cancel",busQ:"Bus queues",b1:"Short",b2:"Long",b3:"Very long",m1:"under 10 min",m2:"10–30 min",m3:"30+ min",board:"🚌 On the bus",boardAt:"Boarding at",detecting:"📍 Finding where you are…",detected:x=>`📍 Detected: ${x}`,notDetected:"Couldn't detect your location. Please choose below.",
   waitBoard:(m,n)=>`~${m} min to board (${n} timed)`,lv1:"Short queue",lv2:"Long queue",lv3:"Very long queue",qAgo:(n,m)=>`${n} report${n==1?"":"s"}, ${m} min ago`,noInfo:"No reports yet",
   howQ:"How's the queue here?",qThanks:"Thanks! Queue report added.",qCool:"You just reported this stop. Try again in a few minutes.",routes:"Buses from here",
   checked:"Routes last checked December 2026 and can change. Check the operator:",inBusQ:"In bus queue",onBus:"On the bus",afterBoard:"from boarding to cleared",checkDir:"(On the bridge: please check the direction above.)",busHint:"Taking the bus? Choose Bus at the top."});
-Object.assign(T.zh,{busQ:"巴士排队情况",b1:"人少",b2:"人多",b3:"非常多",m1:"10分钟内",m2:"10–30分钟",m3:"30分钟以上",board:"🚌 上车了",boardAt:"上车地点",detecting:"📍 正在定位…",detected:x=>`📍 已定位：${x}`,notDetected:"无法定位，请在下面选择。",
+Object.assign(T.zh,{qcT:"确认提交排队情况？",qcAt:n=>`地点：${n}`,qcNote:"大家都会看到这个报告，请只提交你现在看到的情况。",qcYes:"确认提交",qcNo:"取消",busQ:"巴士排队情况",b1:"人少",b2:"人多",b3:"非常多",m1:"10分钟内",m2:"10–30分钟",m3:"30分钟以上",board:"🚌 上车了",boardAt:"上车地点",detecting:"📍 正在定位…",detected:x=>`📍 已定位：${x}`,notDetected:"无法定位，请在下面选择。",
   waitBoard:(m,n)=>`排队上车约 ${m} 分钟（${n} 人计时）`,lv1:"人少",lv2:"人多",lv3:"非常多人",qAgo:(n,m)=>`${n} 条回报，${m} 分钟前`,noInfo:"还没有回报",
   howQ:"这里排队情况如何？",qThanks:"谢谢！已加入排队回报。",qCool:"你刚回报过这个车站，请几分钟后再试。",routes:"这里的巴士",
   checked:"路线于2026年12月核对，可能会变动。请查看巴士公司：",inBusQ:"排队等巴士",onBus:"在巴士上",afterBoard:"从上车到过关",checkDir:"（在桥上：请确认上面的方向。）",busHint:"坐巴士？请在上方选「巴士」。"});
-Object.assign(T.ms,{busQ:"Barisan bas",b1:"Pendek",b2:"Panjang",b3:"Sangat panjang",m1:"bawah 10 min",m2:"10–30 min",m3:"30+ min",board:"🚌 Dah naik bas",boardAt:"Naik di",detecting:"📍 Mencari lokasi anda…",detected:x=>`📍 Dikesan: ${x}`,notDetected:"Lokasi tidak dapat dikesan. Sila pilih di bawah.",
+Object.assign(T.ms,{qcT:"Hantar laporan barisan ini?",qcAt:n=>`di ${n}`,qcNote:"Semua orang akan nampak laporan ini, jadi hanya laporkan apa yang anda nampak sekarang.",qcYes:"Ya, hantar",qcNo:"Batal",busQ:"Barisan bas",b1:"Pendek",b2:"Panjang",b3:"Sangat panjang",m1:"bawah 10 min",m2:"10–30 min",m3:"30+ min",board:"🚌 Dah naik bas",boardAt:"Naik di",detecting:"📍 Mencari lokasi anda…",detected:x=>`📍 Dikesan: ${x}`,notDetected:"Lokasi tidak dapat dikesan. Sila pilih di bawah.",
   waitBoard:(m,n)=>`~${m} min untuk naik (${n} direkod)`,lv1:"Barisan pendek",lv2:"Barisan panjang",lv3:"Barisan sangat panjang",qAgo:(n,m)=>`${n} laporan, ${m} min lalu`,noInfo:"Belum ada laporan",
   howQ:"Bagaimana barisan di sini?",qThanks:"Terima kasih! Laporan barisan ditambah.",qCool:"Anda baru melapor hentian ini. Cuba lagi beberapa minit lagi.",routes:"Bas dari sini",
   checked:"Laluan disemak Disember 2026 dan boleh berubah. Semak pengendali:",inBusQ:"Beratur bas",onBus:"Dalam bas",afterBoard:"dari naik bas hingga lepas",checkDir:"(Di atas jambatan: sila semak arah di atas.)",busHint:"Naik bas? Pilih Bas di atas."});
@@ -938,7 +957,19 @@ function qsInfo(){
     <details><summary>${t("routes")}</summary><ul>${r.map(x=>`<li>${x}</li>`).join("")}</ul>
     <p class="mut">${t("checked")} <a href="https://www.causewaylink.com.my/">Causeway Link</a> · <a href="https://www.sbstransit.com.sg/">SBS Transit</a></p></details>`;
 }
-document.addEventListener("click",e=>{const b=e.target.closest("#qsInfo .qbtn button");if(b)reportQueue(b.dataset.bp,Number(b.dataset.l))});
+document.addEventListener("click",e=>{const b=e.target.closest("#qsInfo .qbtn button");if(b)confirmQueue(b.dataset.bp,Number(b.dataset.l),b)});
+// Ask before sending a queue report, so a stray tap doesn't post one
+let cfmFrom=null;
+function confirmQueue(bp,level,from){
+  const sent=store.get("cw_qsent",{});if(sent[bp]&&Date.now()-sent[bp]<10*60e3){toast(t("qCool"));return}
+  cfmFrom=from;$("cfmT").textContent=t("qcT");$("cfmLv").className="cfm-lv l"+level;
+  $("cfmLv").innerHTML=`${t("b"+level)}<small>${t("m"+level)}</small>`;$("cfmAt").textContent=t("qcAt")(bpName(bp));
+  $("cfmNote").textContent=t("qcNote");$("cfmNo").textContent=t("qcNo");$("cfmYes").textContent=t("qcYes");
+  $("cfmYes").onclick=()=>{closeCfm();reportQueue(bp,level)};$("cfm").hidden=false;$("cfmNo").focus()}
+function closeCfm(){$("cfm").hidden=true;$("cfmYes").onclick=null;if(cfmFrom&&cfmFrom.isConnected)cfmFrom.focus({preventScroll:true});cfmFrom=null}
+$("cfmNo").addEventListener("click",closeCfm);
+$("cfm").addEventListener("click",e=>{if(e.target===$("cfm"))closeCfm()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("cfm").hidden)closeCfm()});
 
 // UI: toast, sheet, dock timer
 let toastT=null;
@@ -1109,13 +1140,13 @@ $("onbModes").addEventListener("click",e=>{const b=e.target.closest("button");if
 // ---------- Queue scene (bus mode): cute animals for JalanLah riders waiting at a stop and on the bus ----------
 // Counts come from Supabase (rider_counts), refreshed every 30 s. Each phone only says which stop and
 // whether it's waiting or on the bus (rider_set). No names, no location. Rows vanish after 3 hours.
-Object.assign(T.en,{qsEmpty2:n=>`Nobody at ${n} yet. Start your timer and you'll appear here!`,offline:"📴 You're offline. Showing the last saved numbers.",updating:"Updating…",snT:"Bus stops now",snNone:"No reports",qsTitle:n=>`JalanLah riders at ${n} now`,qsWait:n=>`🧍 ${n} waiting`,qsOnBus:n=>`🚌 ${n} on bus`,
+Object.assign(T.en,{qs3dRide:cp=>cp==="tuas"?"🚌 On the Second Link":"🚌 On the Causeway",qsEmpty2:n=>`Nobody at ${n} yet. Start your timer and you'll appear here!`,offline:"📴 You're offline. Showing the last saved numbers.",updating:"Updating…",snT:"Bus stops now",snNone:"No reports",qsTitle:n=>`JalanLah riders at ${n} now`,qsWait:n=>`🧍 ${n} waiting`,qsOnBus:n=>`🚌 ${n} on bus`,
   qsNote:"Only people using JalanLah are shown, not the whole queue. Start your timer to join them 👋",
   qsEmpty:"No JalanLah riders here yet. Start your timer and be the first! 👋",qsYou:"YOU",qsBus:"JALANLAH RIDERS"});
-Object.assign(T.zh,{qsEmpty2:n=>`${n}现在还没有人。开始计时，你就会出现在这里！`,offline:"📴 你现在离线，显示的是上次保存的数据。",updating:"更新中…",snT:"各车站现况",snNone:"暂无回报",qsTitle:n=>`${n} · 正在用 JalanLah 的人`,qsWait:n=>`🧍 ${n} 人在排队`,qsOnBus:n=>`🚌 ${n} 人在车上`,
+Object.assign(T.zh,{qs3dRide:cp=>cp==="tuas"?"🚌 正在过第二通道":"🚌 正在过长堤",qsEmpty2:n=>`${n}现在还没有人。开始计时，你就会出现在这里！`,offline:"📴 你现在离线，显示的是上次保存的数据。",updating:"更新中…",snT:"各车站现况",snNone:"暂无回报",qsTitle:n=>`${n} · 正在用 JalanLah 的人`,qsWait:n=>`🧍 ${n} 人在排队`,qsOnBus:n=>`🚌 ${n} 人在车上`,
   qsNote:"这里只显示正在用 JalanLah 的人，不是整条队伍。开始计时就能加入他们 👋",
   qsEmpty:"这里还没有 JalanLah 用户。开始计时，当第一个吧！👋",qsYou:"你",qsBus:"JALANLAH RIDERS"});
-Object.assign(T.ms,{qsEmpty2:n=>`Belum ada sesiapa di ${n}. Mula pemasa dan anda akan muncul di sini!`,offline:"📴 Anda di luar talian. Menunjukkan data terakhir yang disimpan.",updating:"Mengemas kini…",snT:"Hentian bas sekarang",snNone:"Tiada laporan",qsTitle:n=>`Pengguna JalanLah di ${n} sekarang`,qsWait:n=>`🧍 ${n} menunggu`,qsOnBus:n=>`🚌 ${n} dalam bas`,
+Object.assign(T.ms,{qs3dRide:cp=>cp==="tuas"?"🚌 Di Laluan Kedua":"🚌 Di Tambak Johor",qsEmpty2:n=>`Belum ada sesiapa di ${n}. Mula pemasa dan anda akan muncul di sini!`,offline:"📴 Anda di luar talian. Menunjukkan data terakhir yang disimpan.",updating:"Mengemas kini…",snT:"Hentian bas sekarang",snNone:"Tiada laporan",qsTitle:n=>`Pengguna JalanLah di ${n} sekarang`,qsWait:n=>`🧍 ${n} menunggu`,qsOnBus:n=>`🚌 ${n} dalam bas`,
   qsNote:"Hanya pengguna JalanLah ditunjukkan, bukan seluruh barisan. Mula pemasa untuk sertai mereka 👋",
   qsEmpty:"Belum ada pengguna JalanLah di sini. Mula pemasa dan jadilah yang pertama! 👋",qsYou:"ANDA",qsBus:"JALANLAH RIDERS"});
 const QS_ROUTES={kranji:"CW1 · 170X · 170",queen:"CW2 · 170",wdlint:"950",jbs:"CW1 · CW2 · 170X · 950",larkin:"170",jth:"CW3 · CW4 · CW4S",boonlay:"CW6",tuaslink:"CW7",perling:"CW3 · CW6",ciq2:"CW3 · CW4 · CW6 · CW7"};
@@ -1126,6 +1157,13 @@ const QS_SPECIES=[
   {n:"rabbit",fur:["#ffffff","#f1e4d6","#cbbcae"]},{n:"chick",fur:["#ffd84d"]},{n:"frog",fur:["#7ccf6b","#5fbf8f"]},{n:"penguin",fur:["#3a3f58"]}];
 const QS_MAXQ=6,QS_MAXB=8,QS_S=1.22,QSNS="http://www.w3.org/2000/svg";
 const QS={stop:null,counts:{},prev:{},me:null,busy:false};
+// 3D scene: loaded only when there are riders to show; the 2D scene stays as the backup
+const Q3={st:"off",api:null};
+function q3Can(){const c=navigator.connection;if(c&&(c.saveData||/(^|-)2g$/.test(c.effectiveType||"")))return false;
+  try{const x=document.createElement("canvas");return!!(x.getContext("webgl2")||x.getContext("webgl"))}catch(e){return false}}
+function q3Load(){if(Q3.st!=="off")return;if(!q3Can()){Q3.st="fail";return}Q3.st="loading";
+  import("./scene3d-v1.js").then(m=>{Q3.api=m.create($("qs3d"));Q3.st="on";qsRender(true)}).catch(()=>{Q3.st="fail"})}
+const q3Busy=()=>!!(Q3.api&&Q3.api.busy());
 function qsHash(s){let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0}
 function qsRng(seed){return()=>{seed=seed+0x6D2B79F5|0;let x=Math.imul(seed^seed>>>15,1|seed);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296}}
 function qsLook(seed){const r=qsRng(seed),pick=a=>a[Math.floor(r()*a.length)],sp=Math.floor(r()*QS_SPECIES.length);
@@ -1228,11 +1266,13 @@ function qsRender(force){
   $("qsTitle").textContent=bpName(bp);
   $("qsCounts").textContent=q+b?"· "+t("qsWait")(q)+" · "+t("qsOnBus")(b):"";
   // The scene only shows when someone is there; otherwise one short line
-  const empty=!(q+b)&&!QS.busy;$("qsSvg").style.display=empty?"none":"";$("qsEmptyLine").hidden=!empty;
+  const empty=!(q+b)&&!QS.busy&&!q3Busy();$("qsSvg").style.display=empty?"none":"";$("qsEmptyLine").hidden=!empty;
   if(empty)$("qsEmptyLine").innerHTML=`<svg viewBox="-16 -50 32 52" aria-hidden="true">${qsAvatar(qsLook(qsHash(bp)),false)}</svg><span>${t("qsEmpty2")(bpName(bp).replace(/ \(.*\)/,"").replace(/（.*）/,""))}</span>`;
+  const use3d=Q3.st==="on";$("qs3dWrap").hidden=empty||!use3d;if(use3d)$("qsSvg").style.display="none";else if(!empty)q3Load();
+  $("qs3dChip").hidden=!(use3d&&me==="bus");$("qs3dChip").textContent=t("qs3dRide")(BPS[bp].cp);
   $("qsNote").hidden=empty;$("qsNote").textContent=t("qsNote");$("qsSign").textContent=bpName(bp).replace(/ \(.*\)/,"").replace(/（.*）/,"").replace(/ JB Sentral$/,"");$("qsSignR").textContent=QS_ROUTES[bp]||"";
   $("qsBusT").textContent=t("qsBus");
-  const key=[bp,q,b,me,S.lang].join("|"),old=QS.prev,wasMine=QS.me;QS.me=m;
+  const wxs=typeof wxScene==="function"?wxScene(WX.w):"",key=[bp,q,b,me,S.lang,wxs].join("|"),old=QS.prev,wasMine=QS.me;QS.me=m;
   // You just tapped "Cleared!" while on this stop's bus: drive off with confetti
   if(wasMine&&wasMine.stage==="bus"&&!m&&wasMine.bp===bp&&!QS.busy&&Date.now()-(QS.cleared||0)<5000)qsDepart();
   qsInfo();
@@ -1253,8 +1293,12 @@ function qsRender(force){
   for(let i=0;i<othersB&&seats.length<QS_MAXB;i++)seats.push({L:qsLook(qsHash(bp+"b"+i)),you:false,i});
   seats.forEach((p,k)=>qsPerson(p.L,p.you,gS,QS_SEATS[k],-30,.66,true,p.you?wasMine?.stage!=="bus":p.i>=ob));
   const yi=seats.findIndex(p=>p.you);if(yi>=0){const g=qsEl("g",{transform:`translate(${QS_SEATS[yi]},-80)`},$("qsYouBus"));qsYouTag(g,-6);qsEl("path",{d:"M-3,5 l3,4 l3,-4z",fill:"#161616"},g)}
+  if(Q3.st==="on")Q3.api.update({bp,dir:BPS[bp].dir,cp:BPS[bp].cp,me,wx:wxs,says:QS_SAYS,youTxt:t("qsYou"),busTxt:t("qsBus"),
+    stopName:bpName(bp).replace(/ \(.*\)/,"").replace(/（.*）/,"").replace(/ JB Sentral$/,""),routes:QS_ROUTES[bp]||"",
+    queue:shown.map(p=>({id:p.you?"you":bp+"q"+p.i,look:p.L,you:p.you})),extraQ:Math.max(0,extra),
+    seats:seats.map(p=>({id:p.you?"you":bp+"b"+p.i,look:p.L,you:p.you}))});
 }
-function qsDepart(){const g=$("qsBusG");if(!g||matchMedia("(prefers-reduced-motion: reduce)").matches)return;QS.busy=true;
+function qsDepart(){if(Q3.st==="on"){Q3.api.depart();setTimeout(()=>qsRender(true),11300);return}const g=$("qsBusG");if(!g||matchMedia("(prefers-reduced-motion: reduce)").matches)return;QS.busy=true;
   g.classList.add("qs-spin");g.style.transform="translate(420px,232px)";
   const fx=$("qsFx");for(let i=0;i<22;i++){const c=qsEl("rect",{x:150+Math.random()*60,y:120,width:4,height:6,rx:1,fill:QS_SHIRT[i%QS_SHIRT.length]},fx);
     c.animate([{transform:"translate(0,0) rotate(0)",opacity:1},{transform:`translate(${(Math.random()-.5)*220}px,${40+Math.random()*90}px) rotate(${Math.random()*540}deg)`,opacity:0}],{duration:1400+Math.random()*600,easing:"cubic-bezier(.2,.6,.4,1)"}).onfinish=()=>c.remove()}
