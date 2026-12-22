@@ -208,7 +208,7 @@ header{padding:14px 0 6px}
     <section class="cpd cpi" id="cpScrim" hidden aria-labelledby="cpT">
       <div class="cpi-top"><div><h2 id="cpT"></h2><p class="sub" id="cpSub"></p></div><button class="cpi-x" id="cpX" aria-label="Close">✕</button></div>
       <div id="cpBody"></div>
-      <div class="acts"><button class="cta" id="cpTime" data-i="dTime">Time my crossing here</button><button class="cl" id="cpClose" data-i="close">Close</button></div>
+      <div class="acts"><button class="cl" id="cpClose" data-i="close">Close</button></div>
     </section>
     <section id="qsBox" class="qs" hidden aria-label="JalanLah riders scene">
       <div class="qs-top"><span class="qs-dot"></span><b id="qsTitle"></b><span class="qs-counts" id="qsCounts"></span></div>
@@ -1126,11 +1126,11 @@ function openCp(cp){
   const bus=S.mode==="bus";   // bus riders: reports and stop queues only
   if(!bus){const [dh,dany]=hoursHtml(cp);h+=`<h3>${dany?t("dHrsLw"):t("dHrs")}</h3><div class="hrs">${dh}</div>`}
   const cams=(S.cams||[]).filter(c=>CAM_CP[cp].includes(c.camera_id));
-  if(!bus)h+=`<h3>${t("dCams")}</h3>`+(cams.length?`<div class="grid">${cams.map(c=>`<figure><img src="${esc(c.image)}" alt="${esc(CAMS[c.camera_id])}" loading="lazy" referrerpolicy="no-referrer"><figcaption>${esc(CAMS[c.camera_id])} · ${new Date(c.timestamp).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}</figcaption></figure>`).join("")}</div>`:`<p class="mut" style="margin:0">${t("dCamWait")}</p>`);
+  h+=`<h3>${t("dCams")}</h3>`+(cams.length?`<div class="grid">${cams.map(c=>`<figure><img src="${esc(c.image)}" alt="${esc(CAMS[c.camera_id])}" loading="lazy" referrerpolicy="no-referrer"><figcaption>${esc(CAMS[c.camera_id])} · ${new Date(c.timestamp).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}</figcaption></figure>`).join("")}</div>`:`<p class="mut" style="margin:0">${t("dCamWait")}</p>`);
   $("cpBody").innerHTML=h;
   const P=$("cpScrim"),was=P.hidden;P.hidden=false;P.style.setProperty("--cx",cp==="woodlands"||$("cps").classList.contains("one")?"25%":"75%");cpMark();
   if(was)P.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"nearest"});
-  if(!bus&&!cams.length&&!camBusy)loadCams(true);
+  if(!cams.length&&!camBusy)loadCams(true);
 }
 function closeCp(){$("cpScrim").hidden=true;S.cpOpen=null;cpMark()}
 function cpMark(){for(const c of $("cps").querySelectorAll(".cp[data-cp]")){const o=!$("cpScrim").hidden&&c.dataset.cp===S.cpOpen;c.classList.toggle("open",o);c.setAttribute("aria-expanded",o)}}
@@ -1143,7 +1143,7 @@ $("cps").addEventListener("click",e=>{const st=e.target.closest("[data-stop]");
   const b=e.target.closest(".cp[data-cp]");if(b){if(S.cpOpen===b.dataset.cp&&!$("cpScrim").hidden)closeCp();else openCp(b.dataset.cp)}});
 $("cpClose").addEventListener("click",()=>{const cp=S.cpOpen;closeCp();const c=$("cps").querySelector(`.cp[data-cp="${cp}"]`);if(c){c.focus({preventScroll:true});c.scrollIntoView({block:"nearest"})}});
 $("cpX").addEventListener("click",()=>$("cpClose").click());
-$("cpTime").addEventListener("click",()=>{const cp=S.cpOpen;closeCp();openSheet();if(cp)$("tCp").value=cp});
+
 
 
 // First visit: ask how they usually cross
