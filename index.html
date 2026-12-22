@@ -205,6 +205,11 @@ header{padding:14px 0 6px}
     <div class="verdict"><h1 id="verdict">…</h1><p id="why"></p></div>
     <div class="wx" id="wxStrip" hidden></div>
     <div class="cps" id="cps"></div>
+    <section class="cpd cpi" id="cpScrim" hidden aria-labelledby="cpT">
+      <div class="cpi-top"><div><h2 id="cpT"></h2><p class="sub" id="cpSub"></p></div><button class="cpi-x" id="cpX" aria-label="Close">✕</button></div>
+      <div id="cpBody"></div>
+      <div class="acts"><button class="cta" id="cpTime" data-i="dTime">Time my crossing here</button><button class="cl" id="cpClose" data-i="close">Close</button></div>
+    </section>
     <section id="qsBox" class="qs" hidden aria-label="JalanLah riders scene">
       <div class="qs-top"><span class="qs-dot"></span><b id="qsTitle"></b><span class="qs-counts" id="qsCounts"></span></div>
       <div class="qs-empty" id="qsEmptyLine" hidden></div>
@@ -373,7 +378,16 @@ footer li{margin-bottom:6px}
 </div>
 
 <style>
-.cpd{max-height:88vh;overflow-y:auto}
+.cpi{grid-column:1/-1;position:relative;background:var(--card);border-radius:18px;border:2px solid var(--ink);padding:14px 16px 12px;animation:cpiIn .2s ease-out}
+.cpi::before{content:"";position:absolute;top:-9px;left:var(--cx,25%);width:14px;height:14px;background:var(--card);border-left:2px solid var(--ink);border-top:2px solid var(--ink);transform:translateX(-50%) rotate(45deg)}
+.cpi[hidden]{display:none}
+@keyframes cpiIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.cpi-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.cpi h2{font-size:18px;margin:0 0 2px}
+.cpi .sub{margin:0 0 6px}
+.cpi-x{min-width:40px;min-height:40px;border-radius:50%;background:var(--seg);font-size:16px;color:var(--mut)}
+.cp.open{border-color:var(--ink)}
+@media (prefers-reduced-motion:reduce){.cpi{animation:none}}
 .cpd .sub{margin:-6px 0 10px;color:var(--mut)}
 .cpd h3{font-size:16px;margin:18px 0 8px}
 .cpd .rl{list-style:none;margin:0;padding:0}
@@ -392,14 +406,7 @@ footer li{margin-bottom:6px}
     <div class="modes" id="onbModes"><button data-v="bus">🚌 <span data-i="bus">Bus</span></button><button data-v="car">🚗 <span data-i="car">Car</span></button><button data-v="bike">🏍️ <span data-i="bike">Bike</span></button></div>
   </div>
 </div>
-<div class="scrim" id="cpScrim" hidden>
-  <div class="sheet cpd" role="dialog" aria-modal="true" aria-labelledby="cpT">
-    <h2 id="cpT"></h2>
-    <p class="sub" id="cpSub"></p>
-    <div id="cpBody"></div>
-    <div class="acts"><button class="cta" id="cpTime" data-i="dTime">Time my crossing here</button><button class="cl" id="cpClose" data-i="close">Close</button></div>
-  </div>
-</div>
+
 
 <style>
 .share .prev{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px 14px;white-space:pre-wrap;font-size:15px;margin:12px 0 0;overflow-wrap:anywhere}
@@ -684,6 +691,7 @@ function render(){
     `<button type="button" class="cp${best===id?" best":""}" data-cp="${id}"><div class="name"><span>${name}</span>${best===id?`<span class="tag">${t("best")}</span>`:""}</div>`+
     `<div class="num ${lvlOf(id,s.mins)}">${s.est?"~":""}${s.mins}<small>${t("min")}</small></div>`+
     `${bus?`<div class="meta">${t("afterBoard")}</div>`:""}<div class="meta">${cpMeta(s,id)}</div><div class="more">${t("tap")}</div></button>`).join("")+(bus?stopsCard():"");
+  cpPlace();document.querySelector("section.more").hidden=bus;   // bus riders get the queue view instead of these tabs
   const today=(S.supa||S.cached)&&Number.isFinite(S.todayCount)?S.todayCount:S.reports.filter(x=>x.at>=midnight()).length;
   const lastAny=[...S.reports,...(S.hist||[])].filter(x=>x.dir===S.dir).reduce((a,x)=>Math.max(a,x.at),0);
   const stale=SUPA_ON&&!S.fresh?(navigator.onLine===false?t("offline"):t("updating")):"";
@@ -1109,27 +1117,34 @@ function openCp(cp){
   S.cpOpen=cp;const st=stat(cp),now=Date.now(),d=new Date();
   $("cpT").textContent=cp==="woodlands"?t("wdF"):t("tuF");
   $("cpSub").textContent=`${t(S.dir)} · ${t(S.mode)}`;
-  let h=`<div class="num ${lvlOf(cp,st.mins)}">${st.est?"~":""}${st.mins}<small>${t("min")}</small></div>${S.mode==="bus"?`<div class="mut">${t("afterBoard")}</div>`:""}<div class="mut" style="font-size:13px;margin-top:4px">${cpMeta(st,cp)}</div>`;
+  let h="";   // the big number is already on the card right above
   const rs=S.reports.filter(x=>x.cp===cp&&x.dir===S.dir&&x.mode===S.mode&&now-x.at<90*60e3).sort((a,b)=>b.at-a.at).slice(0,6);
   h+=`<h3>${t("dLatest")}</h3>`+(rs.length?`<ul class="rl">${rs.map(x=>{const b=x.src==="timer"?(x.geo==="ok"?`<span class="vf">${t("dChk")}</span>`:t("dTimed")):t("dTyped");
     return `<li><span><b>${x.mins} ${t("min")}</b>${x.bp&&x.bp!=="other"?" · "+esc(bpName(x.bp)):""}</span><span class="mut">${t("dAgo")(Math.max(1,Math.round((now-x.at)/60e3)))} · ${b}</span></li>`}).join("")}</ul>`:`<p class="mut" style="margin:0">${t("dNone")}</p>`);
   if(S.mode==="bus"){const ids=Object.keys(BPS).filter(k=>BPS[k].dir===S.dir&&BPS[k].cp===cp);
     h+=`<h3>${t("dStops")}</h3><ul class="rl">${ids.map(k=>{const l=busLevel(k);return `<li><span>${esc(bpName(k))}</span><span class="lvl l${l}">${l?t("lv"+l):t("noInfo")}</span></li>`}).join("")}</ul>`}
-  const [dh,dany]=hoursHtml(cp);h+=`<h3>${dany?t("dHrsLw"):t("dHrs")}</h3><div class="hrs">${dh}</div>`;
+  const bus=S.mode==="bus";   // bus riders: reports and stop queues only
+  if(!bus){const [dh,dany]=hoursHtml(cp);h+=`<h3>${dany?t("dHrsLw"):t("dHrs")}</h3><div class="hrs">${dh}</div>`}
   const cams=(S.cams||[]).filter(c=>CAM_CP[cp].includes(c.camera_id));
-  h+=`<h3>${t("dCams")}</h3>`+(cams.length?`<div class="grid">${cams.map(c=>`<figure><img src="${esc(c.image)}" alt="${esc(CAMS[c.camera_id])}" loading="lazy" referrerpolicy="no-referrer"><figcaption>${esc(CAMS[c.camera_id])} · ${new Date(c.timestamp).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}</figcaption></figure>`).join("")}</div>`:`<p class="mut" style="margin:0">${t("dCamWait")}</p>`);
+  if(!bus)h+=`<h3>${t("dCams")}</h3>`+(cams.length?`<div class="grid">${cams.map(c=>`<figure><img src="${esc(c.image)}" alt="${esc(CAMS[c.camera_id])}" loading="lazy" referrerpolicy="no-referrer"><figcaption>${esc(CAMS[c.camera_id])} · ${new Date(c.timestamp).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}</figcaption></figure>`).join("")}</div>`:`<p class="mut" style="margin:0">${t("dCamWait")}</p>`);
   $("cpBody").innerHTML=h;
-  if($("cpScrim").hidden){$("cpScrim").hidden=false;$("cpScrim").querySelector(".sheet").scrollTop=0;$("cpClose").focus()}
-  if(!cams.length&&!camBusy)loadCams(true);
+  const P=$("cpScrim"),was=P.hidden;P.hidden=false;P.style.setProperty("--cx",cp==="woodlands"||$("cps").classList.contains("one")?"25%":"75%");cpMark();
+  if(was)P.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"nearest"});
+  if(!bus&&!cams.length&&!camBusy)loadCams(true);
 }
-function closeCp(){$("cpScrim").hidden=true;S.cpOpen=null}
+function closeCp(){$("cpScrim").hidden=true;S.cpOpen=null;cpMark()}
+function cpMark(){for(const c of $("cps").querySelectorAll(".cp[data-cp]")){const o=!$("cpScrim").hidden&&c.dataset.cp===S.cpOpen;c.classList.toggle("open",o);c.setAttribute("aria-expanded",o)}}
+// keep the details panel inside the card grid, straight under the two big cards
+const CPI=$("cpScrim");
+function cpPlace(){const g=$("cps"),sn=g.querySelector(".cp.sn");if(CPI.parentNode!==g||CPI.nextSibling!==sn)g.insertBefore(CPI,sn)}
 $("cps").addEventListener("click",e=>{const st=e.target.closest("[data-stop]");
   if(st){QS.stop=st.dataset.stop;qsRender(true);$("qsBox").scrollIntoView({behavior:"smooth",block:"start"});return}
-  const b=e.target.closest(".cp[data-cp]");if(b)openCp(b.dataset.cp)});
-$("cpClose").addEventListener("click",closeCp);
-$("cpScrim").addEventListener("click",e=>{if(e.target===$("cpScrim"))closeCp()});
+  if(e.target.closest("#cpScrim"))return;
+  const b=e.target.closest(".cp[data-cp]");if(b){if(S.cpOpen===b.dataset.cp&&!$("cpScrim").hidden)closeCp();else openCp(b.dataset.cp)}});
+$("cpClose").addEventListener("click",()=>{const cp=S.cpOpen;closeCp();const c=$("cps").querySelector(`.cp[data-cp="${cp}"]`);if(c){c.focus({preventScroll:true});c.scrollIntoView({block:"nearest"})}});
+$("cpX").addEventListener("click",()=>$("cpClose").click());
 $("cpTime").addEventListener("click",()=>{const cp=S.cpOpen;closeCp();openSheet();if(cp)$("tCp").value=cp});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("cpScrim").hidden)closeCp()});
+
 
 // First visit: ask how they usually cross
 const firstVisit=(()=>{try{return localStorage.getItem("cw_mode")===null&&!store.get("cw_onb",false)}catch(e){return false}})();
