@@ -1,9 +1,9 @@
 // JalanLah service worker: lets the page open fast and work offline.
 // Page: network first (so updates arrive straight away), saved copy if the network is slow or offline.
 // Fonts, icons, manifest: saved on the phone. Live data and camera images: never cached here.
-const VERSION = "jl-2026-12-22a";
+const VERSION = "jl-2026-12-22b";
 const PAGE = "jl-page", STATIC = "jl-static-" + VERSION;
-const STATIC_FILES = ["./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
+const STATIC_FILES = ["./manifest.webmanifest", "./jl-icon-192.png", "./jl-icon-512.png", "./jl-apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil((async () => {

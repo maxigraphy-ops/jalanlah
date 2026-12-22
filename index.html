@@ -9,7 +9,8 @@
 <link rel="canonical" href="https://jalanlah.my/">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#ffc400">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" href="jl-apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="jl-icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="JalanLah">
 <meta name="mobile-web-app-capable" content="yes">
@@ -19,7 +20,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#f5f4ef,#17181b);--card:light-dark(#ffffff,#222428);--ink:light-dark(#161616,#f1f1f1);--mut:light-dark(#62605a,#a9a9a9);--line:light-dark(#e4e1d8,#34363b);--seg:light-dark(#e8e6de,#2b2d31);--y:#ffc400;--go:light-dark(#00994a,#2bcf73);--red:#e0322b}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:110px}
+body{margin:0;background:var(--bg);isolation:isolate;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:110px}
 h1,h2,.num,.brand{font-family:Archivo,Inter,sans-serif;line-height:1.05;margin:0}
 .wrap{max-width:640px;margin:0 auto;padding:0 16px}
 button,select,input{font:inherit;font-size:16px;color:inherit}
@@ -31,6 +32,7 @@ button{cursor:pointer;min-height:44px;border-radius:12px;border:0;background:non
 </style>
 </head>
 <body>
+<div class="wxbg" id="wxBg" aria-hidden="true"><div class="b-sky"></div><div class="b-stars"></div><div class="b-sun"></div><div class="b-moon"></div><div class="b-cl c1"></div><div class="b-cl c2"></div><div class="b-cl c3"></div><div class="b-rain"></div><div class="b-glow"></div><div class="b-bolt"></div></div><div class="wxflash" aria-hidden="true"></div>
 
 <style>
 header{padding:14px 0 6px}
@@ -83,6 +85,59 @@ header{padding:14px 0 6px}
 .cp:focus-visible{outline:3px solid var(--y);outline-offset:2px}
 .cp .more{font-size:13px;font-weight:600;color:var(--ink);margin-top:8px;opacity:.75}
 .cps.one{grid-template-columns:1fr}
+/* Weather background: soft, behind the cards, follows the checkpoint forecast */
+.wxbg{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.wxbg>*{position:absolute;opacity:0;transition:opacity 1.2s ease}
+.b-sky{inset:0}
+.wxbg.s-fair .b-sky{opacity:1;background:linear-gradient(180deg,light-dark(#ffe7a0,#3b3320) 0%,light-dark(#fff2cc,#2a2620) 28%,transparent 62%)}
+.wxbg.s-night .b-sky{opacity:1;background:linear-gradient(180deg,light-dark(#d9d3f5,#1c2142) 0%,light-dark(#ece9fb,#1b1d2c) 30%,transparent 62%)}
+.wxbg.s-cloudy .b-sky{opacity:1;background:linear-gradient(180deg,light-dark(#cdd5df,#2a3038) 0%,light-dark(#e9ecef,#22262c) 30%,transparent 65%)}
+.wxbg.s-rain .b-sky{opacity:1;background:linear-gradient(180deg,light-dark(#c6d3e3,#1c2531) 0%,light-dark(#dde5ee,#1b2028) 35%,transparent 70%)}
+.wxbg.s-thunder .b-sky{opacity:1;background:linear-gradient(180deg,light-dark(#aebacb,#131922) 0%,light-dark(#cfd7e2,#171c24) 40%,transparent 75%)}
+.wxbg.s-haze .b-sky{opacity:1;background:linear-gradient(180deg,light-dark(#eadcc0,#2f2a20) 0%,light-dark(#f2ead9,#24221d) 30%,transparent 65%)}
+.b-sun{width:220px;height:220px;top:-70px;right:-60px;border-radius:50%;background:radial-gradient(circle,#ffd54a 0 34%,rgba(255,213,74,.45) 48%,transparent 70%);animation:bgPulse 7s ease-in-out infinite}
+.wxbg.s-fair .b-sun{opacity:1}
+@media (prefers-color-scheme:dark){.wxbg.s-fair .b-sun{opacity:.7}}
+.wxbg.s-haze .b-sun{opacity:.35}
+@keyframes bgPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.b-moon{width:30px;height:30px;top:12px;left:calc(50% - 18px);border-radius:50%;box-shadow:-8px 4px 0 0 light-dark(#8f84d6,#f3edcf);filter:drop-shadow(0 0 10px light-dark(rgba(150,140,220,.5),rgba(243,237,207,.45)))}
+.wxbg.s-night .b-moon{opacity:1}
+.b-stars{top:0;left:0;width:2px;height:2px;border-radius:50%;background:transparent;box-shadow:40px 60px light-dark(#a79be0,#fff),110px 30px light-dark(#a79be0,#fff),180px 90px light-dark(#a79be0,#fff),250px 45px light-dark(#a79be0,#fff),310px 120px light-dark(#a79be0,#fff),70px 150px light-dark(#a79be0,#fff),220px 170px light-dark(#a79be0,#fff),150px 210px light-dark(#a79be0,#fff)}
+.wxbg.s-night .b-stars{opacity:.8}
+.b-cl{width:300px;height:110px;border-radius:50%;background:radial-gradient(ellipse at center,light-dark(rgba(255,255,255,1),rgba(140,150,165,.45)) 0%,light-dark(rgba(255,255,255,.8),rgba(140,150,165,.25)) 45%,transparent 70%);animation:bgDrift 80s linear infinite}
+.b-cl.c1{top:40px;animation-delay:-10s}.b-cl.c2{top:110px;animation-duration:110s;animation-delay:-60s;transform:scale(.8)}.b-cl.c3{top:200px;animation-duration:95s;animation-delay:-35s}
+.wxbg.s-cloudy .b-cl,.wxbg.s-rain .b-cl,.wxbg.s-thunder .b-cl{opacity:1}
+.wxbg.s-rain .b-cl,.wxbg.s-thunder .b-cl{filter:grayscale(1) brightness(.92)}
+.wxbg.s-fair .b-cl.c2,.wxbg.s-haze .b-cl.c1{opacity:.6}
+@keyframes bgDrift{from{translate:-320px 0}to{translate:calc(100vw + 20px) 0}}
+.b-rain{left:0;right:0;top:-90px;height:calc(100% + 90px);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cg stroke='%237f9cc0' stroke-width='1.3' stroke-linecap='round' opacity='.55'%3E%3Cline x1='12' y1='4' x2='8' y2='18'/%3E%3Cline x1='48' y1='30' x2='44' y2='44'/%3E%3Cline x1='78' y1='10' x2='74' y2='24'/%3E%3Cline x1='28' y1='58' x2='24' y2='72'/%3E%3Cline x1='66' y1='62' x2='62' y2='76'/%3E%3Cline x1='88' y1='46' x2='84' y2='60'/%3E%3C/g%3E%3C/svg%3E");animation:bgRain .9s linear infinite}
+.wxbg.s-rain .b-rain{opacity:1}
+.wxbg.s-thunder .b-rain{opacity:1;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cg stroke='%237f9cc0' stroke-width='1.3' stroke-linecap='round' opacity='.55'%3E%3Cline x1='12' y1='4' x2='8' y2='18'/%3E%3Cline x1='48' y1='30' x2='44' y2='44'/%3E%3Cline x1='78' y1='10' x2='74' y2='24'/%3E%3Cline x1='28' y1='58' x2='24' y2='72'/%3E%3Cline x1='66' y1='62' x2='62' y2='76'/%3E%3Cline x1='88' y1='46' x2='84' y2='60'/%3E%3C/g%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cg stroke='%237f9cc0' stroke-width='1.3' stroke-linecap='round' opacity='.55'%3E%3Cline x1='12' y1='4' x2='8' y2='18'/%3E%3Cline x1='48' y1='30' x2='44' y2='44'/%3E%3Cline x1='78' y1='10' x2='74' y2='24'/%3E%3Cline x1='28' y1='58' x2='24' y2='72'/%3E%3Cline x1='66' y1='62' x2='62' y2='76'/%3E%3Cline x1='88' y1='46' x2='84' y2='60'/%3E%3C/g%3E%3C/svg%3E");background-position:0 0,45px 40px;animation-duration:.55s}
+@keyframes bgRain{from{transform:translate3d(0,0,0)}to{transform:translate3d(-24px,90px,0)}}
+@media (prefers-reduced-motion:reduce){.b-sun,.b-cl,.b-rain{animation:none}}
+.b-bolt{width:34px;height:88px;top:-4px;left:calc(50% - 12px);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 150'%3E%3Cpath d='M34 0 L14 66 L30 66 L10 150 L50 52 L33 52 L48 0 Z' fill='%23fff8d6' stroke='%23ffe066' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 0 10px #fff3a8) drop-shadow(0 0 22px rgba(255,236,140,.8))}
+.b-glow{inset:0;background:radial-gradient(ellipse at 75% 0%,rgba(255,255,240,.95),rgba(235,240,255,.55) 45%,transparent 80%)}
+.wxbg.s-thunder .b-bolt{animation:bgBolt 15s linear infinite 3s}
+.wxbg.s-thunder .b-glow{animation:bgGlow 15s ease-out infinite 3s}
+/* one soft pulse per 15 s: no hard blinking */
+@keyframes bgBolt{0%,88%{opacity:0}88.6%{opacity:1}89.6%{opacity:.35}90.4%{opacity:.9}93%,100%{opacity:0}}
+@keyframes bgGlow{0%,88%{opacity:0}89%{opacity:.9}94%,100%{opacity:0}}
+.wxflash{position:fixed;inset:0;z-index:60;pointer-events:none;background:#fffdf2;opacity:0}
+body[data-wx="thunder"] .wxflash{animation:bgFlash 15s ease-out infinite 3s}
+@keyframes bgFlash{0%,88%{opacity:0}89%{opacity:.16}94%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.wxbg .b-bolt,.wxbg .b-glow,body .wxflash{animation:none!important;opacity:0}}
+
+
+.wx{background:var(--card);border:2px solid var(--line);border-radius:14px;margin-top:10px;font-size:14px}
+.wx.warn{border-color:var(--amb);background:color-mix(in srgb,var(--amb) 12%,var(--card))}
+.wx summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;min-height:44px;font-weight:600}
+.wx summary::-webkit-details-marker{display:none}
+.wx-w{flex:1;min-width:0}.wx-fx{flex:none;white-space:nowrap;color:var(--ink)}
+.wx-more{flex:none;color:var(--mut);font-weight:700;font-size:18px;transition:transform .2s}
+.wx details[open] .wx-more{transform:rotate(90deg)}
+.wx-g{padding:0 14px 8px}.wx-g b{font-size:13px}.wx-g p{margin:2px 0 0;color:var(--mut);font-size:13px}
+.wx ul{list-style:none;margin:4px 0 0;padding:0}.wx li{display:flex;justify-content:space-between;gap:8px;padding:3px 0}
+.wx-src{margin:0;padding:0 14px 10px;color:var(--mut);font-size:12px}
 .cp.sn{cursor:default;padding-bottom:8px;grid-column:1/-1}
 .sng{display:grid;grid-template-columns:1fr 1fr;gap:14px}.sgh{font-size:12px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin-top:6px}
 .snl{list-style:none;margin:6px 0 0;padding:0}
@@ -120,7 +175,11 @@ header{padding:14px 0 6px}
 .qbtn{display:flex;gap:6px;flex-wrap:wrap}.qbtn button{flex:1;min-width:0;background:var(--seg);font-weight:600;font-size:14px;padding:0 8px;border-radius:10px}
 .bp details summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-weight:600;font-size:14px}.bp ul{margin:0 0 6px;padding-left:18px;font-size:14px}
 .qs{background:var(--card);border:2px solid var(--line);border-radius:20px;overflow:hidden;margin-top:14px}
-.qs-top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px 8px;flex-wrap:wrap}
+.qs-top{display:flex;align-items:center;gap:8px;padding:12px 14px 10px;flex-wrap:wrap;font-size:16px}
+.qs-counts{color:var(--mut);font-size:14px;font-weight:600}
+.qs-empty{display:flex;align-items:center;gap:12px;padding:4px 14px 12px;font-size:14px;color:var(--mut)}
+.qs-empty svg{flex:none;width:44px;height:44px}
+.snl button.sel{background:var(--seg);border-radius:10px;margin:0 -6px;padding-left:6px;padding-right:6px;width:calc(100% + 12px)}
 .qs-live{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:15px}
 .qs-dot{width:9px;height:9px;border-radius:50%;background:var(--go);animation:qsPulse 1.8s infinite}
 @keyframes qsPulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--go) 60%,transparent)}100%{box-shadow:0 0 0 10px transparent}}
@@ -153,11 +212,12 @@ header{padding:14px 0 6px}
 <section class="answer">
   <div class="wrap">
     <div class="verdict"><h1 id="verdict">…</h1><p id="why"></p></div>
+    <div class="wx" id="wxStrip" hidden></div>
     <div class="cps" id="cps"></div>
     <section id="qsBox" class="qs" hidden aria-label="JalanLah riders scene">
-      <div class="qs-top"><span class="qs-live"><span class="qs-dot"></span><span id="qsTitle"></span></span><span class="qs-pills"><span class="qs-pill" id="qsQ"></span><span class="qs-pill" id="qsB"></span></span></div>
-      <div class="qs-stops" id="qsStops"></div>
-      <svg id="qsSvg" viewBox="0 82 360 154" role="img" aria-label="Cute animal characters for JalanLah riders waiting at the bus stop and on the bus"></svg>
+      <div class="qs-top"><span class="qs-dot"></span><b id="qsTitle"></b><span class="qs-counts" id="qsCounts"></span></div>
+      <div class="qs-empty" id="qsEmptyLine" hidden></div>
+      <svg id="qsSvg" viewBox="0 80 360 154" role="img" aria-label="Cute animal characters for JalanLah riders waiting at the bus stop and on the bus"></svg>
       <p class="qs-note" id="qsNote"></p>
       <div class="qs-info" id="qsInfo"></div>
     </section>
@@ -625,7 +685,7 @@ function render(){
   const [hh,hany]=hoursHtml("woodlands");$("hrs").innerHTML=hh;
   $("hLeg").textContent=hany?t("hLegLw"):t("hLeg");
   for(const b of $("tabs").children){const on=b.dataset.p===S.tab;b.setAttribute("aria-selected",on);$(b.dataset.p).hidden=!on}
-  renderCamFb();renderBus();qsRender();
+  renderCamFb();renderBus();qsRender();if(typeof renderWx==="function")renderWx();
   if(S.cpOpen&&!$("cpScrim").hidden)openCp(S.cpOpen);
 }
 
@@ -1060,13 +1120,13 @@ $("onbModes").addEventListener("click",e=>{const b=e.target.closest("button");if
 // ---------- Queue scene (bus mode): cute animals for JalanLah riders waiting at a stop and on the bus ----------
 // Counts come from Supabase (rider_counts), refreshed every 30 s. Each phone only says which stop and
 // whether it's waiting or on the bus (rider_set). No names, no location. Rows vanish after 3 hours.
-Object.assign(T.en,{offline:"📴 You're offline. Showing the last saved numbers.",updating:"Updating…",snT:"Bus stops now",snNone:"No reports",qsTitle:n=>`JalanLah riders at ${n} now`,qsWait:n=>`🧍 ${n} waiting`,qsOnBus:n=>`🚌 ${n} on the bus`,
+Object.assign(T.en,{qsEmpty2:n=>`Nobody at ${n} yet. Start your timer and you'll appear here!`,offline:"📴 You're offline. Showing the last saved numbers.",updating:"Updating…",snT:"Bus stops now",snNone:"No reports",qsTitle:n=>`JalanLah riders at ${n} now`,qsWait:n=>`🧍 ${n} waiting`,qsOnBus:n=>`🚌 ${n} on bus`,
   qsNote:"Only people using JalanLah are shown, not the whole queue. Start your timer to join them 👋",
   qsEmpty:"No JalanLah riders here yet. Start your timer and be the first! 👋",qsYou:"YOU",qsBus:"JALANLAH RIDERS"});
-Object.assign(T.zh,{offline:"📴 你现在离线，显示的是上次保存的数据。",updating:"更新中…",snT:"各车站现况",snNone:"暂无回报",qsTitle:n=>`${n} · 正在用 JalanLah 的人`,qsWait:n=>`🧍 ${n} 人在排队`,qsOnBus:n=>`🚌 ${n} 人在车上`,
+Object.assign(T.zh,{qsEmpty2:n=>`${n}现在还没有人。开始计时，你就会出现在这里！`,offline:"📴 你现在离线，显示的是上次保存的数据。",updating:"更新中…",snT:"各车站现况",snNone:"暂无回报",qsTitle:n=>`${n} · 正在用 JalanLah 的人`,qsWait:n=>`🧍 ${n} 人在排队`,qsOnBus:n=>`🚌 ${n} 人在车上`,
   qsNote:"这里只显示正在用 JalanLah 的人，不是整条队伍。开始计时就能加入他们 👋",
   qsEmpty:"这里还没有 JalanLah 用户。开始计时，当第一个吧！👋",qsYou:"你",qsBus:"JALANLAH RIDERS"});
-Object.assign(T.ms,{offline:"📴 Anda di luar talian. Menunjukkan data terakhir yang disimpan.",updating:"Mengemas kini…",snT:"Hentian bas sekarang",snNone:"Tiada laporan",qsTitle:n=>`Pengguna JalanLah di ${n} sekarang`,qsWait:n=>`🧍 ${n} menunggu`,qsOnBus:n=>`🚌 ${n} dalam bas`,
+Object.assign(T.ms,{qsEmpty2:n=>`Belum ada sesiapa di ${n}. Mula pemasa dan anda akan muncul di sini!`,offline:"📴 Anda di luar talian. Menunjukkan data terakhir yang disimpan.",updating:"Mengemas kini…",snT:"Hentian bas sekarang",snNone:"Tiada laporan",qsTitle:n=>`Pengguna JalanLah di ${n} sekarang`,qsWait:n=>`🧍 ${n} menunggu`,qsOnBus:n=>`🚌 ${n} dalam bas`,
   qsNote:"Hanya pengguna JalanLah ditunjukkan, bukan seluruh barisan. Mula pemasa untuk sertai mereka 👋",
   qsEmpty:"Belum ada pengguna JalanLah di sini. Mula pemasa dan jadilah yang pertama! 👋",qsYou:"ANDA",qsBus:"JALANLAH RIDERS"});
 const QS_ROUTES={kranji:"CW1 · 170X · 170",queen:"CW2 · 170",wdlint:"950",jbs:"CW1 · CW2 · 170X · 950",larkin:"170",jth:"CW3 · CW4 · CW4S",boonlay:"CW6",tuaslink:"CW7",perling:"CW3 · CW6",ciq2:"CW3 · CW4 · CW6 · CW7"};
@@ -1113,7 +1173,7 @@ function qsInit(){
   svg.innerHTML=`<defs><linearGradient id="qsSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="light-dark(#dff1ff,#1c2a3a)"/><stop offset="1" stop-color="light-dark(#fff7dc,#2a2a33)"/></linearGradient>
   <clipPath id="qsWin"><rect x="12" y="-58" width="26" height="22" rx="4"/><rect x="44" y="-58" width="26" height="22" rx="4"/><rect x="76" y="-58" width="26" height="22" rx="4"/><rect x="108" y="-58" width="26" height="22" rx="4"/></clipPath></defs>
   <rect y="82" width="360" height="154" fill="url(#qsSky)"/>
-  <g class="qs-cloud" style="animation-delay:-8s"><ellipse cx="40" cy="98" rx="22" ry="7" fill="#fff" opacity=".8"/><ellipse cx="55" cy="93" rx="14" ry="8" fill="#fff" opacity=".8"/></g>
+  <g class="qs-cloud" style="animation-delay:-8s"><ellipse cx="40" cy="110" rx="22" ry="6" fill="#fff" opacity=".8"/><ellipse cx="55" cy="106" rx="14" ry="7" fill="#fff" opacity=".8"/></g>
   <g class="qs-cloud" style="animation-delay:-28s;animation-duration:55s"><ellipse cx="40" cy="112" rx="16" ry="5" fill="#fff" opacity=".6"/><ellipse cx="50" cy="108" rx="10" ry="6" fill="#fff" opacity=".6"/></g>
   <path d="M0,128 L40,118 L72,124 L110,110 L150,121 L190,112 L240,122 L290,108 L330,119 L360,114 L360,150 L0,150Z" fill="light-dark(#cfe6d2,#22332b)"/>
   <rect y="146" width="360" height="52" fill="light-dark(#ece7da,#3a3a40)"/><path d="M0,146 H360" stroke="light-dark(#ddd6c4,#303036)" stroke-width="2"/>
@@ -1122,9 +1182,9 @@ function qsInit(){
   <rect x="116" y="112" width="64" height="40" rx="3" fill="light-dark(#cfe9f3,#2d4651)" opacity=".85"/>
   <rect x="117" y="112" width="3" height="72" fill="light-dark(#2f6f5e,#3e8f79)"/><rect x="176" y="112" width="3" height="72" fill="light-dark(#2f6f5e,#3e8f79)"/>
   <path d="M108,112 L188,112 L182,102 L114,102Z" fill="light-dark(#2f6f5e,#3e8f79)"/><rect x="122" y="150" width="52" height="5" rx="2" fill="light-dark(#9b8f7a,#555)"/>
-  <rect x="188" y="118" width="2.5" height="66" fill="#555"/><rect x="166" y="96" width="56" height="26" rx="5" fill="var(--ink)"/>
-  <text x="194" y="107" text-anchor="middle" font-size="7.5" font-weight="700" fill="var(--bg)" font-family="Inter,sans-serif" id="qsSign"></text>
-  <text x="194" y="117" text-anchor="middle" font-size="6" fill="#ffc400" font-family="Inter,sans-serif" id="qsSignR"></text>
+  <rect x="188" y="126" width="2.5" height="58" fill="#555"/><rect x="166" y="104" width="56" height="24" rx="5" fill="var(--ink)"/>
+  <text x="194" y="114" text-anchor="middle" font-size="7.5" font-weight="700" fill="var(--bg)" font-family="Inter,sans-serif" id="qsSign"></text>
+  <text x="194" y="124" text-anchor="middle" font-size="6" fill="#ffc400" font-family="Inter,sans-serif" id="qsSignR"></text>
   <g id="qsQueue"></g>
   <g id="qsBusG" class="qs-bus" style="transform:translate(196px,232px)"><g class="qs-busbody">
     <ellipse cx="80" cy="0" rx="78" ry="4" fill="rgba(0,0,0,.18)"/>
@@ -1141,7 +1201,6 @@ function qsInit(){
     <g transform="translate(122,-9)"><g class="qs-wheel"><circle r="9" fill="#2a2a2a"/><circle r="4" fill="#bbb"/><path d="M0,-4 V4 M-4,0 H4" stroke="#777" stroke-width="1.2"/></g></g>
     <g id="qsYouBus"></g></g></g>
   <g id="qsFx"></g>`;
-  $("qsStops").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;QS.stop=b.dataset.s;qsRender(true)});
 }
 function qsYouTag(parent,y){const g=qsEl("g",{},parent);g.classList.add("qs-youtag");
   g.innerHTML=`<rect x="-13" y="${y}" width="26" height="11" rx="5.5" fill="#161616"/><text x="0" y="${y+8}" text-anchor="middle" font-size="7" font-weight="800" fill="#ffc400" font-family="Inter,sans-serif">${t("qsYou")}</text>`;return g}
@@ -1176,9 +1235,13 @@ function qsRender(force){
   let q=c.queue||0,b=c.bus||0;const me=m&&m.bp===bp?m.stage:null;
   if(me&&!synced){if(me==="queue")q++;else b++}
   if(me==="queue")q=Math.max(q,1);if(me==="bus")b=Math.max(b,1);
-  $("qsStops").innerHTML=ids.map(id=>`<button data-s="${id}" aria-pressed="${id===bp}">${bpName(id)}</button>`).join("");
-  $("qsTitle").textContent=t("qsTitle")(bpName(bp));$("qsQ").textContent=t("qsWait")(q);$("qsB").textContent=t("qsOnBus")(b);
-  $("qsNote").textContent=q+b?t("qsNote"):t("qsEmpty");$("qsSign").textContent=bpName(bp).replace(/ \(.*\)/,"").replace(/（.*）/,"").replace(/ JB Sentral$/,"");$("qsSignR").textContent=QS_ROUTES[bp]||"";
+  for(const el of document.querySelectorAll(".snl [data-stop]"))el.classList.toggle("sel",el.dataset.stop===bp);
+  $("qsTitle").textContent=bpName(bp);
+  $("qsCounts").textContent=q+b?"· "+t("qsWait")(q)+" · "+t("qsOnBus")(b):"";
+  // The scene only shows when someone is there; otherwise one short line
+  const empty=!(q+b)&&!QS.busy;$("qsSvg").style.display=empty?"none":"";$("qsEmptyLine").hidden=!empty;
+  if(empty)$("qsEmptyLine").innerHTML=`<svg viewBox="-16 -50 32 52" aria-hidden="true">${qsAvatar(qsLook(qsHash(bp)),false)}</svg><span>${t("qsEmpty2")(bpName(bp).replace(/ \(.*\)/,"").replace(/（.*）/,""))}</span>`;
+  $("qsNote").hidden=empty;$("qsNote").textContent=t("qsNote");$("qsSign").textContent=bpName(bp).replace(/ \(.*\)/,"").replace(/（.*）/,"").replace(/ JB Sentral$/,"");$("qsSignR").textContent=QS_ROUTES[bp]||"";
   $("qsBusT").textContent=t("qsBus");
   const key=[bp,q,b,me,S.lang].join("|"),old=QS.prev,wasMine=QS.me;QS.me=m;
   // You just tapped "Cleared!" while on this stop's bus: drive off with confetti
@@ -1212,12 +1275,94 @@ function qsDepart(){const g=$("qsBusG");if(!g||matchMedia("(prefers-reduced-moti
 // Little speech bubbles from people waiting
 setInterval(()=>{if(document.hidden||S.mode!=="bus"||QS.busy)return;const gQ=$("qsQueue");if(!gQ)return;
   const n=Math.min(QS_MAXQ,(QS.prev.q||0))-(QS.me&&QS.me.stage==="queue"&&QS.me.bp===QS.stop?1:0);if(n<2)return;
-  const i=1+Math.floor(Math.random()*(Math.min(n,QS_MAXQ)-1)),[x,y]=qsPos(i),txt=QS_SAYS[Math.floor(Math.random()*QS_SAYS.length)],w=Math.max(40,[...txt].length*5.2+12);
+  const youAt=QS.me&&QS.me.stage==="queue"&&QS.me.bp===QS.stop?Math.min((QS.prev.q||1)-1,QS_MAXQ-1):-9,i=1+Math.floor(Math.random()*(Math.min(n,QS_MAXQ)-1));if(Math.abs(i-youAt)<=1)return;const [x,y]=qsPos(i),txt=QS_SAYS[Math.floor(Math.random()*QS_SAYS.length)],w=Math.max(40,[...txt].length*5.2+12);
   const g=qsEl("g",{},$("qsFx"));g.style.opacity=0;g.style.transition="opacity .3s";
   g.innerHTML=`<rect x="${x-w/2}" y="${y-76}" width="${w}" height="16" rx="8" fill="var(--card)" stroke="var(--line)"/><path d="M${x-3},${y-60.5} l3,5 l3,-5z" fill="var(--card)"/><text x="${x}" y="${y-65}" text-anchor="middle" font-size="8" font-weight="600" fill="var(--ink)" font-family="Inter,sans-serif">${txt}</text>`;
   requestAnimationFrame(()=>g.style.opacity=1);setTimeout(()=>{g.style.opacity=0;setTimeout(()=>g.remove(),350)},2600)},3800);
 setInterval(()=>{if(!document.hidden&&S.mode==="bus"){qsLoad();riderSync()}},30e3);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){riderSync();if(S.mode==="bus")qsLoad()}});
+
+// ---------- Weather + exchange rate strip ----------
+// Singapore side: data.gov.sg 2-hour forecast (Woodlands, Tuas areas).
+// Johor side: Open-Meteo (JB CIQ, Second Link / Gelang Patah). Rate: Frankfurter (European Central Bank reference rate).
+// Saved on the phone: weather 15 min, rate 6 hours. Shown as a guide only.
+Object.assign(T.en,{wxMoreRain:n=>`+${n}`,wxRainAt:(c,p)=>`${c} at ${p}`,wxDry:"No rain at checkpoints",wxRide:"Ride safe! ",fxShort:r=>`S$1 ≈ RM${r}`,
+  wxMore:"Weather & rate",wxSg:"Singapore side",wxJb:"Johor side",wxNext:"next 2 hrs",wxProb:p=>`${p}% chance of rain`,
+  fxLine:(a,b,d)=>`S$1 = RM${a} · RM1 = S$${b}`,fxNote:d=>`Reference rate (European Central Bank, ${d}). Banks and money changers give different rates.`,
+  wxSrc:"Weather: data.gov.sg (Singapore Open Data Licence) and Open-Meteo.com · Rate: Frankfurter / ECB",
+  wc:{thunder:"Thundery showers",showers:"Showers",rain:"Rain",cloudy:"Cloudy",fair:"Fair",haze:"Hazy",fog:"Misty",windy:"Windy"},
+  wp:{wd:"Woodlands",tu:"Tuas",jb:"JB CIQ",gp:"Second Link (Johor)"}});
+Object.assign(T.zh,{wxMoreRain:n=>`+${n}`,wxRainAt:(c,p)=>`${p}：${c}`,wxDry:"关卡附近没有雨",wxRide:"骑车小心！",fxShort:r=>`S$1 ≈ RM${r}`,
+  wxMore:"天气与汇率",wxSg:"新加坡这边",wxJb:"柔佛那边",wxNext:"未来2小时",wxProb:p=>`下雨几率 ${p}%`,
+  fxLine:(a,b,d)=>`S$1 = RM${a} · RM1 = S$${b}`,fxNote:d=>`参考汇率（欧洲央行，${d}）。银行和换钱商的汇率会不同。`,
+  wxSrc:"天气：data.gov.sg（新加坡开放数据许可）与 Open-Meteo.com · 汇率：Frankfurter / 欧洲央行",
+  wc:{thunder:"雷阵雨",showers:"阵雨",rain:"下雨",cloudy:"多云",fair:"晴",haze:"有烟雾",fog:"有雾",windy:"大风"},
+  wp:{wd:"兀兰",tu:"大士",jb:"新山关卡",gp:"第二通道（柔佛）"}});
+Object.assign(T.ms,{wxMoreRain:n=>`+${n}`,wxRainAt:(c,p)=>`${c} di ${p}`,wxDry:"Tiada hujan di pusat pemeriksaan",wxRide:"Tunggang dengan selamat! ",fxShort:r=>`S$1 ≈ RM${r}`,
+  wxMore:"Cuaca & kadar",wxSg:"Sebelah Singapura",wxJb:"Sebelah Johor",wxNext:"2 jam akan datang",wxProb:p=>`${p}% peluang hujan`,
+  fxLine:(a,b,d)=>`S$1 = RM${a} · RM1 = S$${b}`,fxNote:d=>`Kadar rujukan (Bank Pusat Eropah, ${d}). Bank dan pengurup wang memberi kadar berbeza.`,
+  wxSrc:"Cuaca: data.gov.sg (Lesen Data Terbuka Singapura) dan Open-Meteo.com · Kadar: Frankfurter / ECB",
+  wc:{thunder:"Hujan ribut petir",showers:"Hujan lebat",rain:"Hujan",cloudy:"Mendung",fair:"Cerah",haze:"Berjerebu",fog:"Berkabus",windy:"Berangin"},
+  wp:{wd:"Woodlands",tu:"Tuas",jb:"CIQ JB",gp:"Laluan Kedua (Johor)"}});
+const WX_ICON={thunder:"⛈️",showers:"🌧️",rain:"🌧️",cloudy:"☁️",fair:"⛅",haze:"🌫️",fog:"🌫️",windy:"💨"};
+const WX={w:null,fx:null};
+// Singapore forecast words -> a simple category
+function wxCat(s){s=String(s||"").toLowerCase();return /thunder/.test(s)?"thunder":/shower/.test(s)?"showers":/rain|drizzle/.test(s)?"rain":/haz/.test(s)?"haze":/mist|fog/.test(s)?"fog":/wind/.test(s)?"windy":/cloud|overcast/.test(s)?"cloudy":"fair"}
+// WMO weather codes (Open-Meteo) -> the same categories
+function wmoCat(c){return c>=95?"thunder":c>=80?"showers":c>=51?"rain":c>=45?"fog":c>=2?"cloudy":"fair"}
+const wet=c=>c==="thunder"||c==="showers"||c==="rain";
+async function wxLoad(force){
+  const c=store.get("cw_wx",null);
+  if(!force&&c&&Date.now()-c.at<15*60e3){WX.w=c.w;renderWx();return}
+  const w={};
+  try{const r=await fetch("https://api.data.gov.sg/v1/environment/2-hour-weather-forecast");const j=await r.json();
+    const f=(j.items&&j.items[0]&&j.items[0].forecasts)||[];
+    for(const [k,a] of [["wd","Woodlands"],["tu","Tuas"]]){const x=f.find(z=>z.area===a);if(x)w[k]={cat:wxCat(x.forecast)}}}catch(e){}
+  try{const r=await fetch("https://api.open-meteo.com/v1/forecast?latitude=1.4628,1.3740&longitude=103.7646,103.6265&current=weather_code&hourly=precipitation_probability,weather_code&forecast_hours=3&timezone=Asia%2FSingapore");
+    const j=await r.json();const arr=Array.isArray(j)?j:[j];
+    arr.forEach((d,i)=>{const k=i?"gp":"jb";const codes=[d.current.weather_code,...(d.hourly.weather_code||[]).slice(0,2)];
+      const prob=Math.max(0,...(d.hourly.precipitation_probability||[]).slice(0,2));
+      const cat=wmoCat(Math.max(...codes));w[k]={cat:wet(cat)||prob>=60?(wet(cat)?cat:"rain"):cat,prob}})}catch(e){}
+  if(Object.keys(w).length){WX.w=w;store.set("cw_wx",{at:Date.now(),w})}else if(c)WX.w=c.w;
+  renderWx();
+}
+async function fxLoad(){
+  const c=store.get("cw_fx",null);
+  if(c&&Date.now()-c.at<6*3600e3){WX.fx=c.fx;renderWx();return}
+  let fx=null;
+  try{const j=await (await fetch("https://api.frankfurter.dev/v1/latest?base=SGD&symbols=MYR")).json();if(j.rates&&j.rates.MYR)fx={r:j.rates.MYR,d:j.date}}catch(e){}
+  if(!fx)try{const j=await (await fetch("https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/sgd.json")).json();if(j.sgd&&j.sgd.myr)fx={r:j.sgd.myr,d:j.date}}catch(e){}
+  if(fx){WX.fx=fx;store.set("cw_fx",{at:Date.now(),fx})}else if(c)WX.fx=c.fx;
+  renderWx();
+}
+function fxDate(d){try{return new Date(d+"T00:00:00").toLocaleDateString(S.lang==="zh"?"zh-CN":S.lang==="ms"?"ms-MY":"en-SG",{day:"numeric",month:"short"})}catch(e){return d}}
+function wxScene(w){
+  if(!w)return"";const cats=["wd","tu","jb","gp"].map(k=>w[k]&&w[k].cat).filter(Boolean);if(!cats.length)return"";
+  if(cats.includes("thunder"))return"thunder";if(cats.some(c=>c==="rain"||c==="showers"))return"rain";if(cats.includes("haze"))return"haze";
+  if(cats.filter(c=>c==="cloudy"||c==="fog").length>=2)return"cloudy";
+  const h=new Date().getHours();return h>=19||h<7?"night":"fair"}
+function renderWx(){
+  const bg=$("wxBg");if(bg){const sc=wxScene(WX.w);bg.className="wxbg"+(sc?" s-"+sc:"");document.body.dataset.wx=sc||""}
+  const box=$("wxStrip");if(!box)return;const w=WX.w,fx=WX.fx;
+  if(!w&&!fx){box.hidden=true;return}box.hidden=false;
+  const P=t("wp"),C=t("wc");let wtxt="",rainy=false;
+  if(w){const rain=["wd","jb","tu","gp"].filter(k=>w[k]&&wet(w[k].cat));
+    if(rain.length){rainy=true;const worst=rain.map(k=>w[k].cat).sort((a,b)=>["thunder","showers","rain"].indexOf(a)-["thunder","showers","rain"].indexOf(b))[0];
+      const at=rain.filter(k=>w[k].cat===worst).slice(0,2),more=rain.length-at.length;
+      wtxt=`${WX_ICON[worst]} ${t("wxRainAt")(C[worst],at.map(k=>P[k]).join(" & "))}${more?" "+t("wxMoreRain")(more):""}`}
+    else{const c0=(w.wd||w.tu||{}).cat||"fair",hr=new Date().getHours();wtxt=`${c0==="fair"&&(hr>=19||hr<7)?"🌙":WX_ICON[c0]} ${t("wxDry")}`}}
+  const bike=rainy&&S.mode==="bike";
+  box.classList.toggle("warn",bike);
+  const line=`<span class="wx-w">${(bike?t("wxRide"):"")+wtxt}</span>${fx?`<span class="wx-fx">💱 ${t("fxShort")(fx.r.toFixed(2))}</span>`:""}`;
+  const row=(k)=>w&&w[k]?`<li><span>${P[k]}</span><span>${WX_ICON[w[k].cat]} ${C[w[k].cat]}${w[k].prob!=null&&(k==="jb"||k==="gp")?` · ${t("wxProb")(w[k].prob)}`:""}</span></li>`:"";
+  const open=box.querySelector("details")?.open;
+  box.innerHTML=`<details${open?" open":""}><summary aria-label="${t("wxMore")}">${line}<span class="wx-more">›</span></summary>
+    ${w?`<div class="wx-g"><b>${t("wxSg")} · ${t("wxNext")}</b><ul>${row("wd")}${row("tu")}</ul></div><div class="wx-g"><b>${t("wxJb")} · ${t("wxNext")}</b><ul>${row("jb")}${row("gp")}</ul></div>`:""}
+    ${fx?`<div class="wx-g"><b>💱 ${t("fxLine")(fx.r.toFixed(4),(1/fx.r).toFixed(4))}</b><p>${t("fxNote")(fxDate(fx.d))}</p></div>`:""}
+    <p class="wx-src">${t("wxSrc")}</p></details>`;
+}
+setInterval(()=>{if(!document.hidden)wxLoad()},5*60e3);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){wxLoad();fxLoad()}});
 
 loadLocal();
 // Show the last numbers saved on this phone straight away, while fresh ones load
@@ -1225,7 +1370,7 @@ if(SUPA_ON){const L=store.get("cw_live",null);
   if(L&&Array.isArray(L.rows)&&Date.now()-L.at<6*3600e3){S.reports=L.rows.map(clean).filter(Boolean);S.shared=true;if(L.day===midnight()){S.todayCount=L.today;S.cached=true}}
   const Q=store.get("cw_qlive",null);if(Array.isArray(Q))S.queue=Q.filter(x=>BPS[x.bp]&&Date.now()-x.at<45*60e3);
   const C=store.get("cw_rc",null);if(C&&Date.now()-C.at<30*60e3)QS.counts=C.c||{}}
-render();showRun();if(S.tab==="pC")loadCams();connect();checkRun();
+render();showRun();if(S.tab==="pC")loadCams();connect();checkRun();wxLoad();fxLoad();
 window.addEventListener("online",()=>{flushQueue();supaLoad().catch(()=>{});qsLoad();render()});
 window.addEventListener("offline",()=>render());
 // Phone cache (service worker): opens fast and works offline. Only on the real website.
