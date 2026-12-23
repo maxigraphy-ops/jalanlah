@@ -1,7 +1,7 @@
 // JalanLah service worker: lets the page open fast and work offline.
 // Page: network first (so updates arrive straight away), saved copy if the network is slow or offline.
 // Fonts, icons, manifest: saved on the phone. Live data and camera images: never cached here.
-const VERSION = "jl-2026-12-22c";
+const VERSION = "jl-2026-12-23a";
 const PAGE = "jl-page", STATIC = "jl-static-" + VERSION;
 const STATIC_FILES = ["./manifest.webmanifest", "./jl-icon-192.png", "./jl-icon-512.png", "./jl-apple-touch-icon.png"];
 
@@ -54,7 +54,7 @@ self.addEventListener("fetch", e => {
   const req = e.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
-  if (req.mode === "navigate" && url.origin === location.origin) { e.respondWith(pageRequest(req, e)); return; }
+  if (req.mode === "navigate" && url.origin === location.origin && /^\/(index\.html)?$/.test(url.pathname)) { e.respondWith(pageRequest(req, e)); return; }
   if (url.origin === location.origin && /\.(png|webmanifest|svg|js)$/.test(url.pathname)) { e.respondWith(staticRequest(req)); return; }
   if (url.host === "fonts.googleapis.com" || url.host === "fonts.gstatic.com") { e.respondWith(staticRequest(req)); return; }
   // everything else (Supabase, LTA cameras) goes straight to the network

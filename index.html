@@ -1463,6 +1463,51 @@ render();showRun();if(S.tab==="pC")loadCams();connect();checkRun();wxLoad();fxLo
 window.addEventListener("online",()=>{flushQueue();supaLoad().catch(()=>{});qsLoad();render()});
 window.addEventListener("offline",()=>render());
 // Phone cache (service worker): opens fast and works offline. Only on the real website.
+// Where visitors come from: one anonymous row per device per day (no IP, no names). Feeds the owner's private stats page.
+(function(){try{
+  if(!SUPA_ON||navigator.webdriver)return;
+  const q=new URLSearchParams(location.search),ua=navigator.userAgent||"",ref=(document.referrer||"").toLowerCase();
+  const TAG={tt:"tiktok",tiktok:"tiktok",li:"linkedin",linkedin:"linkedin",fb:"facebook",facebook:"facebook",ig:"instagram",instagram:"instagram",
+    tg:"telegram",telegram:"telegram",xhs:"rednote",rednote:"rednote",wa:"whatsapp",whatsapp:"whatsapp",th:"threads",threads:"threads",x:"x",
+    yt:"youtube",rd:"reddit",hwz:"hardwarezone",qr:"qr",bot:"telegram"};
+  let src="";const tag=(q.get("s")||q.get("utm_source")||q.get("ref")||"").toLowerCase().replace(/[^a-z0-9_-]/g,"").slice(0,20);
+  if(tag)src=TAG[tag]||tag;
+  if(!src){
+    if(/musical_ly|bytedance|tiktok|trill_/i.test(ua))src="tiktok";
+    else if(/Instagram/.test(ua))src="instagram";
+    else if(/Barcelona/.test(ua))src="threads";
+    else if(/FBAN|FBAV|FB_IAB|FBIOS|FB4A/.test(ua))src="facebook";
+    else if(/LinkedInApp/i.test(ua))src="linkedin";
+    else if(/xhsdiscover|XiaoHongShu/i.test(ua))src="rednote";
+    else if(/MicroMessenger/i.test(ua))src="wechat";
+    else if(/Telegram/i.test(ua))src="telegram";
+    else if(/ Line\//.test(ua))src="line";
+  }
+  if(!src&&ref&&!ref.includes(location.hostname)){
+    const R=[["tiktok","tiktok"],["linkedin","linkedin"],["lnkd.in","linkedin"],["facebook","facebook"],["fb.com","facebook"],["instagram","instagram"],
+      ["threads.net","threads"],["t.me","telegram"],["telegram","telegram"],["xiaohongshu","rednote"],["xhslink","rednote"],["whatsapp","whatsapp"],
+      ["t.co","x"],["twitter","x"],["x.com","x"],["reddit","reddit"],["hardwarezone","hardwarezone"],["youtube","youtube"],
+      ["google","google"],["bing","bing"],["duckduckgo","duckduckgo"],["yahoo","yahoo"],["github","github"]];
+    const h=ref.replace(/^https?:\/\//,"").split("/")[0];
+    for(const [k,v] of R){if(h.includes(k)){src=v;break}}
+    if(!src)src=h.replace(/^www\./,"").slice(0,24)||"";
+  }
+  const app=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+  if(!src)src=app?"home-screen":"direct";
+  // remember the first platform this person ever came from
+  let first=store.get("cw_first","");if(!first&&src!=="direct"&&src!=="home-screen"){first=src;store.set("cw_first",first)}
+  const tz=(Intl.DateTimeFormat().resolvedOptions().timeZone||"");
+  const cc=/Singapore/.test(tz)?"SG":/Kuala_Lumpur|Kuching/.test(tz)?"MY":/Jakarta|Pontianak|Makassar|Jayapura/.test(tz)?"ID":
+    /^America/.test(tz)?"US":/^Europe/.test(tz)?"EU":/^Australia/.test(tz)?"AU":"OT";
+  const device=/iPhone|iPod/.test(ua)?"iphone":/iPad|Macintosh.*Mobile/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)?"ipad":
+    /Android.*Mobile/.test(ua)?"android":/Android/.test(ua)?"tablet":"desktop";
+  const lang=S.lang||"en";
+  const go=()=>fetch(SUPA.url+"/rest/v1/rpc/log_visit",{method:"POST",keepalive:true,headers:{apikey:SUPA.key,"Content-Type":"application/json"},
+    body:JSON.stringify({p_dev:DEV,p_src:src,p_first:first||null,p_cc:cc,p_device:device,p_lang:String(lang).slice(0,4),p_app:!!app})}).catch(()=>{});
+  setTimeout(go,1200);
+  // tidy the address bar so shared links don't carry the tag
+  if(tag&&history.replaceState){q.delete("s");q.delete("ref");const u=location.pathname+(q.toString()?"?"+q:"")+location.hash;history.replaceState(null,"",u)}
+}catch(e){}})();
 if(SUPA_ON&&"serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{})})}
 setInterval(render,60e3);
 if(firstVisit&&!store.get("cw_run",null)){onbLang();$("onbScrim").hidden=false}
