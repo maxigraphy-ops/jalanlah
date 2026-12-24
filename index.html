@@ -850,10 +850,22 @@ function wxBody(w,fx,P,C){
     <div class="fxj-row"><label><span>${v2("fxMall")}</span><select id="fxjMall">${opts}</select></label>
     <label><span>${v2("fxRate")}</span><input id="fxjRate" type="number" inputmode="decimal" step="0.001" min="2.5" max="4.5" placeholder="${e?((+e[0]+ +e[1])/2).toFixed(3):"3.150"}"></label></div>
     <button type="button" class="act fxj-send" id="fxjSend">${v2("fxSend")}</button>${S.fxjMsg?`<p class="fxj-msg">${S.fxjMsg}</p>`:""}</div></details></div>`:"";
-  return wx+money+`<p class="wx-src">${v2("srcS")}</p>`}
+  return wx+money+fuelBlock(fx)+`<p class="wx-src">${v2("srcS")}${S.fuel&&S.mode!=="bus"?" · data.gov.my":""}</p>`}
 Object.assign(V2.en,{gpS:"2nd Link",wxT:"Weather · next 2 hrs",fxS1:"S$1 =",fxMkt:"Market rate",fxJbE:"JB changers (est.)",fxShare:"Saw a changer board? Share the rate",srcS:"data.gov.sg · Open-Meteo · ECB"});
 Object.assign(V2.zh,{gpS:"第二通道",wxT:"天气 · 未来2小时",fxS1:"S$1 =",fxMkt:"市场汇率",fxJbE:"新山换钱店（估计）",fxShare:"看到换钱店的牌价？分享汇率",srcS:"data.gov.sg · Open-Meteo · ECB"});
 Object.assign(V2.ms,{gpS:"Laluan Kedua",wxT:"Cuaca · 2 jam akan datang",fxS1:"S$1 =",fxMkt:"Kadar pasaran",fxJbE:"Pengurup JB (anggaran)",fxShare:"Nampak papan pengurup? Kongsi kadar",srcS:"data.gov.sg · Open-Meteo · ECB"});
+// Malaysia RON97 price (weekly, data.gov.my open data). Singapore cars may only buy RON97, so show it for car and bike.
+S.fuel=store.get("cw_fuel",null);
+async function loadFuel(){try{const r=await fetch("https://api.data.gov.my/data-catalogue?id=fuelprice&sort=-date&limit=2&filter=level@series_type");if(!r.ok)return;
+  const j=await r.json();if(j[0]&&+j[0].ron97>0){S.fuel={d:j[0].date,p:+j[0].ron97,prev:j[1]?+j[1].ron97:null};store.set("cw_fuel",S.fuel);renderWx()}}catch(e){}}
+setTimeout(loadFuel,2000);setInterval(()=>{if(!document.hidden)loadFuel()},6*3600e3);
+function fuelBlock(fx){const f=S.fuel;if(!f||S.mode==="bus")return "";
+  const ch=f.prev?Math.round((f.p-f.prev)*100):0,chT=f.prev==null?"":ch>0?`<span class="fu-up">▲${ch} sen</span>`:ch<0?`<span class="fu-dn">▼${-ch} sen</span>`:`<span class="fu-eq">${v2("fuSame")}</span>`;
+  const dd=new Date(f.d+"T12:00:00Z").toLocaleDateString(S.lang==="zh"?"zh-CN":S.lang==="ms"?"ms-MY":"en-GB",{day:"numeric",month:"short",timeZone:"UTC"});
+  return `<div class="wx-g"><b>⛽ RON97 <small class="fu-d">${v2("fuFrom")(dd)}</small></b><ul class="fx2"><li><span><b>RM${f.p.toFixed(2)}</b>/L${fx?` <small>≈ S$${(f.p/fx.r).toFixed(2)}</small>`:""}</span>${chT}</li></ul><p class="fu-n">${v2("fuNote")}</p></div>`}
+Object.assign(V2.en,{fuSame:"Same as last week",fuFrom:d=>`from ${d}`,fuNote:"Singapore cars: RON97 only."});
+Object.assign(V2.zh,{fuSame:"和上周一样",fuFrom:d=>`${d}起`,fuNote:"新加坡车只能加 RON97。"});
+Object.assign(V2.ms,{fuSame:"Sama seperti minggu lepas",fuFrom:d=>`dari ${d}`,fuNote:"Kereta Singapura: RON97 sahaja."});
 function cpMeta(s,cp){const L=lvlOf(cp,s.mins),lv=`<span class="lvp ${L}">${t("c"+L)}</span>`;
   if(s.est)return `${lv}<span class="est">${s.src==="lw"?t("lwTag"):t("est")}</span>${s.last?`<br>${t("lastRep")(s.last.mins,ago(s.last.at))}`:""}`;
   return `${lv}${t("reps")(s.n)}${s.v?" · "+t("ver")(s.v):""} · <span class="trend ${s.tr>0?"up":s.tr<0?"down":""}">${s.tr>0?t("up"):s.tr<0?t("down"):t("flat")}</span><br>${t("latest")(ago(s.lastAt))}`}
@@ -1882,6 +1894,11 @@ h1,h2,.num,.brand,.chip,.act,.cta,.other,.lvp{font-family:"Baloo 2",Inter,system
 .fxj-d{margin-top:4px}.fxj-d>summary{display:block;cursor:pointer;color:var(--go);font-weight:700;font-size:13.5px;padding:6px 0;list-style:none}
 .fxj-d>summary::-webkit-details-marker{display:none}.fxj-d>summary::after{content:" ▾"}.fxj-d[open]>summary::after{content:" ▴"}
 .fxj-d .fxj-form{margin-top:4px}
+</style>
+<style id="fuel">
+.fu-d{color:var(--mut);font-weight:600;font-size:12px}
+.fu-up{color:#e5484d;font-weight:700;font-size:13px}.fu-dn{color:var(--go);font-weight:700;font-size:13px}.fu-eq{color:var(--mut);font-size:13px}
+.wx-g .fu-n{margin:0;font-size:12.5px}
 </style>
 </body>
 </html>
