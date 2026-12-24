@@ -68,7 +68,7 @@ header{padding:14px 0 6px}
         <button data-v="bus" aria-pressed="false" data-i="bus">Bus</button>
         <button data-v="car" aria-pressed="true" data-i="car">Car</button>
         <button data-v="bike" aria-pressed="false" data-i="bike">Bike</button>
-        <button data-v="rts" aria-pressed="false" class="rts-b"><span>RTS</span><small id="rtsSoonTag">Soon</small></button>
+        <button data-v="rts" aria-pressed="false" class="rts-b"><span>RTS</span><small id="rtsSoonTag">Feb 2027</small></button>
       </div>
     </div>
   </div>
@@ -205,7 +205,7 @@ header{padding:14px 0 6px}
   <div class="wrap">
     <div id="notes" class="notes"></div><div class="runcard" id="runCard" hidden aria-live="polite"><div class="rc-top"><span class="rc-dot" aria-hidden="true"></span><b id="rcT"></b></div><div class="rc-mid"><div class="rc-lp" id="rcLp"></div><div class="rc-num"><div class="rc-clock" id="rcClock">00:00</div><p class="rc-at" id="rcAt"></p></div></div><div class="rc-acts"><button class="rc-btn" id="rcBoard" type="button" hidden data-i="board"></button><button class="rc-btn" id="rcDone" type="button" data-i="done"></button></div><p class="rc-hint" id="rcHint"></p></div><div class="hero" id="hero"><div class="hero-lp" id="vLamp"></div><div class="bubble verdict"><h1 id="verdict">…</h1><p id="why"></p></div></div>
     <div class="wx" id="wxStrip" hidden></div>
-    <div class="cps" id="cps"></div><section class="stopbox" id="stopBox" hidden aria-live="polite"><div class="sb-h"><b id="sbT"></b><button type="button" class="sb-x" id="sbX" aria-label="Close">✕</button></div><div id="sbSlot"></div></section>
+    <div class="cps" id="cps"></div><section class="stopbox" id="stopBox" hidden aria-live="polite"><div class="sb-h"><b id="sbT"></b><button type="button" class="sb-x" id="sbX" aria-label="Close">✕</button></div><div id="sbSlot"></div></section><section class="cmp" id="cmpBox" aria-label="Compare by transport"></section>
     <section class="cpd cpi" id="cpScrim" hidden aria-labelledby="cpT">
       <div class="cpi-top"><div><h2 id="cpT"></h2><p class="sub" id="cpSub"></p></div><button class="cpi-x" id="cpX" aria-label="Close">✕</button></div>
       <div id="cpBody"></div>
@@ -250,7 +250,7 @@ header{padding:14px 0 6px}
       <button role="tab" aria-selected="false" data-p="pC" data-i="tC">Cameras</button>
       
     </div>
-    <div class="panel" id="pH"><div class="hrs" id="hrs"></div><p class="mut" id="hLeg"></p></div>
+    <div class="panel" id="pH"><div class="hsw" id="hSw" role="group"></div><div class="hrs" id="hrs"></div><p class="hdet" id="hDet" aria-live="polite"></p><p class="mut" id="hLeg"></p></div>
     <div class="panel" id="pC" hidden><div id="camArea"></div></div>
     <div class="panel" id="pR" hidden><div class="box" data-i="rts">Woodlands North ⇄ Bukit Chagar, expected Feb 2027. JalanLah will compare it too.</div></div>
   </div>
@@ -631,7 +631,7 @@ function hours(cp){const now=Date.now(),H=HIST().filter(x=>x.cp===cp&&x.dir===S.
     out.push(w.length?[d.getHours(),wmed(pool(w)),true]:[d.getHours(),hpMins(cp,tt)??base(cp,S.dir,S.mode,d.getHours(),d.getDay()),false])}
   return out}
 function hoursHtml(cp){const hrs=hours(cp),hm=Math.max(...hrs.map(x=>x[1])),nm=normFor(cp),any=hrs.some(x=>x[2]);
-  return [hrs.map(([h,m,real])=>`<div title="${m} min"><i class="${"hl-"+lvlOf(cp,m)}${any&&!real?" pat":""}" style="height:${Math.round(m/hm*100)}%"></i><span>${String(h).padStart(2,"0")}</span></div>`).join(""),any]}
+  return [hrs.map(([h,m,real])=>`<div title="${m} min" ${hBarAttrs(cp,h,m,real)}><i class="${"hl-"+lvlOf(cp,m)}${real?"":" est"}" style="height:${Math.round(m/hm*100)}%"></i><span>${String(h).padStart(2,"0")}</span></div>`).join(""),any]}
 // Normal (calm) time for this checkpoint and mode, used for colours
 const normFor=cp=>NORM[S.mode]*(cp==="tuas"?(S.mode==="bus"?.9:.6):1);
 const lvlOf=(cp,m)=>{const r=m/normFor(cp);return r<=1.3?"g":r<=2?"a":"r"};
@@ -863,7 +863,7 @@ function rcTick(s){const el=$("rcClock");if(!el)return;const h=Math.floor(s/3600
   txt=h?`${h}:${String(m).padStart(2,"0")}:${ss}`:`${String(m).padStart(2,"0")}:${ss}`;el.textContent=txt;
   const at=$("runAt");if(at)$("rcAt").textContent=at.textContent;document.title=`⏱ ${txt} · JalanLah`}
 // Bus riders: one short line instead of the animated scene, shown only when someone is there.
-function qsRender(){const box=$("qsBox");if(box)box.hidden=true;stopBoxRender();const el=$("riderLine");if(!el)return;
+function qsRender(){const box=$("qsBox");if(box)box.hidden=true;stopBoxRender();cmpRender();hSwRender();const el=$("riderLine");if(!el)return;
   if(S.mode!=="bus"){el.hidden=true;return}
   const m=qsMine(),synced=store.get("cw_rs","off")===(m?m.bp+":"+m.stage:"off");
   const rows=Object.keys(BPS).filter(k=>BPS[k].dir===S.dir).map(k=>{const c=(QS.counts||{})[k]||{};let q=c.queue||0,b=c.bus||0;
@@ -934,7 +934,7 @@ function bdgShow(x){const hero=x[2]==="b3",d=document.createElement("div");d.cla
 function bdgRender(){const el=$("bdgBox");if(!el)return;const b=bdgGet(),next=BDG.find(x=>!b.seen.includes(x[2]));
   el.innerHTML=`<div class="bdg-row">${BDG.map(x=>`<div class="bdg-i${b.seen.includes(x[2])?"":" lk"}">${badgeArt(x[1],60)}<span>${v2(x[2])}</span></div>`).join("")}</div>`+
    (next?`<p class="bdg-p">${v2("bdgNext")(Math.min(b.n,next[0]),next[0],v2(next[2]))}</p><div class="bdg-bar"><i style="width:${Math.min(100,Math.round(b.n/next[0]*100))}%"></i></div>`:`<p class="bdg-p">${v2("bdgAll")}</p>`)+
-   `<p class="bdg-gn">${b.seen.includes("b3")?`${v2("bdgGift")} <b>${bdgCode()}</b> · <a href="https://t.me/JalanLah_Bot" target="_blank" rel="noopener">@JalanLah_Bot</a>`:v2("bdgHint")}</p><p class="bdg-s">${v2("bdgSaved")}</p>`}
+   `<h4 class="mine-t">${v2("mineT")}</h4>${mineHtml()}<p class="bdg-gn">${b.seen.includes("b3")?`${v2("bdgGift")} <b>${bdgCode()}</b> · <a href="https://t.me/JalanLah_Bot" target="_blank" rel="noopener">@JalanLah_Bot</a>`:v2("bdgHint")}</p><p class="bdg-s">${v2("bdgSaved")}</p>`}
 Object.assign(V2.en,{b1:"First Crossing",b2:"Queue Helper",b3:"JalanLah Hero",b1T:"Thanks for timing your first crossing. Someone will get home earlier because of you.",
   b2T:"10 timed crossings! You're helping a lot of people plan their trip.",b3T:"50 timed crossings! You're one of the people who keep JalanLah going.",
   bdgUp:"🎉 Badge unlocked!",bdgOk:"Yay!",bdgNext:(n,m,b)=>`${n} of ${m} to <b>${b}</b>`,bdgAll:"You've unlocked every badge. Thank you!",
@@ -951,15 +951,20 @@ Object.assign(V2.ms,{b1:"Lintasan Pertama",b2:"Pembantu Barisan",b3:"Wira JalanL
   bdgHint:"🎁 Wira JalanLah akan menerima hadiah terima kasih kecil daripada kami.",bdgGift:"🎁 Tuntut hadiah anda: hantar kod ini kepada @JalanLah_Bot.",bdgClaim:"Buka @JalanLah_Bot",
   bdgSaved:"Lencana mengira lintasan yang disemak di pusat pemeriksaan, dan disimpan dalam telefon ini."});
 // Next 12 hrs: colour every bar like the cards, with a clear key and an honest source line.
-function hLegHtml(real){return `<span class="hk"><i class="hk-g"></i>${v2("hkG")}</span><span class="hk"><i class="hk-a"></i>${v2("hkA")}</span><span class="hk"><i class="hk-r"></i>${v2("hkR")}</span><span class="hk-src">${t("wd")} · ${real?v2("hkReal"):v2("hkPat")}</span>`}
+function hLegHtml(real){return `<span class="hk"><i class="hk-g"></i>${v2("hkG")}</span><span class="hk"><i class="hk-a"></i>${v2("hkA")}</span><span class="hk"><i class="hk-r"></i>${v2("hkR")}</span><span class="hk"><i class="hk-s"></i>${v2("hkSolid")}</span><span class="hk"><i class="hk-e"></i>${v2("hkEst")}</span><span class="hk-src">${S.hcp==="tuas"?t("tu"):t("wd")} · ${real?v2("hkReal"):v2("hkPat")}</span>`}
 // RTS Link preview (a 4th option that opens when the line runs)
-function openRts(){const d=document.createElement("div");d.className="cfm rts-m";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");
-  d.innerHTML=`<div class="rts-card"><div class="rts-top"><span class="rts-soon">${v2("rtsSoon")}</span></div>
-   <div class="rts-art" aria-hidden="true">${lampu("g",64,true)}<svg viewBox="0 0 120 56" width="132" height="62"><rect x="4" y="8" width="104" height="36" rx="12" fill="#e5484d"/><rect x="4" y="30" width="104" height="5" fill="#fff" opacity=".9"/><g fill="#cfe8ff"><rect x="14" y="14" width="18" height="12" rx="3"/><rect x="38" y="14" width="18" height="12" rx="3"/><rect x="62" y="14" width="18" height="12" rx="3"/></g><rect x="86" y="14" width="16" height="22" rx="3" fill="#cfe8ff"/><circle cx="24" cy="47" r="5" fill="#2a3242"/><circle cx="88" cy="47" r="5" fill="#2a3242"/><path d="M0 53h120" stroke="#8a97a3" stroke-width="2"/></svg></div>
-   <h2>${v2("rtsT")}</h2><p class="rts-sub">${v2("rtsSub")}</p>
-   <ul class="rts-l">${["rts1","rts2","rts3","rts4"].map(k=>`<li>${v2(k)}</li>`).join("")}</ul>
-   <a class="rts-tg" href="https://t.me/jalanlahmy" target="_blank" rel="noopener">${v2("rtsTg")}</a>
-   <button type="button" class="bdg-ok rts-ok">${v2("rtsOk")}</button></div>`;
+function openRts(){const d=document.createElement("div");d.className="cfm rts-m";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-label",v2("rtsT"));
+  const soon=`<span class="rts-cs">${v2("rtsCS")}</span>`;
+  d.innerHTML=`<div class="rts-card"><div class="rts-hd"><span class="rts-soon">${v2("rtsSoon")}</span>
+   <div class="rts-art" aria-hidden="true">${lampu("g",58,true)}<svg viewBox="0 0 120 56" width="120" height="56"><rect x="4" y="8" width="104" height="36" rx="12" fill="#e5484d"/><rect x="4" y="30" width="104" height="5" fill="#fff" opacity=".9"/><g fill="#cfe8ff"><rect x="14" y="14" width="18" height="12" rx="3"/><rect x="38" y="14" width="18" height="12" rx="3"/><rect x="62" y="14" width="18" height="12" rx="3"/></g><rect x="86" y="14" width="16" height="22" rx="3" fill="#cfe8ff"/><circle cx="24" cy="47" r="5" fill="#2a3242"/><circle cx="88" cy="47" r="5" fill="#2a3242"/><path d="M0 53h120" stroke="#8a97a3" stroke-width="2"/></svg></div>
+   <h2>${v2("rtsT")}</h2></div>
+   <div class="rts-jr"><div><b>Woodlands North</b><small>${v2("rtsSG")}</small></div><div class="rts-mid"><span>🚆</span><b>~5 min</b><small>4 km</small></div><div><b>Bukit Chagar</b><small>${v2("rtsMY")}</small></div></div>
+   <ul class="rts-f">${["rtsF1","rtsF2","rtsF3","rtsF4"].map(k=>`<li>${v2(k)}</li>`).join("")}</ul>
+   <h3>${v2("rtsNext")}</h3>
+   <ul class="rts-l">${["rts1","rts2","rts3","rts4"].map(k=>`<li><span>${v2(k)}</span>${soon}</li>`).join("")}</ul>
+   <p class="rts-src">${v2("rtsSrc")}</p>
+   <button type="button" class="bdg-ok rts-ok">${v2("rtsOk")}</button>
+   <a class="rts-tg" href="https://t.me/jalanlahmy" target="_blank" rel="noopener">${v2("rtsTg")}</a></div>`;
   document.body.appendChild(d);const close=()=>d.remove();d.querySelector(".rts-ok").onclick=close;d.addEventListener("click",e=>{if(e.target===d)close()});d.querySelector(".rts-ok").focus()}
 Object.assign(V2.en,{hkG:"Calm",hkA:"Busy",hkR:"Peak",hkPat:"typical pattern (estimate). Real history replaces this as reports come in.",hkReal:"based on last week's real crossings.",
   rts:"RTS",rtsSoon:"Coming Feb 2027",rtsT:"RTS Link is coming to JalanLah",rtsSub:"Woodlands North ⇄ Bukit Chagar, about 5 minutes by train. When it opens, you'll be able to:",
@@ -984,6 +989,58 @@ function stopBoxRender(){const sb=$("stopBox");if(!sb)return;const info=$("qsInf
   if(!on)return;QS.stop=id;$("sbT").textContent=bpName(id);if(typeof qsInfo==="function")qsInfo()}
 document.addEventListener("click",e=>{if(e.target.closest("#sbX")){S.stopOpen=null;stopBoxRender()}});
 Object.assign(V2.en,{snTip:"Tap a stop to report its queue"});Object.assign(V2.zh,{snTip:"点一个车站，回报那里的排队情况"});Object.assign(V2.ms,{snTip:"Tekan hentian untuk lapor barisan"});
+
+Object.assign(V2.en,{rtsSoon:"Coming Feb 2027",rtsT:"RTS Link: the train between JB and Singapore",rtsSG:"Singapore",rtsMY:"Johor Bahru",
+ rtsF1:"<b>Immigration once:</b> clear both Singapore and Malaysia at the station you leave from. Nothing more when you arrive.",
+ rtsF2:"<b>Woodlands North</b> links to Woodlands North MRT (Thomson-East Coast Line), about a 400 m walk.",
+ rtsF3:"<b>Bukit Chagar</b> is next to JB Sentral.",rtsF4:"Up to 10,000 passengers an hour each way. The 5 minutes is the train ride only; queues and immigration add to it.",
+ rtsNext:"Coming to JalanLah",rtsCS:"Coming soon",rts1:"Time your RTS crossing, from queue to train",rts2:"Station queues on both sides, from riders' reports",rts3:"RTS, bus and car compared side by side",rts4:"Fares and train times, once they're announced",
+ rtsSrc:"Sources: LTA and Singapore's Ministry of Home Affairs. Opening date is the operator's target and may change.",rtsTg:"Get launch news on our Telegram channel",rtsOk:"Got it",rtsTag:"Feb 2027"});
+Object.assign(V2.zh,{rtsSoon:"2027年2月推出",rtsT:"RTS 捷运：新山和新加坡之间的火车",rtsSG:"新加坡",rtsMY:"新山",
+ rtsF1:"<b>只过一次关：</b>在出发的车站同时办好新加坡和马来西亚的出入境，到站后不用再过关。",
+ rtsF2:"<b>兀兰北站</b>连接兀兰北地铁站（汤申—东海岸线），步行约400米。",
+ rtsF3:"<b>武吉查卡站</b>就在新山中央车站（JB Sentral）旁边。",rtsF4:"每小时每个方向最多载客10,000人。5分钟只是坐火车的时间，排队和过关要另外算。",
+ rtsNext:"JalanLah 将会加入",rtsCS:"即将推出",rts1:"计时你的 RTS 过关时间，从排队到上车",rts2:"两边车站的排队情况，来自用户回报",rts3:"RTS、巴士和开车放在一起比较",rts4:"车费和班次，等官方公布后加入",
+ rtsSrc:"资料来源：新加坡陆路交通管理局（LTA）和内政部。开通日期是营运商的目标，可能会变。",rtsTg:"在我们的 Telegram 频道获取开通消息",rtsOk:"知道了",rtsTag:"27年2月"});
+Object.assign(V2.ms,{rtsSoon:"Feb 2027",rtsT:"RTS Link: kereta api antara JB dan Singapura",rtsSG:"Singapura",rtsMY:"Johor Bahru",
+ rtsF1:"<b>Imigresen sekali sahaja:</b> lepas imigresen Singapura dan Malaysia di stesen anda bertolak. Tiada pemeriksaan lagi bila tiba.",
+ rtsF2:"<b>Woodlands North</b> bersambung dengan MRT Woodlands North (Laluan Thomson-East Coast), kira-kira 400 m berjalan kaki.",
+ rtsF3:"<b>Bukit Chagar</b> bersebelahan JB Sentral.",rtsF4:"Sehingga 10,000 penumpang sejam bagi setiap arah. 5 minit itu masa dalam kereta api sahaja; beratur dan imigresen menambah masa.",
+ rtsNext:"Akan datang ke JalanLah",rtsCS:"Akan datang",rts1:"Rekod lintasan RTS anda, dari barisan ke kereta api",rts2:"Barisan stesen di kedua-dua belah, daripada laporan pengguna",rts3:"RTS, bas dan kereta dibandingkan bersebelahan",rts4:"Tambang dan jadual kereta api, bila diumumkan",
+ rtsSrc:"Sumber: LTA dan Kementerian Hal Ehwal Dalam Negeri Singapura. Tarikh pembukaan ialah sasaran pengendali dan mungkin berubah.",rtsTg:"Dapatkan berita pelancaran di saluran Telegram kami",rtsOk:"Faham",rtsTag:"Feb 2027"});
+// My recent crossings (this phone): saved when the server accepts a report.
+function mineAdd(rec){if(!rec||rec.dev!==DEV)return;const L=store.get("cw_mine",[]);L.unshift({cp:rec.cp,dir:rec.dir,mode:rec.mode,mins:rec.mins,at:rec.at||Date.now(),ok:rec.src==="timer"&&rec.geo==="ok"});store.set("cw_mine",L.slice(0,10));if(typeof bdgRender==="function")bdgRender()}
+function mineHtml(){const L=store.get("cw_mine",[]);if(!L.length)return `<p class="mine-e">${v2("mineE")}</p>`;
+  return `<ul class="mine-l">${L.slice(0,5).map(x=>`<li><span><b>${x.cp==="tuas"?t("tu"):t("wd")}</b> ${t(x.dir)} · ${t(x.mode)}</span><span><b>${x.mins} ${t("min")}</b> · ${ago(x.at)}${x.ok?` <i class="mine-ok" title="${v2("mineOk")}">✓</i>`:""}</span></li>`).join("")}</ul>`}
+// Next 12 hrs: Woodlands/Tuas switch (remembered), tap a bar for details, real vs estimate.
+S.hcp=store.get("cw_hcp","woodlands");if(S.hcp!=="tuas")S.hcp="woodlands";
+function hDetail(){const el=$("hDet");if(!el)return;const b=S.hsel!=null&&document.querySelector(`#hrs [data-hh="${S.hsel}"]`);
+  document.querySelectorAll("#hrs [data-hh]").forEach(x=>x.classList.toggle("sel",x===b));
+  if(!b){el.innerHTML=`<span class="mut">${v2("hTap")}</span>`;return}
+  const h=+b.dataset.hh,m=+b.dataset.hm,real=b.dataset.hr==="1",l=b.dataset.hl,hol=b.dataset.hol==="1",r=HPK[S.mode]||HPK.car;
+  const val=hol?`~${r[0]}–${r[1]} ${v2("hrs")}`:`~${m} ${t("min")}`,src=real?v2("hSrcReal"):hol?v2("hSrcHol"):v2("hSrcPat");
+  el.innerHTML=`<b>${String(h).padStart(2,"0")}:00</b> · <b>${val}</b> · <span class="hd-l hl-${l}">${v2({g:"hkG",a:"hkA",r:"hkR"}[l])}</span> · <span class="mut">${src}</span>`}
+document.addEventListener("click",e=>{const b=e.target.closest("#hrs [data-hh]");if(b){S.hsel=S.hsel===+b.dataset.hh?null:+b.dataset.hh;hDetail();return}
+  const sw=e.target.closest("#hSw [data-h]");if(sw){S.hcp=sw.dataset.h;store.set("cw_hcp",S.hcp);S.hsel=null;render()}});
+document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.closest&&e.target.closest("#hrs [data-hh]")){e.preventDefault();e.target.click()}});
+function hSwRender(){const sw=$("hSw");if(!sw)return;sw.innerHTML=["woodlands","tuas"].map(c=>`<button type="button" data-h="${c}" aria-pressed="${S.hcp===c}">${c==="tuas"?t("tu"):t("wd")}</button>`).join("");hDetail()}
+function hBarAttrs(cp,h,m,real){let hol=false;if(!real){const now=new Date(Date.now()+8*3600e3);let add=(h-now.getUTCHours()+24)%24;const ts=Date.now()+add*3600e3;hol=!!holPeak(S.dir,ts)}
+  return `role="button" tabindex="0" data-hh="${h}" data-hm="${m}" data-hr="${real?1:0}" data-hl="${lvlOf(cp,m)}" data-hol="${hol?1:0}" aria-label="${String(h).padStart(2,"0")}:00, ${m} min"`}
+// Compare by transport right now (faster checkpoint for each mode, this direction).
+function cmpRender(){const el=$("cmpBox");if(!el)return;const keep=S.mode,rows=[];
+  try{for(const m of ["bus","car","bike"]){S.mode=m;const w=stat("woodlands"),u=stat("tuas");const best=w.mins<=u.mins?["woodlands",w]:["tuas",u];rows.push([m,best[0],best[1]])}}finally{S.mode=keep}
+  el.innerHTML=`<div class="cmp-h"><b>${v2("cmpT")}</b><small>${t(S.dir)}</small></div><div class="cmp-g">${rows.map(([m,cp,s])=>{const l=s.src==="hol"?"r":s.src==="tt"?ttLvl(s):lvlOf(cp,s.mins);
+    const val=s.src==="hol"?`~${s.lo}–${s.hi}<small> ${v2("hrs")}</small>`:`${s.est?"~":""}${s.mins}<small> ${t("min")}</small>`;
+    return `<button type="button" class="cmp-i${m===keep?" on":""}" data-cm="${m}"><span class="cmp-m">${t(m)}</span><span class="cmp-v lv-${l}">${val}</span><span class="cmp-c">${v2("cmpVia")(cp==="tuas"?t("tu"):t("wd"))}${m==="bus"?" · "+v2("cmpBus"):""}</span></button>`}).join("")}
+    <button type="button" class="cmp-i cmp-rts" data-cm="rts"><span class="cmp-m">RTS</span><span class="cmp-v">🚆</span><span class="cmp-c">${v2("rtsTag")}</span></button></div><p class="cmp-n">${v2("cmpNote")}</p>`}
+document.addEventListener("click",e=>{const b=e.target.closest("#cmpBox [data-cm]");if(!b)return;if(b.dataset.cm==="rts"){openRts();return}
+  const mb=document.querySelector(`#modeSeg [data-v="${b.dataset.cm}"]`);if(mb){mb.click();scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}});
+Object.assign(V2.en,{mineT:"My recent crossings",mineE:"Your timed crossings will show here.",mineOk:"Location checked",hTap:"Tap a bar to see that hour.",hSrcReal:"from last week's reports",hSrcHol:"holiday estimate (ICA advisories)",hSrcPat:"typical estimate",hkEst:"Striped = estimate",hkSolid:"Solid = riders' reports",
+  cmpT:"Compare by transport now",cmpVia:c=>`via ${c}`,cmpBus:"from boarding",cmpNote:"Faster checkpoint for each. Tap one to switch."});
+Object.assign(V2.zh,{mineT:"我最近的过关记录",mineE:"你计时的过关记录会显示在这里。",mineOk:"已核对位置",hTap:"点一根柱子，查看那个小时。",hSrcReal:"来自上周的回报",hSrcHol:"假期估算（ICA 通告）",hSrcPat:"一般估算",hkEst:"斜纹 = 估算",hkSolid:"实色 = 用户回报",
+  cmpT:"现在各种交通方式比较",cmpVia:c=>`走${c}`,cmpBus:"从上车算起",cmpNote:"每种方式显示较快的关卡。点一下就切换。"});
+Object.assign(V2.ms,{mineT:"Lintasan terkini saya",mineE:"Lintasan yang anda rekod akan dipaparkan di sini.",mineOk:"Lokasi disemak",hTap:"Tekan satu bar untuk lihat jam itu.",hSrcReal:"daripada laporan minggu lepas",hSrcHol:"anggaran cuti (nasihat ICA)",hSrcPat:"anggaran biasa",hkEst:"Berjalur = anggaran",hkSolid:"Penuh = laporan pengguna",
+  cmpT:"Banding pengangkutan sekarang",cmpVia:c=>`melalui ${c}`,cmpBus:"dari naik bas",cmpNote:"Pusat pemeriksaan lebih cepat untuk setiap satu. Tekan untuk tukar."});
 function cpMeta(s,cp){const L=lvlOf(cp,s.mins),lv=`<span class="lvp ${L}">${t("c"+L)}</span>`;
   if(s.est)return `${lv}<span class="est">${s.src==="lw"?t("lwTag"):t("est")}</span>${s.last?`<br>${t("lastRep")(s.last.mins,ago(s.last.at))}`:""}`;
   return `${lv}${t("reps")(s.n)}${s.v?" · "+t("ver")(s.v):""} · <span class="trend ${s.tr>0?"up":s.tr<0?"down":""}">${s.tr>0?t("up"):s.tr<0?t("down"):t("flat")}</span><br>${t("latest")(ago(s.lastAt))}`}
@@ -1029,8 +1086,8 @@ function render(){
   $("tHow").innerHTML=t(S.mode==="bus"?"howBus":"howCar");
   $("tgJT").textContent=t("tgJT");$("tgJS").textContent=t("tgJS");
   $("tCtx").textContent=`${t(S.dir)} · ${t(S.mode)}`;
-  const [hh,hany]=hoursHtml("woodlands");$("hrs").innerHTML=hh;
-  $("hLeg").innerHTML=hLegHtml(hany);{const st=$("rtsSoonTag");if(st)st.textContent=S.lang==="zh"?"即将":S.lang==="ms"?"Akan":"Soon"}
+  const [hh,hany]=hoursHtml(S.hcp||"woodlands");$("hrs").innerHTML=hh;
+  $("hLeg").innerHTML=hLegHtml(hany);{const st=$("rtsSoonTag");if(st)st.textContent=v2("rtsTag")}
   for(const b of $("tabs").children){const on=b.dataset.p===S.tab;b.setAttribute("aria-selected",on);$(b.dataset.p).hidden=!on}
   renderCamFb();renderBus();qsRender();if(typeof renderWx==="function")renderWx();
   if(S.cpOpen&&!$("cpScrim").hidden)openCp(S.cpOpen);
@@ -1087,7 +1144,7 @@ async function sendRec(rec){
     const r=await fetch(SUPA.url+"/rest/v1/crossings",{method:"POST",signal:ctl.signal,headers:{apikey:SUPA.key,"Content-Type":"application/json",Prefer:"return=minimal"},
       body:JSON.stringify({cp:rec.cp,dir:rec.dir,mode:rec.mode,mins:rec.mins,src:rec.src,geo:rec.geo,dev:rec.dev,at:new Date(rec.at).toISOString(),bp:rec.bp||null,board_mins:Number.isFinite(rec.board)?rec.board:null})});
     clearTimeout(tm);
-    if(r.ok){try{bdgAdd(rec)}catch(e){}return"ok"}
+    if(r.ok){try{mineAdd(rec);bdgAdd(rec)}catch(e){}return"ok"}
     const msg=(await r.text())||"";
     if(/daily limit/.test(msg))return"limit";if(/too soon/.test(msg))return"cool";if(/busy|network limit/.test(msg))return"busy";
     return r.status>=500?"net":"bad";
@@ -2108,5 +2165,44 @@ body.timing .dock .clock::before{content:"";position:absolute;left:2px;top:50%;w
 <style id="sntip">.cp.sn .name{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}.sn-tip{font-size:12.5px;font-weight:600;color:var(--info)}</style>
 <style id="stopbox2">.stopbox{margin:12px 0 16px!important}.stopbox #qsInfo{padding:0!important;margin:0!important;background:none!important;border:0!important;box-shadow:none!important}</style>
 <style id="stopbox3">.stopbox details>summary{cursor:pointer;font-weight:700;color:var(--info);list-style:none;padding:6px 0}.stopbox details>summary::-webkit-details-marker{display:none}.stopbox details>summary::after{content:" ▾"}.stopbox details[open]>summary::after{content:" ▴"}</style>
+<style id="rts2">
+.rts-card{padding:0 0 14px!important;overflow:hidden auto}
+.rts-hd{background:linear-gradient(170deg,light-dark(#dff5e8,#183527),light-dark(#f2fbf6,#1d2a23));padding:14px 18px 8px;text-align:center}
+.rts-card .rts-art{margin:6px 0 0}.rts-card h2{margin:6px 0 2px!important}
+.rts-card>*:not(.rts-hd){margin-left:18px;margin-right:18px}
+.rts-jr{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:12px!important;padding:10px 12px;border-radius:16px;background:light-dark(#f3f7f5,#1f2a25);text-align:center}
+.rts-jr div{display:flex;flex-direction:column;font-size:14px}.rts-jr small{color:var(--mut);font-size:12px}
+.rts-mid{flex:none}.rts-mid span{font-size:18px}.rts-mid b{color:var(--go)}
+.rts-f{margin-top:10px!important;padding-left:18px;font-size:13.5px;line-height:1.45}.rts-f li{margin:5px 0}
+.rts-card h3{font-size:15px;margin-top:12px!important;margin-bottom:4px!important}
+.rts-l{list-style:none;padding:0!important}.rts-l li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.rts-cs{flex:none;font-size:11px;font-weight:800;color:#b5651d;background:light-dark(#fff1de,#3a2a14);border-radius:999px;padding:2px 8px}
+.rts-src{font-size:11.5px;color:var(--mut);margin-top:10px!important}
+.rts-card .rts-ok{width:calc(100% - 36px)}
+.rts-tg{font-size:13px!important;font-weight:600!important;margin-top:10px!important;margin-bottom:0!important}
+#modeSeg .rts-b small{font-size:9px}
+</style>
+<style id="round5">
+.mine-t{margin:12px 0 4px;font-size:14px}.mine-e{margin:0;font-size:13px;color:var(--mut)}
+.mine-l{list-style:none;margin:0;padding:0}.mine-l li{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}
+.mine-ok{font-style:normal;color:var(--go);font-weight:800}
+.hsw{display:inline-flex;background:var(--seg);border-radius:12px;padding:3px;margin:0 0 10px}
+.hsw button{min-height:36px;padding:0 14px;border-radius:9px;font-weight:700;font-size:13.5px;color:var(--mut)}
+.hsw button[aria-pressed=true]{background:light-dark(#161616,#f1f1f1);color:light-dark(#fff,#161616)}
+.hrs [data-hh]{cursor:pointer;border-radius:6px}.hrs [data-hh]:focus-visible{outline:2px solid var(--info);outline-offset:2px}
+.hrs [data-hh].sel i{outline:2.5px solid light-dark(#161616,#f1f1f1);outline-offset:1px}.hrs [data-hh].sel span{color:var(--ink);font-weight:800}
+.hrs i.est{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.55) 0 4px,transparent 4px 8px)!important}
+.hdet{margin:8px 0 2px;font-size:13.5px;min-height:20px}.hd-l{font-weight:700}.hd-l.hl-g{color:var(--go)}.hd-l.hl-a{color:#b5651d}.hd-l.hl-r{color:var(--red)}
+.hk-s{background:light-dark(#8a97a3,#6b7a73)!important}.hk-e{background:light-dark(#8a97a3,#6b7a73) repeating-linear-gradient(135deg,rgba(255,255,255,.6) 0 2px,transparent 2px 4px)!important}
+.cmp{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px 14px;margin:0 0 14px}
+.cmp-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}.cmp-h small{color:var(--mut);font-weight:600}
+.cmp-g{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.cmp-i{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:14px;background:light-dark(#f3f7f5,#1f2a25);border:1.5px solid transparent;min-height:84px;text-align:center}
+.cmp-i.on{border-color:var(--ink)}.cmp-m{font-weight:700;font-size:13px}.cmp-v{font:800 19px/1.1 "Baloo 2",Inter,sans-serif}.cmp-v small{font-size:11px;font-weight:700}
+.cmp-v.lv-g{color:var(--go)}.cmp-v.lv-a{color:#b5651d}.cmp-v.lv-r{color:var(--red)}
+.cmp-c{font-size:10.5px;color:var(--mut);line-height:1.2}
+.cmp-rts{border:1.5px dashed light-dark(#b9c6bf,#3f4c45)}.cmp-rts .cmp-c{color:#e5484d;font-weight:800}
+.cmp-n{margin:8px 0 0;font-size:12px;color:var(--mut)}
+</style>
 </body>
 </html>
