@@ -735,14 +735,19 @@ function trail(cp){const now=Date.now(),r=S.reports.filter(x=>x.cp===cp&&x.dir==
   return `<div class="trail" aria-label="${r.length}"><div class="tr-line">${r.map(x=>`<i class="tr-d ${lvlOf(cp,x.mins)}" style="left:${(100-(now-x.at)/(90*60e3)*100).toFixed(1)}%" title="${x.mins} ${t("min")}"></i>`).join("")}</div><div class="tr-lab"><span>${v2("ago90")}</span><span>${v2("now")}</span></div></div>`}
 const NAVQ={sg2my:{woodlands:"Woodlands Checkpoint",tuas:"Tuas Checkpoint"},my2sg:{woodlands:"Bangunan Sultan Iskandar CIQ",tuas:"Kompleks Sultan Abu Bakar CIQ"}};
 function cardV2(id,name,s,isBest,bus){const L=s.src==="tt"?ttLvl(s):lvlOf(id,s.mins);
-  const meta=s.src==="tt"?`${v2("tt")}${s.delay?`<br><b>${v2("ttD")(s.delay)}</b>`:""}<br><small class="tt-src">${v2("ttSrc")}</small>`:s.est?`<span class="est">${s.src==="lw"?t("lwTag"):t("est")}</span>`:
-    `${t("reps")(s.n)}${s.v?`, ${v2("vfy")(s.v)}`:""}<br>${t("latest")(ago(s.lastAt))}`;
+  const meta=s.src==="tt"?`${v2("tt")}${s.delay?` <b>${v2("ttD")(s.delay)}</b>`:""} <span class="tt-src">${v2("ttSrc")}</span>`:
+    s.est?`${bus?t("afterBoard")+" · ":""}<span class="est">${s.src==="lw"?t("lwTag"):t("est")}</span>`:
+    `${bus?t("afterBoard")+" · ":""}${t("reps")(s.n)}${s.v?`, ${v2("vfy")(s.v)}`:""} · ${t("latest")(ago(s.lastAt))}`;
   const tr=s.tr>0?`<span class="trend up">${t("up")}</span>`:s.tr<0?`<span class="trend down">${t("down")}</span>`:"";
   const nav=`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(NAVQ[S.dir][id])}&travelmode=driving`;
-  return `<div class="cp${isBest?" best":""}" data-cp="${id}"><div class="chips"><span class="chip c-dir">${t(S.dir)}</span><span class="chip c-cp">${name}</span><span class="chip c-md">${t(S.mode)}</span>${isBest?`<span class="chip c-best">${t("best")}</span>`:""}</div>`+
-   `<div class="cp-main"><div class="cp-n"><div class="num">${s.est?"~":""}${s.mins}<small>${t("min")}</small></div><div class="cp-lv"><span class="lvp ${L}">${t("c"+L)}</span>${tr}</div></div>${lampu(L,76)}</div>`+
-   `${bus?`<div class="meta">${t("afterBoard")}</div>`:""}${s.est?"":trail(id)}<div class="meta">${meta}</div>`+
-   `<div class="cp-acts"><button type="button" class="act a-det">${v2("det")}</button>${bus?"":`<a class="act a-nav" href="${nav}" target="_blank" rel="noopener">${v2("nav")}</a>`}<button type="button" class="act a-cam" data-cam="1" aria-label="${v2("cams")}">📷</button></div></div>`}
+  const open=S.cpOpen===id&&!$("cpScrim").hidden;
+  return `<div class="cp${isBest?" best":""}${open?" open":""}" data-cp="${id}" role="button" tabindex="0" aria-expanded="${open}">`+
+   `<div class="cp-top"><div class="chips"><span class="chip c-cp">${name}</span>${isBest?`<span class="chip c-best">${t("best")}</span>`:""}</div>`+
+   `<button type="button" class="ic-btn" data-cam="1" aria-label="${v2("cams")}">📷</button></div>`+
+   `<div class="cp-main"><div class="cp-n"><div class="num">${s.est?"~":""}${s.mins}<small>${t("min")}</small></div>`+
+   `<div class="cp-lv"><span class="lvp ${L}">${t("c"+L)}</span>${tr}</div></div>${lampu(L,58)}</div>`+
+   `${s.est?"":trail(id)}<div class="meta">${meta}</div>`+
+   `<div class="cp-foot"><span class="more-l">${v2("det")} <span class="chev" aria-hidden="true">▾</span></span>${bus?"":`<a class="nav-l" href="${nav}" target="_blank" rel="noopener">🧭 ${v2("nav")}</a>`}</div></div>`}
 function otherDirStrip(){const od=S.dir==="sg2my"?"my2sg":"sg2my",keep=S.dir;S.dir=od;const a=stat("woodlands"),b=stat("tuas");S.dir=keep;
   const one=(nm,x,cp)=>`<span class="od-i"><span class="od-n"><i class="od-d ${lvlOf(cp,x.mins)}"></i>${nm}</span><span><b>${x.est?"~":""}${x.mins}</b> <small>${t("min")}</small></span></span>`;
   return `<button type="button" class="other" id="otherDir"><span class="chip c-dir2">${t(od)}</span>${one(t("wd"),a,"woodlands")}${one(t("tu"),b,"tuas")}<span class="od-go" aria-hidden="true">›</span></button>`}
@@ -760,6 +765,9 @@ Object.assign(V2.ms,{tt:"Anggaran trafik langsung (TomTom). Belum ada laporan la
 
 // Busy level for a TomTom estimate: how much traffic adds on top of a clear road
 function ttLvl(s){const base=Math.max(1,s.mins-(s.delay||0)),r=(s.delay||0)/base;return r<=.3?"g":r<=1?"a":"r"}
+
+// Cards open with Enter or Space too
+document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches&&e.target.matches(".cp[data-cp]")){e.preventDefault();e.target.click()}});
 function cpMeta(s,cp){const L=lvlOf(cp,s.mins),lv=`<span class="lvp ${L}">${t("c"+L)}</span>`;
   if(s.est)return `${lv}<span class="est">${s.src==="lw"?t("lwTag"):t("est")}</span>${s.last?`<br>${t("lastRep")(s.last.mins,ago(s.last.at))}`:""}`;
   return `${lv}${t("reps")(s.n)}${s.v?" · "+t("ver")(s.v):""} · <span class="trend ${s.tr>0?"up":s.tr<0?"down":""}">${s.tr>0?t("up"):s.tr<0?t("down"):t("flat")}</span><br>${t("latest")(ago(s.lastAt))}`}
@@ -1241,7 +1249,7 @@ function closeCp(){$("cpScrim").hidden=true;S.cpOpen=null;cpMark()}
 function cpMark(){for(const c of $("cps").querySelectorAll(".cp[data-cp]")){const o=!$("cpScrim").hidden&&c.dataset.cp===S.cpOpen;c.classList.toggle("open",o);c.setAttribute("aria-expanded",o)}}
 // keep the details panel inside the card grid, straight under the two big cards
 const CPI=$("cpScrim");
-function cpPlace(){const g=$("cps"),sn=g.querySelector(".cp.sn"),open=!CPI.hidden&&S.cpOpen?g.querySelector(`.cp[data-cp="${S.cpOpen}"]`):null;if(open){if(open.nextSibling!==CPI)g.insertBefore(CPI,open.nextSibling)}else if(CPI.parentNode!==g||CPI.nextSibling!==sn)g.insertBefore(CPI,sn)}
+function cpPlace(){const g=$("cps"),sn=g.querySelector(".cp.sn"),open=!CPI.hidden&&S.cpOpen?g.querySelector(`.cp[data-cp="${S.cpOpen}"]`):null;if(open){if(CPI.parentNode!==open)open.appendChild(CPI)}else if(CPI.parentNode!==g||CPI.nextSibling!==sn)g.insertBefore(CPI,sn)}
 $("cps").addEventListener("click",e=>{if(e.target.closest("a"))return;const cm=e.target.closest("[data-cam]");if(cm){$("tabs").querySelector('[data-p="pC"]').click();$("tabs").scrollIntoView({behavior:"smooth",block:"start"});return}const od=e.target.closest("#otherDir");if(od){const b=[...$("dirSeg").children].find(x=>x.dataset.v!==S.dir);if(b)b.click();scrollTo({top:0,behavior:"smooth"});return}const st=e.target.closest("[data-stop]");
   if(st){QS.stop=st.dataset.stop;qsRender(true);$("qsBox").scrollIntoView({behavior:"smooth",block:"start"});return}
   if(e.target.closest("#cpScrim"))return;
@@ -1741,6 +1749,29 @@ h1,h2,.num,.brand,.chip,.act,.cta,.other,.lvp{font-family:"Baloo 2",Inter,system
 .cp.sn{cursor:default}
 @media (prefers-reduced-motion:reduce){.lp-live,.lp-arm{animation:none}}
 .tt-src{font-size:11.5px;opacity:.85}
+</style>
+<style id="v2compact">
+/* compact cards: details open inside the card */
+.cp{padding:12px 14px 10px!important;border-radius:22px}
+.cp-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ic-btn{min-height:34px;width:34px;border-radius:50%;background:light-dark(#f1f4f6,#25302b);font-size:15px;flex:none}
+.cp .num{font-size:46px;margin-top:2px}
+.cp .num small{font-size:19px}
+.cp-main{margin-top:2px}
+.cp-main .lampu{margin:-6px 0 -6px}
+.cp-lv{margin-top:2px}
+.cp .meta{font-size:13px;margin-top:6px;line-height:1.35}
+.trail{margin-top:8px}
+.cp-foot{display:flex;align-items:center;justify-content:space-between;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.more-l{color:var(--go);font:700 15px "Baloo 2",Inter,sans-serif;display:inline-flex;align-items:center;gap:4px}
+.chev{display:inline-block;transition:transform .2s}
+.cp.open .chev{transform:rotate(180deg)}
+.nav-l{color:var(--ink);font:700 14px "Baloo 2",Inter,sans-serif;text-decoration:none;padding:4px 10px;border-radius:999px;background:light-dark(#f1f4f6,#25302b)}
+.cp .cpi{border:0;border-top:1px dashed var(--line);border-radius:0;padding:10px 0 2px;margin-top:8px;background:transparent;box-shadow:none;animation:cpiIn .2s ease-out}
+.cp .cpi::before{display:none}
+.cp .cpi-top{display:none}
+.cp .cpi .acts{display:none}
+.cps{gap:12px}
 </style>
 </body>
 </html>
