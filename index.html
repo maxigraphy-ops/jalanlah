@@ -654,7 +654,7 @@ function ago(at){const m=Math.max(1,Math.round((Date.now()-at)/60e3));return m<6
 function stat(cp){
   const now=Date.now(),d=new Date();
   const r=pool(S.reports.filter(x=>x.cp===cp&&x.dir===S.dir&&x.mode===S.mode&&now-x.at<90*60e3));
-  if(r.length<2){const hf=histFor(cp);{const rd=typeof roadFor==="function"&&roadFor(cp),hp=typeof holEst==="function"&&holEst(cp);const clr=!!(hp&&rd&&(rd.delay||0)<10);if(hp&&!(rd&&(rd.mins>=hp.lo*60||clr)))return{...hp,n:r.length,last:hf.last};if(rd)return{mins:rd.mins,n:r.length,v:0,est:true,src:"tt",tr:0,delay:rd.delay,clr,last:hf.last}}
+  if(r.length<2){const hf=histFor(cp);{const rd=typeof roadFor==="function"&&roadFor(cp),hp=typeof holEst==="function"&&holEst(cp);const clr=!!(hp&&rd&&(rd.delay||0)<10);if(hp&&S.mode==="bus"&&typeof busClear==="function"&&busClear(cp))return{mins:hf.lw||base(cp,S.dir,S.mode,d.getHours(),d.getDay()),n:r.length,v:0,est:true,src:hf.lw?"lw":"pat",tr:0,last:hf.last,clr:true};if(hp&&!(rd&&(rd.mins>=hp.lo*60||clr)))return{...hp,n:r.length,last:hf.last};if(rd)return{mins:rd.mins,n:r.length,v:0,est:true,src:"tt",tr:0,delay:rd.delay,clr,last:hf.last}}
     if(hf.lw)return{mins:hf.lw,n:r.length,v:0,est:true,src:"lw",tr:0,last:hf.last};
     return{mins:base(cp,S.dir,S.mode,d.getHours(),d.getDay()),n:r.length,v:0,est:true,src:"pat",tr:0,last:hf.last}}
   const a=wmed(r.filter(x=>now-x.at<30*60e3)),b=wmed(r.filter(x=>now-x.at>=30*60e3));
@@ -736,7 +736,7 @@ function trail(cp){const now=Date.now(),r=S.reports.filter(x=>x.cp===cp&&x.dir==
 const NAVQ={sg2my:{woodlands:"Woodlands Checkpoint",tuas:"Tuas Checkpoint"},my2sg:{woodlands:"Bangunan Sultan Iskandar CIQ",tuas:"Kompleks Sultan Abu Bakar CIQ"}};
 function cardV2(id,name,s,isBest,bus){const L=s.src==="hol"?"r":s.src==="tt"?ttLvl(s):lvlOf(id,s.mins);
   const meta=s.src==="hol"?`${bus?t("afterBoard")+" · ":""}${v2("hol")} <span class="tt-src">${v2("holSrc")}</span>`:s.src==="tt"?`${s.clr?`<b>${v2("clr")}</b> `:""}${v2("tt")}${s.delay?` <b>${v2("ttD")(s.delay)}</b>`:""} <span class="tt-src">${v2("ttSrc")}</span>`:
-    s.est?`${bus?t("afterBoard")+" · ":""}<span class="est">${s.src==="lw"?t("lwTag"):t("est")}</span>`:
+    s.est?`${bus?t("afterBoard")+" · ":""}${s.clr?`<b>${v2("clrBus")}</b> `:""}<span class="est">${s.src==="lw"?t("lwTag"):t("est")}</span>`:
     `${bus?t("afterBoard")+" · ":""}${t("reps")(s.n)}${s.v?`, ${v2("vfy")(s.v)}`:""} · ${t("latest")(ago(s.lastAt))}`;
   const tr=s.tr>0?`<span class="trend up">${t("up")}</span>`:s.tr<0?`<span class="trend down">${t("down")}</span>`:"";
   const nav=`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(NAVQ[S.dir][id])}&travelmode=driving`;
@@ -830,6 +830,13 @@ Object.assign(V2.zh,{clr:"虽然是假期，现在路况看起来顺畅。",clrW
 Object.assign(V2.ms,{clr:"Jalan nampak lancar sekarang walaupun cuti.",clrWhy:c=>`Trafik langsung nampak lancar di sini. ${c} mungkin masih sesak kerana cuti. Belum ada laporan langsung.`,hrs:"jam",hol:"Anggaran puncak cuti. Belum ada laporan langsung.",holSrc:"Berdasarkan nasihat cuti ICA",
   holH:"Puncak cuti: menunggu lama di kedua-duanya",holWhy:"ICA jangka sehingga kira-kira 3 jam dengan kereta waktu puncak. Awal pagi atau lewat malam biasanya lebih cepat.",
   icaN:"ICA: sehingga kira-kira 3 jam dengan kereta waktu puncak. Awal pagi atau lewat malam biasanya lebih cepat."});
+
+// Bus riders: TomTom only measures cars, but clear roads at the checkpoint plus no "very long" bus queue report means no holiday crush right now.
+function busClear(cp){const x=S.road[cp+":"+S.dir];if(!x||Date.now()-x.at>=35*60e3||(x.delay||0)>=10)return false;
+  return !Object.keys(BPS).some(k=>BPS[k].cp===cp&&BPS[k].dir===S.dir&&busLevel(k)>=3)}
+Object.assign(V2.en,{clrBus:"Roads look clear now, despite the holiday. No long bus queue reported."});
+Object.assign(V2.zh,{clrBus:"虽然是假期，现在路况顺畅，也没有人报巴士排长龙。"});
+Object.assign(V2.ms,{clrBus:"Jalan nampak lancar walaupun cuti. Tiada laporan barisan bas panjang."});
 function cpMeta(s,cp){const L=lvlOf(cp,s.mins),lv=`<span class="lvp ${L}">${t("c"+L)}</span>`;
   if(s.est)return `${lv}<span class="est">${s.src==="lw"?t("lwTag"):t("est")}</span>${s.last?`<br>${t("lastRep")(s.last.mins,ago(s.last.at))}`:""}`;
   return `${lv}${t("reps")(s.n)}${s.v?" · "+t("ver")(s.v):""} · <span class="trend ${s.tr>0?"up":s.tr<0?"down":""}">${s.tr>0?t("up"):s.tr<0?t("down"):t("flat")}</span><br>${t("latest")(ago(s.lastAt))}`}
