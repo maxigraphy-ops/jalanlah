@@ -64,6 +64,7 @@ td{padding:8px 6px;border-bottom:1px solid #1a2539;text-align:right;white-space:
 .err{color:#ff7a7a;font-size:13px;min-height:20px;margin-top:8px}
 .foot{color:var(--mute);font-size:12px;margin-top:18px}
 .demo{background:#3a2a00;color:var(--y);border-radius:8px;padding:6px 10px;font-size:12.5px;font-weight:700}
+.idea{background:#0e1626;border:1px solid var(--line);border-radius:10px;padding:10px 12px}.idea-t{white-space:pre-wrap;word-break:break-word}.idea-m{color:var(--mut);font-size:12px;margin-top:4px}
 .empty{color:var(--mute);font-size:13px;padding:8px 0}
 </style>
 </head>
@@ -107,6 +108,8 @@ async function load(){
       const t=await r.text();
       if(!r.ok){sessionStorage.removeItem("jl_pin");return gate(/locked/.test(t)?"Too many wrong PINs. Try again in an hour.":/wrong pin/.test(t)?"Wrong PIN.":"Couldn't load ("+r.status+").")}
       data=JSON.parse(t);
+      try{const r2=await fetch(SUPA.url+"/rest/v1/rpc/stats_ideas",{method:"POST",headers:{apikey:SUPA.key,"Content-Type":"application/json"},body:JSON.stringify({p_pin:pin,p_limit:50})});
+        data.ideas=r2.ok?await r2.json():null}catch(e){data.ideas=null}
     }catch(e){return gate("No connection. Try again.")}
   }
   draw(data);
@@ -215,6 +218,15 @@ function draw(d){
     b2.append(lb,cd,bt);L.append(b2)});
   c3.append(L);app.append(c3);
 
+  // Ideas sent to @JalanLah_Bot
+  const c4=el("div","card");c4.append(el("h2",null,"Ideas from users"),el("p","hint","Messages people sent to @JalanLah_Bot on Telegram. Newest first."));
+  const ideas=d.ideas;
+  if(ideas===null||ideas===undefined)c4.append(el("div","empty","Ideas will show here once the bot update is live."));
+  else if(!ideas.length)c4.append(el("div","empty","No ideas yet. The About section invites people to send them."));
+  else{const ul=el("div","rows");ideas.forEach(x=>{const r=el("div","idea");const when=new Date(x.at).toLocaleString("en-SG",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"});
+    r.append(el("div","idea-t",x.body),el("div","idea-m",when+(x.lang?" · "+x.lang:"")));ul.append(r)});c4.append(ul)}
+  app.append(c4);
+
   const ft=el("div","foot");ft.textContent="Counts start from the site update on 23 Dec 2026. A visit = one phone or computer on one day. No names or IP addresses are stored. Contributed = that device sent a crossing time or bus queue report on the same day.";
   const out=el("button","btn","Lock");out.style.cssText="margin-top:10px;background:#22304a;color:#e8eef8";out.onclick=()=>{sessionStorage.removeItem("jl_pin");gate()};
   app.append(ft,out);
@@ -231,6 +243,7 @@ function demo(){
   return{days,today:iso(today),daily,sources,countries:[{cc:"SG",visitors:Math.round(V*.6)},{cc:"MY",visitors:Math.round(V*.36)},{cc:"OT",visitors:Math.round(V*.04)}],
     devices:[{device:"iphone",visitors:Math.round(V*.48)},{device:"android",visitors:Math.round(V*.37)},{device:"desktop",visitors:Math.round(V*.15)}],
     langs:[{lang:"en",visitors:Math.round(V*.7)},{lang:"zh",visitors:Math.round(V*.21)},{lang:"ms",visitors:Math.round(V*.09)}],
+    ideas:[{at:new Date().toISOString(),lang:"en",body:"Can add Kranji MRT bus queue photos?"},{at:new Date(Date.now()-864e5).toISOString(),lang:"ms",body:"Tambah masa menunggu untuk pejalan kaki"}],
     totals:{visitors:V,people:Math.round(V*.62),views:Math.round(V*1.6),contributors:sources.reduce((a,s)=>a+s.contributors,0),app:agg["home-screen"]||0,returning:Math.round(V*.2)}};
 }
 let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{if(app.querySelector(".kpis"))load()},300)});

@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="JalanLah">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Baloo+2:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f5f4ef,#17181b);--card:light-dark(#ffffff,#222428);--ink:light-dark(#161616,#f1f1f1);--mut:light-dark(#62605a,#a9a9a9);--line:light-dark(#e4e1d8,#34363b);--seg:light-dark(#e8e6de,#2b2d31);--y:#ffc400;--go:light-dark(#00994a,#2bcf73);--red:#e0322b}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -202,7 +202,7 @@ header{padding:14px 0 6px}
 </style>
 <section class="answer">
   <div class="wrap">
-    <div class="verdict"><h1 id="verdict">…</h1><p id="why"></p></div>
+    <div id="notes" class="notes"></div><div class="hero" id="hero"><div class="hero-lp" id="vLamp"></div><div class="bubble verdict"><h1 id="verdict">…</h1><p id="why"></p></div></div>
     <div class="wx" id="wxStrip" hidden></div>
     <div class="cps" id="cps"></div>
     <section class="cpd cpi" id="cpScrim" hidden aria-labelledby="cpT">
@@ -286,9 +286,9 @@ footer li{margin-bottom:6px}
       <h3 data-i="hTrust"></h3><ul><li data-i="tr1"></li><li data-i="tr2"></li><li data-i="tr3"></li><li data-i="tr4"></li></ul>
       <h3 data-i="hNot"></h3><p data-i="notP"></p>
       <h3 data-i="hDeal"></h3><p data-i="dealP"></p>
-      <p data-i="sign" style="font-style:italic;color:var(--mut)"></p>
+      <p data-i="sign" style="font-style:italic;color:var(--mut)"></p><h2 data-i="thxT" style="margin-top:22px"></h2><p data-i="thxP"></p><ul class="thx"><li data-i="thx1"></li><li data-i="thx2"></li><li data-i="thx3"></li><li data-i="thx4"></li></ul><p data-i="thxIdea" style="font-weight:600"></p>
       <h2 data-i="hFaq" style="margin-top:22px"></h2>
-      <details class="faq"><summary data-i="q1"></summary><p data-i="a1"></p></details><details class="faq"><summary data-i="q2"></summary><p data-i="a2"></p></details><details class="faq"><summary data-i="q3"></summary><p data-i="a3"></p></details><details class="faq"><summary data-i="q4"></summary><p data-i="a4"></p></details><details class="faq"><summary data-i="q5"></summary><p data-i="a5"></p></details><details class="faq"><summary data-i="q6"></summary><p data-i="a6"></p></details><details class="faq"><summary data-i="q7"></summary><p data-i="a7"></p></details><details class="faq"><summary data-i="q8"></summary><p data-i="a8"></p></details><details class="faq"><summary data-i="q9"></summary><p data-i="a9"></p></details><details class="faq"><summary data-i="q10"></summary><p data-i="a10"></p></details>
+      <details class="faq"><summary data-i="q1"></summary><p data-i="a1"></p></details><details class="faq"><summary data-i="q2"></summary><p data-i="a2"></p></details><details class="faq"><summary data-i="q3"></summary><p data-i="a3"></p></details><details class="faq"><summary data-i="q4"></summary><p data-i="a4"></p></details><details class="faq"><summary data-i="q5"></summary><p data-i="a5"></p></details><details class="faq"><summary data-i="q6"></summary><p data-i="a6"></p></details><details class="faq"><summary data-i="q7"></summary><p data-i="a7"></p></details><details class="faq"><summary data-i="q8"></summary><p data-i="a8"></p></details><details class="faq"><summary data-i="q9"></summary><p data-i="a9"></p></details><details class="faq"><summary data-i="q10"></summary><p data-i="a10"></p></details><details class="faq"><summary data-i="q11"></summary><p data-i="a11"></p></details><details class="faq"><summary data-i="q12"></summary><p data-i="a12"></p></details>
     </details>
     <p class="mut" data-i="foot">Free · No ads · Cameras: LTA / data.gov.sg</p>
   </div>
@@ -654,7 +654,7 @@ function ago(at){const m=Math.max(1,Math.round((Date.now()-at)/60e3));return m<6
 function stat(cp){
   const now=Date.now(),d=new Date();
   const r=pool(S.reports.filter(x=>x.cp===cp&&x.dir===S.dir&&x.mode===S.mode&&now-x.at<90*60e3));
-  if(r.length<2){const hf=histFor(cp);
+  if(r.length<2){const hf=histFor(cp);{const rd=typeof roadFor==="function"&&roadFor(cp);if(rd)return{mins:rd.mins,n:r.length,v:0,est:true,src:"tt",tr:0,delay:rd.delay,last:hf.last}}
     if(hf.lw)return{mins:hf.lw,n:r.length,v:0,est:true,src:"lw",tr:0,last:hf.last};
     return{mins:base(cp,S.dir,S.mode,d.getHours(),d.getDay()),n:r.length,v:0,est:true,src:"pat",tr:0,last:hf.last}}
   const a=wmed(r.filter(x=>now-x.at<30*60e3)),b=wmed(r.filter(x=>now-x.at>=30*60e3));
@@ -662,6 +662,104 @@ function stat(cp){
 }
 const midnight=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()};
 
+// ===== v2 look =====
+const V2={en:{det:"Details",nav:"Navigate",cams:"Cameras",ago90:"90 min ago",now:"now",other:"Other way",noRep:"No reports yet. Your time would be the first.",
+  vfy:n=>`${n} with location`,hsT:"Add to home screen",hsS:"One tap next time you queue",hsB:"How?",
+  hsHow:"iPhone: tap Share, then Add to Home Screen. Android: tap ⋮, then Add to Home screen.",close:"Hide"},
+ zh:{det:"详情",nav:"导航",cams:"镜头",ago90:"90 分钟前",now:"现在",other:"反方向",noRep:"还没有回报，你的时间会是第一笔。",
+  vfy:n=>`${n} 条带定位`,hsT:"加到主屏幕",hsS:"下次排队一按就开",hsB:"怎么做？",
+  hsHow:"iPhone：点分享，再点「添加到主屏幕」。Android：点 ⋮，再点「添加到主屏幕」。",close:"隐藏"},
+ ms:{det:"Butiran",nav:"Navigasi",cams:"Kamera",ago90:"90 min lalu",now:"kini",other:"Arah lain",noRep:"Belum ada laporan. Masa anda yang pertama.",
+  vfy:n=>`${n} dengan lokasi`,hsT:"Tambah ke skrin utama",hsS:"Satu ketik bila beratur nanti",hsB:"Caranya?",
+  hsHow:"iPhone: ketik Kongsi, kemudian Tambah ke Skrin Utama. Android: ketik ⋮, kemudian Tambah ke skrin utama.",close:"Sembunyi"}};
+const v2=k=>(V2[S.lang]||V2.en)[k];
+// Holidays that change border traffic. b = both sides, sg = Singapore only, my = Johor only.
+// Sources: MOM gazette 2027 (SG); PM's Dept list via FMM circular (Johor). Sunday replacement days follow the official rule; check before relying on them.
+const HOL={"2026-12-25":["b","xmas"],"2027-01-01":["sg","ny"],"2027-01-22":["my","tpm"],"2027-02-06":["b","cny"],"2027-02-07":["b","cny"],"2027-02-08":["b","cnyr"],
+ "2027-02-09":["my","rep"],"2027-03-10":["b","hrp"],"2027-03-11":["my","hrp"],"2027-03-23":["my","sultan"],"2027-03-26":["sg","gf"],"2027-05-01":["b","lab"],
+ "2027-05-17":["b","haji"],"2027-05-20":["b","ves"],"2027-06-06":["my","awm"],"2027-06-07":["my","agong"],"2027-06-08":["my","rep"],"2027-07-11":["my","hol"],
+ "2027-07-12":["my","rep"],"2027-08-09":["sg","ndp"],"2027-08-15":["my","maulid"],"2027-08-16":["my","rep"],"2027-08-31":["my","merdeka"],"2027-09-16":["my","mday"],
+ "2027-10-28":["b","dv"],"2027-12-25":["b","xmas"]};
+const HN={xmas:["🎄","Christmas","圣诞节","Hari Krismas"],ny:["🎆","New Year's Day","元旦","Hari Tahun Baru"],tpm:["🗓️","Thaipusam","大宝森节","Thaipusam"],
+ cny:["🧧","Chinese New Year","农历新年","Tahun Baru Cina"],cnyr:["🧧","Chinese New Year holiday","农历新年假期","Cuti Tahun Baru Cina"],rep:["🗓️","Replacement holiday","补假","Cuti ganti"],
+ hrp:["🌙","Hari Raya Puasa","开斋节","Hari Raya Aidilfitri"],sultan:["🗓️","Sultan of Johor's Birthday","柔佛苏丹华诞","Hari Keputeraan Sultan Johor"],gf:["🗓️","Good Friday","耶稣受难日","Jumaat Agung"],
+ lab:["🗓️","Labour Day","劳动节","Hari Pekerja"],haji:["🌙","Hari Raya Haji","哈芝节","Hari Raya Aidiladha"],ves:["🪷","Vesak Day","卫塞节","Hari Wesak"],
+ awm:["🌙","Awal Muharram","回历新年","Awal Muharam"],agong:["🗓️","Agong's Birthday","最高元首华诞","Hari Keputeraan Agong"],hol:["🗓️","Hol Almarhum Sultan Iskandar","已故苏丹依斯干达纪念日","Hari Hol Almarhum Sultan Iskandar"],
+ ndp:["🇸🇬","National Day","新加坡国庆日","Hari Kebangsaan Singapura"],maulid:["🌙","Prophet Muhammad's Birthday","先知穆罕默德诞辰","Maulidur Rasul"],
+ merdeka:["🇲🇾","Merdeka Day","马来西亚国庆日","Hari Kebangsaan"],mday:["🇲🇾","Malaysia Day","马来西亚日","Hari Malaysia"],dv:["🪔","Deepavali","屠妖节","Deepavali"]};
+const HT={en:{today:n=>`${n} today`,tmr:n=>`${n} tomorrow`,
+   eb:"Holiday on both sides. Into JB gets heavy from late afternoon.",esg:"Singapore holiday. Expect more cars into JB after work.",emy:"Johor holiday. Expect more people heading home to JB after work.",
+   tb:"Holiday on both sides. Check both checkpoints before you go.",tsg:"Singapore holiday. Check both checkpoints before you go.",tmy:"Johor holiday. Check both checkpoints before you go.",
+   lastT:"Long weekend ends today",last:"The trip back into Singapore usually peaks in the evening."},
+ zh:{today:n=>`今天${n}`,tmr:n=>`明天${n}`,eb:"两边都放假，去新山傍晚开始变塞。",esg:"新加坡假期，下班后去新山的车会比较多。",emy:"柔佛假期，下班后回新山的人会比较多。",
+   tb:"两边都放假，出门前先看看两个关卡。",tsg:"新加坡假期，出门前先看看两个关卡。",tmy:"柔佛假期，出门前先看看两个关卡。",lastT:"长周末最后一天",last:"回新加坡通常傍晚最塞。"},
+ ms:{today:n=>`${n} hari ini`,tmr:n=>`${n} esok`,eb:"Cuti di kedua-dua negara. Ke JB sesak dari lewat petang.",esg:"Cuti Singapura. Lebih banyak kereta ke JB selepas waktu kerja.",
+   emy:"Cuti Johor. Lebih ramai balik ke JB selepas waktu kerja.",tb:"Cuti di kedua-dua negara. Semak kedua-dua pusat pemeriksaan sebelum bertolak.",
+   tsg:"Cuti Singapura. Semak kedua-dua pusat pemeriksaan sebelum bertolak.",tmy:"Cuti Johor. Semak kedua-dua pusat pemeriksaan sebelum bertolak.",lastT:"Hari terakhir cuti panjang",last:"Perjalanan balik ke Singapura biasanya paling sesak waktu petang."}};
+function sgDate(){return new Date(Date.now()+8*3600e3).toISOString().slice(0,10)}
+function dAdd(d,n){const x=new Date(d+"T12:00:00Z");x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)}
+const sgOff=d=>(HOL[d]&&HOL[d][0]!=="my")||[0,6].includes(new Date(d+"T12:00:00Z").getUTCDay());
+function holNote(d){const ht=HT[S.lang]||HT.en,li={en:1,zh:2,ms:3}[S.lang]||1;
+  // last day of a Singapore long weekend (3+ days off with a holiday in it): the return trip matters most
+  if(sgOff(d)&&!sgOff(dAdd(d,1))){let a=d,hasH=false,len=1;while(sgOff(dAdd(a,-1))){a=dAdd(a,-1);len++}
+    for(let x=a;x<=d;x=dAdd(x,1))if(HOL[x]&&HOL[x][0]!=="my")hasH=true;
+    if(hasH&&len>=3)return {id:"l"+d,i:"🚗",t:ht.lastT,x:ht.last}}
+  if(HOL[d]){const [side,k]=HOL[d],nm=HN[k];return {id:"h"+d,i:nm[0],t:ht.today(nm[li]),x:ht["t"+side]}}
+  const n=dAdd(d,1);if(HOL[n]){const [side,k]=HOL[n],nm=HN[k];return {id:"e"+d,i:nm[0],t:ht.tmr(nm[li]),x:ht["e"+side]}}
+  return null}
+function renderNotes(){const el=$("notes");if(!el)return;const hid=store.get("cw_nd",{}),out=[];const n=holNote(sgDate());
+  if(n&&!hid[n.id])out.push(`<div class="note n-day"><span class="n-ic" aria-hidden="true">${n.i}</span><div class="n-tx"><b>${n.t}</b><span>${n.x}</span></div><button class="n-x" data-nx="${n.id}" aria-label="${v2("close")}">✕</button></div>`);
+  const app=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+  if(!app&&!hid.hs)out.push(`<div class="note n-hs"><span class="n-ic" aria-hidden="true">${lampu("g",34)}</span><div class="n-tx"><b>${v2("hsT")}</b><span id="hsTx">${v2("hsS")}</span></div><button class="n-b" id="hsB">${v2("hsB")}</button><button class="n-x" data-nx="hs" aria-label="${v2("close")}">✕</button></div>`);
+  el.innerHTML=out.join("")}
+document.addEventListener("click",e=>{const x=e.target.closest("[data-nx]");if(x){const h=store.get("cw_nd",{});h[x.dataset.nx]=1;store.set("cw_nd",h);renderNotes();return}
+  if(e.target.closest("#hsB")){const t2=$("hsTx");if(t2)t2.textContent=v2("hsHow");e.target.closest("#hsB").remove()}});
+// Lampu: chubby yellow buddy wearing its traffic lights as a cap. Face follows the queue: g happy, a unsure, r worried.
+function lampu(L,size,wave){const lit={g:2,a:1,r:0}[L]??1,C=["#ff5b4f","#ffb21e","#21c46b"],uid="lp"+Math.random().toString(36).slice(2,7);
+  const lamps=[37,50,63].map((x,i)=>i===lit?`<circle cx="${x}" cy="17" r="9" fill="${C[i]}" opacity=".3"/><circle cx="${x}" cy="17" r="5.6" fill="${C[i]}"/><circle cx="${x-1.8}" cy="15.2" r="1.6" fill="#fff" opacity=".8"/>`:`<circle cx="${x}" cy="17" r="5" fill="#4a5568"/>`).join("");
+  const eye=x=>`<ellipse cx="${x}" cy="63" rx="5.6" ry="7" fill="#2b2530"/><circle cx="${x+1.8}" cy="60" r="2.3" fill="#fff"/><circle cx="${x-2}" cy="66" r="1.1" fill="#fff"/>`;
+  const eyes=L==="g"?`<path d="M29 64q6-8 12 0M59 64q6-8 12 0" fill="none" stroke="#2b2530" stroke-width="3.6" stroke-linecap="round"/>`:eye(35)+eye(65)+
+    (L==="r"?`<path d="M28 55l10-4.5M72 55l-10-4.5" stroke="#2b2530" stroke-width="2.6" stroke-linecap="round"/><path d="M80 44q4 6 0 9q-4-3 0-9z" fill="#7cc4ff"/>`:"");
+  const mouth=L==="g"?`<path d="M43 72q7 9 14 0z" fill="#7a2e32"/><path d="M46.5 75.5q3.5 3 7 0" fill="#ff8b8b"/>`:
+    L==="a"?`<path d="M44 76q3-2.5 6 0t6 0" fill="none" stroke="#2b2530" stroke-width="2.6" stroke-linecap="round"/>`:`<path d="M44 78q6-6 12 0" fill="none" stroke="#2b2530" stroke-width="2.8" stroke-linecap="round"/>`;
+  const armR=wave?`<g class="lp-arm"><ellipse cx="93" cy="50" rx="6" ry="10" transform="rotate(30 93 50)" fill="#ffc72e" stroke="#f0a20c" stroke-width="1.2"/></g>`:`<ellipse cx="87" cy="74" rx="5.5" ry="8" transform="rotate(20 87 74)" fill="#f3a914"/>`;
+  return `<svg class="lampu${wave?" lp-live":""}" viewBox="-2 0 104 112" width="${size}" height="${Math.round(size*1.12)}" aria-hidden="true"><defs><linearGradient id="${uid}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffdb5c"/><stop offset="1" stop-color="#ffb81f"/></linearGradient></defs>`+
+   `<ellipse cx="50" cy="107" rx="27" ry="4" fill="#000" opacity=".1"/><rect x="30" y="94" width="14" height="10" rx="5" fill="#e79c0e"/><rect x="56" y="94" width="14" height="10" rx="5" fill="#e79c0e"/>`+
+   `<ellipse cx="13" cy="74" rx="5.5" ry="8" transform="rotate(-20 13 74)" fill="#f3a914"/>${armR}`+
+   `<rect x="12" y="22" width="76" height="78" rx="34" fill="url(#${uid}b)"/><ellipse cx="38" cy="34" rx="14" ry="6" fill="#fff" opacity=".35"/>`+
+   `<rect x="25" y="7" width="50" height="20" rx="10" fill="#2a3242"/>${lamps}`+
+   `<ellipse cx="25" cy="74" rx="6.5" ry="4" fill="#ff7f6e" opacity=".45"/><ellipse cx="75" cy="74" rx="6.5" ry="4" fill="#ff7f6e" opacity=".45"/>${eyes}${mouth}</svg>`}
+// Dots: every report in the last 90 minutes, placed by time, coloured by how busy it was
+function trail(cp){const now=Date.now(),r=S.reports.filter(x=>x.cp===cp&&x.dir===S.dir&&x.mode===S.mode&&now-x.at<90*60e3);
+  if(!r.length)return "";
+  return `<div class="trail" aria-label="${r.length}"><div class="tr-line">${r.map(x=>`<i class="tr-d ${lvlOf(cp,x.mins)}" style="left:${(100-(now-x.at)/(90*60e3)*100).toFixed(1)}%" title="${x.mins} ${t("min")}"></i>`).join("")}</div><div class="tr-lab"><span>${v2("ago90")}</span><span>${v2("now")}</span></div></div>`}
+const NAVQ={sg2my:{woodlands:"Woodlands Checkpoint",tuas:"Tuas Checkpoint"},my2sg:{woodlands:"Bangunan Sultan Iskandar CIQ",tuas:"Kompleks Sultan Abu Bakar CIQ"}};
+function cardV2(id,name,s,isBest,bus){const L=s.src==="tt"?ttLvl(s):lvlOf(id,s.mins);
+  const meta=s.src==="tt"?`${v2("tt")}${s.delay?`<br><b>${v2("ttD")(s.delay)}</b>`:""}<br><small class="tt-src">${v2("ttSrc")}</small>`:s.est?`<span class="est">${s.src==="lw"?t("lwTag"):t("est")}</span>`:
+    `${t("reps")(s.n)}${s.v?`, ${v2("vfy")(s.v)}`:""}<br>${t("latest")(ago(s.lastAt))}`;
+  const tr=s.tr>0?`<span class="trend up">${t("up")}</span>`:s.tr<0?`<span class="trend down">${t("down")}</span>`:"";
+  const nav=`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(NAVQ[S.dir][id])}&travelmode=driving`;
+  return `<div class="cp${isBest?" best":""}" data-cp="${id}"><div class="chips"><span class="chip c-dir">${t(S.dir)}</span><span class="chip c-cp">${name}</span><span class="chip c-md">${t(S.mode)}</span>${isBest?`<span class="chip c-best">${t("best")}</span>`:""}</div>`+
+   `<div class="cp-main"><div class="cp-n"><div class="num">${s.est?"~":""}${s.mins}<small>${t("min")}</small></div><div class="cp-lv"><span class="lvp ${L}">${t("c"+L)}</span>${tr}</div></div>${lampu(L,76)}</div>`+
+   `${bus?`<div class="meta">${t("afterBoard")}</div>`:""}${s.est?"":trail(id)}<div class="meta">${meta}</div>`+
+   `<div class="cp-acts"><button type="button" class="act a-det">${v2("det")}</button>${bus?"":`<a class="act a-nav" href="${nav}" target="_blank" rel="noopener">${v2("nav")}</a>`}<button type="button" class="act a-cam" data-cam="1" aria-label="${v2("cams")}">📷</button></div></div>`}
+function otherDirStrip(){const od=S.dir==="sg2my"?"my2sg":"sg2my",keep=S.dir;S.dir=od;const a=stat("woodlands"),b=stat("tuas");S.dir=keep;
+  const one=(nm,x,cp)=>`<span class="od-i"><span class="od-n"><i class="od-d ${lvlOf(cp,x.mins)}"></i>${nm}</span><span><b>${x.est?"~":""}${x.mins}</b> <small>${t("min")}</small></span></span>`;
+  return `<button type="button" class="other" id="otherDir"><span class="chip c-dir2">${t(od)}</span>${one(t("wd"),a,"woodlands")}${one(t("tu"),b,"tuas")}<span class="od-go" aria-hidden="true">›</span></button>`}
+// TomTom road times (saved every 5 min by the server). Used only when a checkpoint has fewer than 2 live reports.
+S.road={};
+async function loadRoad(){if(!SUPA_ON)return;try{const since=new Date(Date.now()-20*60e3).toISOString();
+  const r=await fetch(SUPA.url+"/rest/v1/road_now?select=route,at,travel_s,delay_s&at=gte."+encodeURIComponent(since)+"&order=at.desc&limit=12",{headers:{apikey:SUPA.key}});
+  if(!r.ok)return;const j=await r.json(),m={};for(const x of j)if(!m[x.route])m[x.route]={mins:Math.max(1,Math.round(x.travel_s/60)),delay:Math.round((x.delay_s||0)/60),at:Date.parse(x.at)};
+  S.road=m;render()}catch(e){}}
+function roadFor(cp){const x=S.road[cp+":"+S.dir];return x&&Date.now()-x.at<20*60e3&&S.mode!=="bus"?x:null}
+setTimeout(loadRoad,1500);setInterval(()=>{if(!document.hidden)loadRoad()},5*60e3);
+Object.assign(V2.en,{tt:"Live traffic estimate (TomTom). No live reports yet.",ttD:n=>`+${n} min from traffic`,ttGo:c=>`${c} looks faster`,ttWhy:d=>`About ${d} min less in live traffic. No live reports yet.`,ttSame:"Both look similar",ttSameWhy:"Live traffic shows similar times. No live reports yet.",ttSrc:"Traffic © TomTom"});
+Object.assign(V2.zh,{tt:"实时交通估算（TomTom），还没有现场回报。",ttD:n=>`交通多 ${n} 分钟`,ttGo:c=>`${c}看起来较快`,ttWhy:d=>`实时交通约快 ${d} 分钟，还没有现场回报。`,ttSame:"两边差不多",ttSameWhy:"实时交通显示两边时间相近，还没有现场回报。",ttSrc:"交通数据 © TomTom"});
+Object.assign(V2.ms,{tt:"Anggaran trafik langsung (TomTom). Belum ada laporan langsung.",ttD:n=>`+${n} min kerana trafik`,ttGo:c=>`${c} nampak lebih cepat`,ttWhy:d=>`Kira-kira ${d} min lebih cepat ikut trafik langsung. Belum ada laporan langsung.`,ttSame:"Kedua-duanya hampir sama",ttSameWhy:"Trafik langsung tunjuk masa hampir sama. Belum ada laporan langsung.",ttSrc:"Trafik © TomTom"});
+
+// Busy level for a TomTom estimate: how much traffic adds on top of a clear road
+function ttLvl(s){const base=Math.max(1,s.mins-(s.delay||0)),r=(s.delay||0)/base;return r<=.3?"g":r<=1?"a":"r"}
 function cpMeta(s,cp){const L=lvlOf(cp,s.mins),lv=`<span class="lvp ${L}">${t("c"+L)}</span>`;
   if(s.est)return `${lv}<span class="est">${s.src==="lw"?t("lwTag"):t("est")}</span>${s.last?`<br>${t("lastRep")(s.last.mins,ago(s.last.at))}`:""}`;
   return `${lv}${t("reps")(s.n)}${s.v?" · "+t("ver")(s.v):""} · <span class="trend ${s.tr>0?"up":s.tr<0?"down":""}">${s.tr>0?t("up"):s.tr<0?t("down"):t("flat")}</span><br>${t("latest")(ago(s.lastAt))}`}
@@ -688,15 +786,15 @@ function render(){
     const q=Object.keys(BPS).filter(k=>BPS[k].dir===S.dir).map(k=>[k,busLevel(k)]).filter(x=>x[1]>0).sort((a,b)=>a[1]-b[1]);
     why=q.length?t(q.length>1?"busQnow":"busQone")(bpName(q[0][0]),t("lv"+q[0][1])+", "+t("m"+q[0][1])):t("busWhy");
   }else if(both){h=best?t("go")(best==="woodlands"?t("wd"):t("tu")):t("same");why=best?t("why")(diff):t("whySame")}
+  else if(w.src==="tt"&&u.src==="tt"){const dd=Math.abs(w.mins-u.mins);h=dd>=5?v2("ttGo")(w.mins<u.mins?t("wd"):t("tu")):v2("ttSame");why=dd>=5?v2("ttWhy")(dd):v2("ttSameWhy")}
   else if(w.est&&u.est){h=t("noLive");why=w.src==="lw"||u.src==="lw"?t("noLiveWhyLw"):t("noLiveWhy")}
   else{const L=w.est?["tuas",u,t("wd")]:["woodlands",w,t("tu")];h=t("liveOne")(L[0]==="woodlands"?t("wd"):t("tu"),L[1].mins);why=t("liveOneWhy")(L[2])}
   $("verdict").textContent=h;$("why").textContent=why;
+  {const pid=best||(!w.est?"woodlands":"tuas"),ps=pid==="woodlands"?w:u,L=bus||(w.est&&u.est)?"a":best?"g":lvlOf(pid,ps.mins);
+   $("vLamp").innerHTML=lampu(L,104,true);$("hero").dataset.l=L;$("verdict").classList.toggle("long",h.length>16);renderNotes()}
   const cards=[["woodlands",t("wd"),w],["tuas",t("tu"),u]];
   $("cps").className="cps";
-  $("cps").innerHTML=cards.map(([id,name,s])=>
-    `<button type="button" class="cp${best===id?" best":""}" data-cp="${id}"><div class="name"><span>${name}</span>${best===id?`<span class="tag">${t("best")}</span>`:""}</div>`+
-    `<div class="num ${lvlOf(id,s.mins)}">${s.est?"~":""}${s.mins}<small>${t("min")}</small></div>`+
-    `${bus?`<div class="meta">${t("afterBoard")}</div>`:""}<div class="meta">${cpMeta(s,id)}</div><div class="more">${t("tap")}</div></button>`).join("")+(bus?stopsCard():"");
+  $("cps").innerHTML=cards.map(([id,name,s])=>cardV2(id,name,s,best===id,bus)).join("")+(bus?stopsCard():otherDirStrip());
   cpPlace();document.querySelector("section.more").hidden=bus;   // bus riders get the queue view instead of these tabs
   const today=(S.supa||S.cached)&&Number.isFinite(S.todayCount)?S.todayCount:S.reports.filter(x=>x.at>=midnight()).length;
   const lastAny=[...S.reports,...(S.hist||[])].filter(x=>x.dir===S.dir).reduce((a,x)=>Math.max(a,x.at),0);
@@ -1144,7 +1242,7 @@ function cpMark(){for(const c of $("cps").querySelectorAll(".cp[data-cp]")){cons
 // keep the details panel inside the card grid, straight under the two big cards
 const CPI=$("cpScrim");
 function cpPlace(){const g=$("cps"),sn=g.querySelector(".cp.sn");if(CPI.parentNode!==g||CPI.nextSibling!==sn)g.insertBefore(CPI,sn)}
-$("cps").addEventListener("click",e=>{const st=e.target.closest("[data-stop]");
+$("cps").addEventListener("click",e=>{if(e.target.closest("a"))return;const cm=e.target.closest("[data-cam]");if(cm){$("tabs").querySelector('[data-p="pC"]').click();$("tabs").scrollIntoView({behavior:"smooth",block:"start"});return}const od=e.target.closest("#otherDir");if(od){const b=[...$("dirSeg").children].find(x=>x.dataset.v!==S.dir);if(b)b.click();scrollTo({top:0,behavior:"smooth"});return}const st=e.target.closest("[data-stop]");
   if(st){QS.stop=st.dataset.stop;qsRender(true);$("qsBox").scrollIntoView({behavior:"smooth",block:"start"});return}
   if(e.target.closest("#cpScrim"))return;
   const b=e.target.closest(".cp[data-cp]");if(b){if(S.cpOpen===b.dataset.cp&&!$("cpScrim").hidden)closeCp();else openCp(b.dataset.cp)}});
@@ -1508,11 +1606,141 @@ window.addEventListener("offline",()=>render());
   // tidy the address bar so shared links don't carry the tag
   if(tag&&history.replaceState){q.delete("s");q.delete("ref");const u=location.pathname+(q.toString()?"?"+q:"")+location.hash;history.replaceState(null,"",u)}
 }catch(e){}})();
+// About section updates (Dec 2026): visit counting, TomTom estimates, data sources, Telegram, thank you
+Object.assign(T.en,{
+ a4:"Only what's needed for the wait times: the checkpoint, direction, car, bike or bus, how many minutes it took, and when. Each phone gets a random ID so one person can't flood the numbers. To see how people find JalanLah, we also count visits: which app or site you came from, phone or computer, and a rough country from your phone's time zone, once per phone per day. No name, phone number, email, account or location.",
+ a5:"JalanLah shows live numbers only when at least 2 people have timed a crossing in the last 90 minutes. Until then, it shows an estimate and labels it clearly: live road traffic from TomTom when available, otherwise typical patterns. The more people use the timer, the less often you'll see an estimate.",
+ tr4:"Honest when unsure: without enough live reports, JalanLah shows a clearly labelled estimate from live traffic or typical patterns.",
+ q11:"Where do the other numbers come from?",
+ a11:"Traffic cameras: LTA, via data.gov.sg. Live road traffic: TomTom. Weather: data.gov.sg for Singapore and Open-Meteo for Johor. Exchange rate: Frankfurter (European Central Bank reference rates), as a rough guide only. Holiday dates: Singapore's Ministry of Manpower and Malaysia's Prime Minister's Department. Crossing times and bus queues: JalanLah users.",
+ q12:"Can I get updates without opening the page?",
+ a12:"Yes. Join the Telegram channel t.me/jalanlahmy for peak-hour updates, or message @JalanLah_Bot and type /now for the latest times.",
+ thxT:"Thank you",thxP:"JalanLah keeps getting better because of the people who use it.",
+ thx1:"Everyone who timed a crossing or reported a bus queue. Every number here is yours.",
+ thx2:"A daily Tuas bus commuter, for asking us to cover the Tuas bus routes.",
+ thx3:"Friends who asked for automatic checkpoint detection, a safer \"I'm in the queue\" confirmation and a brighter app icon.",
+ thx4:"Early testers who crossed, timed and told us what didn't make sense.",
+ thxIdea:"Got an idea? Send it to @JalanLah_Bot on Telegram."});
+Object.assign(T.zh,{
+ a4:"只收集计算等待时间需要的：关卡、方向、汽车/摩托/巴士、花了几分钟、什么时候。每部手机有一个随机编号，防止有人刷数据。为了知道大家从哪里找到 JalanLah，我们也会统计访问：你从哪个App或网站过来、手机还是电脑、以及根据手机时区判断的大概国家，每部手机每天只算一次。没有名字、电话、电邮、账号或位置。",
+ a5:"只有在过去90分钟内至少有2个人计时，JalanLah 才会显示实时数字。在那之前，会显示清楚标明的估算：有 TomTom 实时路况时用实时路况，否则用平常的规律。越多人计时，就越少看到估算。",
+ tr4:"不确定就直说：实时回报不够时，JalanLah 会显示清楚标明的估算，来自实时路况或平常的规律。",
+ q11:"其他数据从哪里来？",
+ a11:"交通镜头：LTA，经 data.gov.sg。实时路况：TomTom。天气：新加坡用 data.gov.sg，柔佛用 Open-Meteo。汇率：Frankfurter（欧洲央行参考汇率），只供参考。假期日期：新加坡人力部和马来西亚首相署。过关时间和巴士排队：JalanLah 用户。",
+ q12:"不打开网页也能收到更新吗？",
+ a12:"可以。加入 Telegram 频道 t.me/jalanlahmy 收高峰时段更新，或者私讯 @JalanLah_Bot 输入 /now 看最新时间。",
+ thxT:"谢谢大家",thxP:"JalanLah 越来越好，都是因为用它的人。",
+ thx1:"每一位计时过关或回报巴士排队的人。这里的每个数字都是你们的。",
+ thx2:"一位每天坐巴士走大士的通勤者，提议我们加入大士巴士路线。",
+ thx3:"提议自动识别关卡、加上「我在排队」确认提示、换个更亮眼图标的朋友们。",
+ thx4:"最早一批试用的朋友，过关、计时，还告诉我们哪里看不明白。",
+ thxIdea:"有好点子？在 Telegram 发给 @JalanLah_Bot。"});
+Object.assign(T.ms,{
+ a4:"Hanya yang perlu untuk masa menunggu: pusat pemeriksaan, arah, kereta, motor atau bas, berapa minit, dan bila. Setiap telefon dapat ID rawak supaya seorang tak boleh membanjiri angka. Untuk tahu bagaimana orang jumpa JalanLah, kami juga kira lawatan: dari aplikasi atau laman mana anda datang, telefon atau komputer, dan negara kasar berdasarkan zon waktu telefon, sekali sehari bagi setiap telefon. Tiada nama, nombor telefon, e-mel, akaun atau lokasi.",
+ a5:"JalanLah tunjuk angka langsung hanya bila sekurang-kurangnya 2 orang merekod lintasan dalam 90 minit lepas. Sebelum itu, ia tunjuk anggaran yang dilabel dengan jelas: trafik jalan langsung daripada TomTom jika ada, atau corak biasa. Lebih ramai guna pemasa, lebih jarang anda nampak anggaran.",
+ tr4:"Jujur bila tak pasti: bila laporan langsung belum cukup, JalanLah tunjuk anggaran berlabel jelas daripada trafik langsung atau corak biasa.",
+ q11:"Dari mana datangnya angka lain?",
+ a11:"Kamera trafik: LTA, melalui data.gov.sg. Trafik jalan langsung: TomTom. Cuaca: data.gov.sg untuk Singapura dan Open-Meteo untuk Johor. Kadar tukaran: Frankfurter (kadar rujukan Bank Pusat Eropah), sebagai panduan kasar sahaja. Tarikh cuti: Kementerian Tenaga Manusia Singapura dan Jabatan Perdana Menteri Malaysia. Masa lintasan dan barisan bas: pengguna JalanLah.",
+ q12:"Boleh dapat kemas kini tanpa buka laman ini?",
+ a12:"Boleh. Sertai saluran Telegram t.me/jalanlahmy untuk kemas kini waktu puncak, atau mesej @JalanLah_Bot dan taip /now untuk masa terkini.",
+ thxT:"Terima kasih",thxP:"JalanLah semakin baik kerana orang yang menggunakannya.",
+ thx1:"Semua yang merekod lintasan atau melaporkan barisan bas. Setiap angka di sini milik anda.",
+ thx2:"Seorang pengguna bas harian ke Tuas, yang minta kami masukkan laluan bas Tuas.",
+ thx3:"Kawan-kawan yang minta pengesanan pusat pemeriksaan automatik, pengesahan \"Saya sedang beratur\" yang lebih selamat dan ikon aplikasi yang lebih terang.",
+ thx4:"Penguji awal yang melintas, merekod masa dan beritahu kami apa yang mengelirukan.",
+ thxIdea:"Ada idea? Hantar kepada @JalanLah_Bot di Telegram."});
+render();
 if(SUPA_ON&&"serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{})})}
 setInterval(render,60e3);
 if(firstVisit&&!store.get("cw_run",null)){onbLang();$("onbScrim").hidden=false}
 }
 </script>
 <!-- Cloudflare Web Analytics: counts visits, no cookies, no personal data --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "5a3ea19486d849af8e224f572217dab7"}'></script><!-- End Cloudflare Web Analytics -->
+<style id="v2">
+:root{--bg:light-dark(#edf6f0,#0f1613);--card:light-dark(#fff,#18221e);--ink:light-dark(#1f2a37,#eef4f0);--mut:light-dark(#5f6b78,#9db0a7);
+ --line:light-dark(#d8ebdf,#25342d);--seg:light-dark(#fff,#18221e);--go:light-dark(#139a52,#3ad882);--amb:light-dark(#c96f00,#ffc043);--red:light-dark(#de4136,#ff6d60);
+ --edge:light-dark(#cfe5d7,#0a0f0d);--y:#ffc61e}
+body{background:linear-gradient(180deg,light-dark(#d4f2df,#112619) 0,var(--bg) 380px) fixed}
+.wxbg{opacity:.3}
+h1,h2,.num,.brand,.chip,.act,.cta,.other,.lvp{font-family:"Baloo 2",Inter,system-ui,sans-serif}
+.brand{font-size:25px;font-weight:800}
+.seg,.langs{background:var(--seg);border-radius:999px;padding:4px;border:2px solid var(--line);box-shadow:0 3px 0 var(--edge)}
+.seg button,.langs button{border-radius:999px;font-weight:700;font-family:"Baloo 2",Inter,sans-serif;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--go);color:#fff;box-shadow:inset 0 -3px 0 rgba(0,0,0,.16)}
+.langs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+/* tip notes */
+.notes{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.note{display:flex;align-items:center;gap:12px;background:var(--card);border:2px solid var(--line);border-radius:22px;padding:10px 8px 10px 12px;box-shadow:0 3px 0 var(--edge)}
+.n-day{background:light-dark(#fff7dc,#2c2510);border-color:light-dark(#f6dc8f,#5a4818);box-shadow:0 3px 0 light-dark(#f6dc8f,#5a4818)}
+.n-ic{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:light-dark(#eef7f1,#22302a)}
+.n-day .n-ic{background:light-dark(#ffeeb5,#3d3214)}
+.n-tx{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.3}.n-tx b{font:700 16px/1.25 "Baloo 2",Inter,sans-serif}.n-tx span{font-size:13px;color:var(--mut)}
+.n-b{flex:none;min-height:38px;padding:0 12px;border-radius:999px;background:var(--y);color:#2a2000;font:800 15px "Baloo 2",sans-serif;box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}
+.n-x{flex:none;min-height:36px;width:36px;border-radius:50%;color:var(--mut);font-size:15px}
+/* hero: Lampu talking */
+.answer{padding:14px 0 6px}
+.hero{display:flex;align-items:flex-end;gap:4px}
+.hero-lp{flex:none;margin:0 -6px -2px -6px;z-index:1}
+.bubble{position:relative;flex:1;min-width:0;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:26px;padding:16px 18px;box-shadow:0 4px 0 var(--edge);margin-bottom:14px}
+.bubble::before{content:"";position:absolute;left:-11px;bottom:22px;width:18px;height:18px;background:inherit;border-left:2px solid var(--line);border-bottom:2px solid var(--line);transform:rotate(45deg);border-radius:0 0 0 5px}
+.hero[data-l=g] .bubble{background:light-dark(#e3f9eb,#143022);border-color:light-dark(#9fe0b8,#245a3d);box-shadow:0 4px 0 light-dark(#9fe0b8,#245a3d)}
+.hero[data-l=a] .bubble{background:light-dark(#fff4d6,#30270f);border-color:light-dark(#f4d27e,#5a4718);box-shadow:0 4px 0 light-dark(#f4d27e,#5a4718)}
+.hero[data-l=r] .bubble{background:light-dark(#ffe6e2,#3a1a17);border-color:light-dark(#f4aea6,#6a2a24);box-shadow:0 4px 0 light-dark(#f4aea6,#6a2a24)}
+.bubble h1{font-size:clamp(30px,8.6vw,40px);font-weight:800;line-height:1;color:var(--ink)}
+.hero[data-l=g] .bubble h1{color:var(--go)}
+.bubble h1.long{font-size:clamp(21px,5.8vw,26px);line-height:1.15}
+.bubble p{margin:6px 0 0;color:var(--mut);font-weight:600;font-size:14.5px;line-height:1.35}
+.lp-live{animation:lpBob 2.8s ease-in-out infinite}@keyframes lpBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.lp-arm{transform-origin:86px 62px;animation:lpWave 2.4s ease-in-out infinite}
+@keyframes lpWave{0%,55%,100%{transform:rotate(0)}65%{transform:rotate(-22deg)}75%{transform:rotate(6deg)}85%{transform:rotate(-16deg)}}
+/* strip */
+.wx{border-radius:20px;border:2px solid var(--line);box-shadow:0 3px 0 var(--edge);margin-top:0}
+/* checkpoint cards */
+.cps{grid-template-columns:1fr!important;gap:16px;margin-top:16px}
+.cp{display:block;cursor:pointer;background:var(--card);border-radius:28px;border:2px solid var(--line)!important;box-shadow:0 5px 0 var(--edge);padding:16px 18px 14px!important;text-align:start}
+.cp.best{border-color:light-dark(#8ad9a9,#2a6b45)!important;box-shadow:0 5px 0 light-dark(#8ad9a9,#2a6b45)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-weight:700;font-size:14px;line-height:1;padding:7px 12px 6px;border-radius:999px;background:light-dark(#eef2f5,#26312c);color:var(--ink)}
+.chip.c-dir,.chip.c-dir2{background:var(--ink);color:var(--bg)}
+.chip.c-md{background:light-dark(#fff0bf,#3b3110);color:light-dark(#7a5500,#ffd45c)}
+.chip.c-best{background:var(--go);color:#fff}
+.cp-main{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px}
+.cp .num{font-size:64px;font-weight:800;line-height:1;letter-spacing:-.01em;color:var(--ink)!important;margin-top:6px}
+.cp .num small{font-size:24px;font-weight:700;margin-left:5px;color:var(--mut)}
+.cp-lv{display:flex;align-items:center;gap:8px;margin-top:4px}
+.cp-main .lampu{flex:none;margin:-2px 2px -8px 0}
+.lvp{border-radius:999px!important;padding:3px 12px 2px!important;font-weight:700!important;font-size:15px!important;margin:0!important}
+.lvp.g{background:light-dark(#d9f7e5,#15381f)!important;color:var(--go)!important}
+.lvp.a{background:light-dark(#ffefc4,#3d2e0b)!important;color:var(--amb)!important}
+.lvp.r{background:light-dark(#ffdcd6,#401a16)!important;color:var(--red)!important}
+.trend{font-size:13px;font-weight:600}
+.trail{margin-top:12px}
+.tr-line{position:relative;height:16px;margin:0 6px}
+.tr-line::before{content:"";position:absolute;left:-6px;right:-6px;top:6px;height:4px;border-radius:4px;background:light-dark(#e7eef0,#26312c)}
+.tr-d{position:absolute;top:1px;width:14px;height:14px;margin-left:-7px;border-radius:50%;border:2.5px solid var(--card)}
+.tr-d.g{background:var(--go)}.tr-d.a{background:#ffb21e}.tr-d.r{background:var(--red)}
+.tr-lab{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-top:3px}
+.cp .meta{color:var(--mut);font-size:13.5px;line-height:1.4;margin-top:8px}
+.cp-acts{display:flex;gap:8px;margin-top:12px}
+.act{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 16px;border-radius:999px;font-weight:700;font-size:15px;
+ border:2px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;box-shadow:0 3px 0 var(--edge)}
+.a-det{flex:1;background:light-dark(#eaf7ef,#1d2d25);color:var(--go);border-color:light-dark(#b9e6cb,#285a3e)}
+.a-nav{flex:1}.a-cam{width:46px;padding:0;font-size:18px}
+.other{display:flex;align-items:center;gap:10px;width:100%;background:var(--card);border:2px solid var(--line);border-radius:22px;padding:10px 12px;box-shadow:0 3px 0 var(--edge);font-weight:700;font-size:15px;color:var(--ink);text-align:start;flex-wrap:wrap}
+.od-i{display:flex;flex-direction:column;flex:1;line-height:1.15;white-space:nowrap}.od-n{display:flex;align-items:center;gap:5px;font-size:13px;color:var(--mut);font-weight:600}.od-i b{font-size:20px}.od-i small{margin-left:1px}.chip.c-dir2{flex:none;white-space:nowrap}
+.od-d{width:10px;height:10px;border-radius:50%}.od-d.g{background:var(--go)}.od-d.a{background:#ffb21e}.od-d.r{background:var(--red)}
+.other small{color:var(--mut);font-size:12.5px;font-weight:600}.other{flex-wrap:nowrap;gap:8px;font-size:14.5px}.od-go{margin-left:auto;font-size:22px;color:var(--mut)}
+.comm{text-align:center;margin-top:16px}
+.tgj{border-radius:22px!important;border:2px solid var(--line)!important;box-shadow:0 3px 0 var(--edge)}
+.tabs{border:2px solid var(--line);gap:4px;background:var(--card);border-radius:999px;padding:4px;box-shadow:0 3px 0 var(--edge)}
+.tabs button{border:0!important;border-radius:999px!important;min-height:40px;font-weight:700;font-family:"Baloo 2",Inter,sans-serif;font-size:15px}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.hrs i{border-radius:8px;background:light-dark(#cfd9e2,#34403b);opacity:1}.hrs i.lo{background:light-dark(#6ad497,#2c9a5c)}.hrs i.hi{background:light-dark(#ff9d92,#c4473d)}
+.cta{border-radius:999px!important;font-weight:800!important;font-size:20px!important;box-shadow:inset 0 -5px 0 rgba(0,0,0,.14),0 8px 22px rgba(255,190,0,.38)}
+.qbtn button{background:var(--card);border:2px solid var(--line);box-shadow:0 3px 0 var(--edge);border-radius:16px}
+.cp.sn{cursor:default}
+@media (prefers-reduced-motion:reduce){.lp-live,.lp-arm{animation:none}}
+.tt-src{font-size:11.5px;opacity:.85}
+</style>
 </body>
 </html>
