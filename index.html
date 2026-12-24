@@ -68,6 +68,7 @@ header{padding:14px 0 6px}
         <button data-v="bus" aria-pressed="false" data-i="bus">Bus</button>
         <button data-v="car" aria-pressed="true" data-i="car">Car</button>
         <button data-v="bike" aria-pressed="false" data-i="bike">Bike</button>
+        <button data-v="rts" aria-pressed="false" class="rts-b"><span>RTS</span><small id="rtsSoonTag">Soon</small></button>
       </div>
     </div>
   </div>
@@ -247,7 +248,7 @@ header{padding:14px 0 6px}
     <div class="tabs" role="tablist" id="tabs">
       <button role="tab" aria-selected="true" data-p="pH" data-i="tH">Next 12 hrs</button>
       <button role="tab" aria-selected="false" data-p="pC" data-i="tC">Cameras</button>
-      <button role="tab" aria-selected="false" data-p="pR" data-i="tR">RTS Link</button>
+      
     </div>
     <div class="panel" id="pH"><div class="hrs" id="hrs"></div><p class="mut" id="hLeg"></p></div>
     <div class="panel" id="pC" hidden><div id="camArea"></div></div>
@@ -627,10 +628,10 @@ function histFor(cp){
 function hours(cp){const now=Date.now(),H=HIST().filter(x=>x.cp===cp&&x.dir===S.dir&&x.mode===S.mode),out=[];
   for(let i=0;i<12;i++){const tt=now+i*3600e3,d=new Date(tt),c=tt-7*864e5;
     const w=H.filter(x=>Math.abs(x.at-c)<=30*60e3);
-    out.push(w.length?[d.getHours(),wmed(pool(w)),true]:[d.getHours(),base(cp,S.dir,S.mode,d.getHours(),d.getDay()),false])}
+    out.push(w.length?[d.getHours(),wmed(pool(w)),true]:[d.getHours(),hpMins(cp,tt)??base(cp,S.dir,S.mode,d.getHours(),d.getDay()),false])}
   return out}
 function hoursHtml(cp){const hrs=hours(cp),hm=Math.max(...hrs.map(x=>x[1])),nm=normFor(cp),any=hrs.some(x=>x[2]);
-  return [hrs.map(([h,m,real])=>`<div title="${m} min"><i class="${m<nm*.9?"lo":m>nm*1.5?"hi":""}${any&&!real?" pat":""}" style="height:${Math.round(m/hm*100)}%"></i><span>${String(h).padStart(2,"0")}</span></div>`).join(""),any]}
+  return [hrs.map(([h,m,real])=>`<div title="${m} min"><i class="${"hl-"+lvlOf(cp,m)}${any&&!real?" pat":""}" style="height:${Math.round(m/hm*100)}%"></i><span>${String(h).padStart(2,"0")}</span></div>`).join(""),any]}
 // Normal (calm) time for this checkpoint and mode, used for colours
 const normFor=cp=>NORM[S.mode]*(cp==="tuas"?(S.mode==="bus"?.9:.6):1);
 const lvlOf=(cp,m)=>{const r=m/normFor(cp);return r<=1.3?"g":r<=2?"a":"r"};
@@ -796,7 +797,7 @@ const HPK={car:[2,3],bike:[1,2],bus:[1.5,2.5]};
 function sgBlock(d){if(!sgOff(d))return null;let a=d,b=d;while(sgOff(dAdd(a,-1)))a=dAdd(a,-1);while(sgOff(dAdd(b,1)))b=dAdd(b,1);
   let h=false,n=0;for(let x=a;x<=b;x=dAdd(x,1)){n++;if(HOL[x]&&HOL[x][0]!=="my")h=true}return h?{a,b,n}:null}
 // Is this hour a holiday peak for this direction? sg2my: eve afternoon/night and early holiday mornings; my2sg: last-day afternoon/night.
-function holPeak(dir){const now=new Date(Date.now()+8*3600e3),d=now.toISOString().slice(0,10),hr=now.getUTCHours();
+function holPeak(dir,ts){const now=new Date((ts||Date.now())+8*3600e3),d=now.toISOString().slice(0,10),hr=now.getUTCHours();
   if(dir==="sg2my"){const nb=sgBlock(dAdd(d,1));if(!sgOff(d)&&nb&&hr>=15)return true;
     const bl=sgBlock(d);if(bl&&d<bl.b&&hr>=6&&hr<15)return true;
     const n=dAdd(d,1);if(!sgOff(d)&&HOL[n]&&HOL[n][0]==="my"&&hr>=17)return true;return false}
@@ -949,6 +950,32 @@ Object.assign(V2.ms,{b1:"Lintasan Pertama",b2:"Pembantu Barisan",b3:"Wira JalanL
   bdgUp:"🎉 Lencana baharu!",bdgOk:"Yay!",bdgNext:(n,m,b)=>`${n} daripada ${m} untuk <b>${b}</b>`,bdgAll:"Anda telah membuka semua lencana. Terima kasih!",
   bdgHint:"🎁 Wira JalanLah akan menerima hadiah terima kasih kecil daripada kami.",bdgGift:"🎁 Tuntut hadiah anda: hantar kod ini kepada @JalanLah_Bot.",bdgClaim:"Buka @JalanLah_Bot",
   bdgSaved:"Lencana mengira lintasan yang disemak di pusat pemeriksaan, dan disimpan dalam telefon ini."});
+// Next 12 hrs: colour every bar like the cards, with a clear key and an honest source line.
+function hLegHtml(real){return `<span class="hk"><i class="hk-g"></i>${v2("hkG")}</span><span class="hk"><i class="hk-a"></i>${v2("hkA")}</span><span class="hk"><i class="hk-r"></i>${v2("hkR")}</span><span class="hk-src">${t("wd")} · ${real?v2("hkReal"):v2("hkPat")}</span>`}
+// RTS Link preview (a 4th option that opens when the line runs)
+function openRts(){const d=document.createElement("div");d.className="cfm rts-m";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");
+  d.innerHTML=`<div class="rts-card"><div class="rts-top"><span class="rts-soon">${v2("rtsSoon")}</span></div>
+   <div class="rts-art" aria-hidden="true">${lampu("g",64,true)}<svg viewBox="0 0 120 56" width="132" height="62"><rect x="4" y="8" width="104" height="36" rx="12" fill="#e5484d"/><rect x="4" y="30" width="104" height="5" fill="#fff" opacity=".9"/><g fill="#cfe8ff"><rect x="14" y="14" width="18" height="12" rx="3"/><rect x="38" y="14" width="18" height="12" rx="3"/><rect x="62" y="14" width="18" height="12" rx="3"/></g><rect x="86" y="14" width="16" height="22" rx="3" fill="#cfe8ff"/><circle cx="24" cy="47" r="5" fill="#2a3242"/><circle cx="88" cy="47" r="5" fill="#2a3242"/><path d="M0 53h120" stroke="#8a97a3" stroke-width="2"/></svg></div>
+   <h2>${v2("rtsT")}</h2><p class="rts-sub">${v2("rtsSub")}</p>
+   <ul class="rts-l">${["rts1","rts2","rts3","rts4"].map(k=>`<li>${v2(k)}</li>`).join("")}</ul>
+   <a class="rts-tg" href="https://t.me/jalanlahmy" target="_blank" rel="noopener">${v2("rtsTg")}</a>
+   <button type="button" class="bdg-ok rts-ok">${v2("rtsOk")}</button></div>`;
+  document.body.appendChild(d);const close=()=>d.remove();d.querySelector(".rts-ok").onclick=close;d.addEventListener("click",e=>{if(e.target===d)close()});d.querySelector(".rts-ok").focus()}
+Object.assign(V2.en,{hkG:"Calm",hkA:"Busy",hkR:"Peak",hkPat:"typical pattern (estimate). Real history replaces this as reports come in.",hkReal:"based on last week's real crossings.",
+  rts:"RTS",rtsSoon:"Coming Feb 2027",rtsT:"RTS Link is coming to JalanLah",rtsSub:"Woodlands North ⇄ Bukit Chagar, about 5 minutes by train. When it opens, you'll be able to:",
+  rts1:"Time your RTS crossing, from joining the queue to clearing immigration",rts2:"See how long the station queues are on both sides",rts3:"Compare RTS, bus and car side by side, so you pick the fastest",rts4:"Know train frequency and fares at a glance",
+  rtsTg:"Join our Telegram channel to know when it's live",rtsOk:"Got it"});
+Object.assign(V2.zh,{hkG:"顺畅",hkA:"有点塞",hkR:"高峰",hkPat:"一般规律（估算）。有更多回报后会换成真实记录。",hkReal:"根据上周的真实过关时间。",
+  rts:"RTS",rtsSoon:"2027年2月推出",rtsT:"RTS 捷运即将加入 JalanLah",rtsSub:"兀兰北 ⇄ 武吉查卡，坐火车约5分钟。开通后，你可以：",
+  rts1:"计时你的 RTS 过关时间，从排队到过移民关卡",rts2:"看两边车站的排队有多长",rts3:"把 RTS、巴士和开车放在一起比较，选最快的",rts4:"一眼看到班次和车费",
+  rtsTg:"加入我们的 Telegram 频道，开通时第一时间知道",rtsOk:"知道了"});
+Object.assign(V2.ms,{hkG:"Lancar",hkA:"Sibuk",hkR:"Puncak",hkPat:"corak biasa (anggaran). Rekod sebenar akan menggantikannya bila ada lebih banyak laporan.",hkReal:"berdasarkan lintasan sebenar minggu lepas.",
+  rts:"RTS",rtsSoon:"Feb 2027",rtsT:"RTS Link akan datang ke JalanLah",rtsSub:"Woodlands North ⇄ Bukit Chagar, kira-kira 5 minit dengan kereta api. Bila dibuka, anda boleh:",
+  rts1:"Rekod lintasan RTS anda, dari beratur hingga lepas imigresen",rts2:"Lihat berapa panjang barisan di stesen kedua-dua belah",rts3:"Bandingkan RTS, bas dan kereta, supaya anda pilih yang paling cepat",rts4:"Tahu kekerapan kereta api dan tambang dengan mudah",
+  rtsTg:"Sertai saluran Telegram kami untuk tahu bila ia dibuka",rtsOk:"Faham"});
+
+// Next 12 hrs: holiday peak hours use the holiday estimate too (car/bike/bus), so the chart matches the cards.
+function hpMins(cp,ts){if(!holPeak(S.dir,ts))return null;const r=HPK[S.mode]||HPK.car;return Math.round((r[0]+r[1])/2*60)}
 function cpMeta(s,cp){const L=lvlOf(cp,s.mins),lv=`<span class="lvp ${L}">${t("c"+L)}</span>`;
   if(s.est)return `${lv}<span class="est">${s.src==="lw"?t("lwTag"):t("est")}</span>${s.last?`<br>${t("lastRep")(s.last.mins,ago(s.last.at))}`:""}`;
   return `${lv}${t("reps")(s.n)}${s.v?" · "+t("ver")(s.v):""} · <span class="trend ${s.tr>0?"up":s.tr<0?"down":""}">${s.tr>0?t("up"):s.tr<0?t("down"):t("flat")}</span><br>${t("latest")(ago(s.lastAt))}`}
@@ -995,7 +1022,7 @@ function render(){
   $("tgJT").textContent=t("tgJT");$("tgJS").textContent=t("tgJS");
   $("tCtx").textContent=`${t(S.dir)} · ${t(S.mode)}`;
   const [hh,hany]=hoursHtml("woodlands");$("hrs").innerHTML=hh;
-  $("hLeg").textContent=hany?t("hLegLw"):t("hLeg");
+  $("hLeg").innerHTML=hLegHtml(hany);{const st=$("rtsSoonTag");if(st)st.textContent=S.lang==="zh"?"即将":S.lang==="ms"?"Akan":"Soon"}
   for(const b of $("tabs").children){const on=b.dataset.p===S.tab;b.setAttribute("aria-selected",on);$(b.dataset.p).hidden=!on}
   renderCamFb();renderBus();qsRender();if(typeof renderWx==="function")renderWx();
   if(S.cpOpen&&!$("cpScrim").hidden)openCp(S.cpOpen);
@@ -1310,6 +1337,7 @@ $("mBtn").addEventListener("click",async()=>{const m=Number($("mMin").value);if(
 
 $("langs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.lang=b.dataset.l;store.set("cw_lang",S.lang);render();showRun()});
 $("dirSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.dir=b.dataset.v;store.set("cw_dir",S.dir);render()});
+$("modeSeg").addEventListener("click",e=>{if(e.target.closest('[data-v="rts"]')){e.stopImmediatePropagation();openRts()}},true);
 $("modeSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.mode=b.dataset.v;store.set("cw_mode",S.mode);render()});
 $("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.tab=b.dataset.p;render();if(S.tab==="pC"&&(!camsOk||Date.now()-camAt>120e3))loadCams()});
 
@@ -2046,5 +2074,21 @@ body.timing .dock .clock::before{content:"";position:absolute;left:2px;top:50%;w
 .bdg-ok{width:100%;background:#161616;color:#fff;border-radius:14px;min-height:48px;font-weight:800;font-size:16px}
 @media (prefers-reduced-motion:reduce){.bdg-card{animation:none}}
 </style>
+<style id="hrsrts">
+.hrs i.hl-g{background:light-dark(#6ad497,#2c9a5c)}.hrs i.hl-a{background:light-dark(#ffcf6b,#b98a1d)}.hrs i.hl-r{background:light-dark(#ff9d92,#c4473d)}
+#hLeg{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:12.5px}
+.hk{display:inline-flex;align-items:center;gap:5px;font-weight:600;color:var(--ink)}.hk i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.hk-g{background:light-dark(#6ad497,#2c9a5c)}.hk-a{background:light-dark(#ffcf6b,#b98a1d)}.hk-r{background:light-dark(#ff9d92,#c4473d)}
+.hk-src{flex-basis:100%;color:var(--mut)}
+#modeSeg .rts-b{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;border:1.5px dashed light-dark(#b9c6bf,#3f4c45)}
+#modeSeg .rts-b small{font-size:9.5px;font-weight:800;color:#e5484d;letter-spacing:.2px}
+.rts-card{background:var(--card);color:var(--ink);border-radius:24px;padding:16px 18px;width:min(360px,100%);max-height:90vh;overflow:auto;animation:bdgPop .4s cubic-bezier(.2,1.4,.4,1)}
+.rts-top{text-align:center}.rts-soon{display:inline-block;background:#e5484d;color:#fff;font-weight:800;font-size:12.5px;border-radius:999px;padding:4px 12px}
+.rts-art{display:flex;align-items:flex-end;justify-content:center;gap:4px;margin:8px 0 2px}
+.rts-card h2{margin:6px 0 4px;font:800 21px/1.2 "Baloo 2",Inter,sans-serif;text-align:center}.rts-sub{margin:0 0 8px;color:var(--mut);font-size:14px;text-align:center}
+.rts-l{margin:0 0 12px;padding-left:20px;font-size:14px;line-height:1.45}.rts-l li{margin:4px 0}
+.rts-tg{display:block;text-align:center;color:var(--info);font-weight:700;margin:0 0 10px}
+</style>
+<style id="pick4">@media(max-width:440px){.pick{grid-template-columns:1fr!important}}</style>
 </body>
 </html>
