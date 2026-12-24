@@ -202,7 +202,7 @@ header{padding:14px 0 6px}
 </style>
 <section class="answer">
   <div class="wrap">
-    <div id="notes" class="notes"></div><div class="hero" id="hero"><div class="hero-lp" id="vLamp"></div><div class="bubble verdict"><h1 id="verdict">…</h1><p id="why"></p></div></div>
+    <div id="notes" class="notes"></div><div class="runcard" id="runCard" hidden aria-live="polite"><div class="rc-top"><span class="rc-dot" aria-hidden="true"></span><b id="rcT"></b></div><div class="rc-mid"><div class="rc-lp" id="rcLp"></div><div class="rc-num"><div class="rc-clock" id="rcClock">00:00</div><p class="rc-at" id="rcAt"></p></div></div><div class="rc-acts"><button class="rc-btn" id="rcBoard" type="button" hidden data-i="board"></button><button class="rc-btn" id="rcDone" type="button" data-i="done"></button></div><p class="rc-hint" id="rcHint"></p></div><div class="hero" id="hero"><div class="hero-lp" id="vLamp"></div><div class="bubble verdict"><h1 id="verdict">…</h1><p id="why"></p></div></div>
     <div class="wx" id="wxStrip" hidden></div>
     <div class="cps" id="cps"></div>
     <section class="cpd cpi" id="cpScrim" hidden aria-labelledby="cpT">
@@ -210,7 +210,7 @@ header{padding:14px 0 6px}
       <div id="cpBody"></div>
       <div class="acts"><button class="cl" id="cpClose" data-i="close">Close</button></div>
     </section>
-    <section id="qsBox" class="qs" hidden aria-label="JalanLah riders scene">
+    <p class="rline" id="riderLine" hidden></p><section id="qsBox" class="qs" hidden aria-label="JalanLah riders scene">
       <div class="qs-top"><span class="qs-dot"></span><b id="qsTitle"></b><span class="qs-counts" id="qsCounts"></span></div>
       <div class="qs-empty" id="qsEmptyLine" hidden></div>
       <div class="qs3d" id="qs3dWrap" hidden><canvas id="qs3d" aria-hidden="true"></canvas><span class="qs3d-chip" id="qs3dChip" hidden></span></div>
@@ -686,13 +686,13 @@ const sgOff=d=>(HOL[d]&&HOL[d][0]!=="my")||[0,6].includes(new Date(d+"T12:00:00Z
 function holNote(d){const ht=HT[S.lang]||HT.en,li={en:1,zh:2,ms:3}[S.lang]||1;
   // last day of a Singapore long weekend (3+ days off with a holiday in it): the return trip matters most
   if(sgOff(d)&&!sgOff(dAdd(d,1))){let a=d,hasH=false,len=1;while(sgOff(dAdd(a,-1))){a=dAdd(a,-1);len++}
-    for(let x=a;x<=d;x=dAdd(x,1))if(HOL[x]&&HOL[x][0]!=="my")hasH=true;
-    if(hasH&&len>=3)return {id:"l"+d,i:"🚗",t:ht.lastT,x:ht.last+" "+v2("icaN")}}
-  if(HOL[d]){const [side,k]=HOL[d],nm=HN[k];return {id:"h"+d,i:nm[0],t:ht.today(nm[li]),x:ht["t"+side]+(side!=="my"?" "+v2("icaN"):"")}}
-  const n=dAdd(d,1);if(HOL[n]){const [side,k]=HOL[n],nm=HN[k];return {id:"e"+d,i:nm[0],t:ht.tmr(nm[li]),x:ht["e"+side]+(side!=="my"?" "+v2("icaN"):"")}}
+    let hk=null;for(let x=a;x<=d;x=dAdd(x,1))if(HOL[x]&&HOL[x][0]!=="my"){hasH=true;hk=hk||HOL[x][1]}
+    if(hasH&&len>=3)return {id:"l"+d,k:hk,i:"🚗",t:ht.lastT,x:ht.last+" "+v2("icaN")}}
+  if(HOL[d]){const [side,k]=HOL[d],nm=HN[k];return {id:"h"+d,k,i:nm[0],t:ht.today(nm[li]),x:ht["t"+side]+(side!=="my"?" "+v2("icaN"):"")}}
+  const n=dAdd(d,1);if(HOL[n]){const [side,k]=HOL[n],nm=HN[k];return {id:"e"+d,k,i:nm[0],t:ht.tmr(nm[li]),x:ht["e"+side]+(side!=="my"?" "+v2("icaN"):"")}}
   return null}
 function renderNotes(){const el=$("notes");if(!el)return;const hid=store.get("cw_nd",{}),out=[];const n=holNote(sgDate());
-  if(n&&!hid[n.id])out.push(`<div class="note n-day"><span class="n-ic" aria-hidden="true">${n.i}</span><div class="n-tx"><b>${n.t}</b><span>${n.x}</span></div><button class="n-x" data-nx="${n.id}" aria-label="${v2("close")}">✕</button></div>`);
+  if(n&&!hid[n.id])out.push(`<div class="note n-day"><span class="n-ic n-lp" aria-hidden="true">${n.k?lampuFest(n.k,52):n.i}</span><div class="n-tx"><b>${n.t}</b><span>${n.x}</span></div><button class="n-x" data-nx="${n.id}" aria-label="${v2("close")}">✕</button></div>`);
   const app=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
   if(!app&&!hid.hs)out.push(`<div class="note n-hs"><span class="n-ic" aria-hidden="true">${lampu("g",34)}</span><div class="n-tx"><b>${v2("hsT")}</b><span id="hsTx">${v2("hsS")}</span></div><button class="n-b" id="hsB">${v2("hsB")}</button><button class="n-x" data-nx="hs" aria-label="${v2("close")}">✕</button></div>`);
   el.innerHTML=out.join("")}
@@ -705,7 +705,7 @@ function lampu(L,size,wave){const lit={g:2,a:1,r:0}[L]??1,C=["#ff5b4f","#ffb21e"
   const eyes=L==="g"?`<path d="M29 64q6-8 12 0M59 64q6-8 12 0" fill="none" stroke="#2b2530" stroke-width="3.6" stroke-linecap="round"/>`:eye(35)+eye(65)+
     (L==="r"?`<path d="M28 55l10-4.5M72 55l-10-4.5" stroke="#2b2530" stroke-width="2.6" stroke-linecap="round"/><path d="M80 44q4 6 0 9q-4-3 0-9z" fill="#7cc4ff"/>`:"");
   const mouth=L==="g"?`<path d="M43 72q7 9 14 0z" fill="#7a2e32"/><path d="M46.5 75.5q3.5 3 7 0" fill="#ff8b8b"/>`:
-    L==="a"?`<path d="M44 76q3-2.5 6 0t6 0" fill="none" stroke="#2b2530" stroke-width="2.6" stroke-linecap="round"/>`:`<path d="M44 78q6-6 12 0" fill="none" stroke="#2b2530" stroke-width="2.8" stroke-linecap="round"/>`;
+    L==="a"?`<path d="M44 74q6 5.5 12 0" fill="none" stroke="#2b2530" stroke-width="2.8" stroke-linecap="round"/>`:`<path d="M44 78q6-6 12 0" fill="none" stroke="#2b2530" stroke-width="2.8" stroke-linecap="round"/>`;
   const armR=wave?`<g class="lp-arm"><ellipse cx="93" cy="50" rx="6" ry="10" transform="rotate(30 93 50)" fill="#ffc72e" stroke="#f0a20c" stroke-width="1.2"/></g>`:`<ellipse cx="87" cy="74" rx="5.5" ry="8" transform="rotate(20 87 74)" fill="#f3a914"/>`;
   return `<svg class="lampu${wave?" lp-live":""}" viewBox="-2 0 104 112" width="${size}" height="${Math.round(size*1.12)}" aria-hidden="true"><defs><linearGradient id="${uid}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffdb5c"/><stop offset="1" stop-color="#ffb81f"/></linearGradient></defs>`+
    `<ellipse cx="50" cy="107" rx="27" ry="4" fill="#000" opacity=".1"/><rect x="30" y="94" width="14" height="10" rx="5" fill="#e79c0e"/><rect x="56" y="94" width="14" height="10" rx="5" fill="#e79c0e"/>`+
@@ -850,6 +850,64 @@ function fuelBlock(fx){const f=S.fuel;if(!f||S.mode==="bus")return "";
 Object.assign(V2.en,{fuSame:"Same as last week",fuFrom:d=>`from ${d}`,fuNote:"Singapore cars: RON97 only."});
 Object.assign(V2.zh,{fuSame:"和上周一样",fuFrom:d=>`${d}起`,fuNote:"新加坡车只能加 RON97。"});
 Object.assign(V2.ms,{fuSame:"Sama seperti minggu lepas",fuFrom:d=>`dari ${d}`,fuNote:"Kereta Singapura: RON97 sahaja."});
+// Big timer card at the top while a crossing is being timed (users missed the small clock in the bottom bar).
+let RC_T0=null;
+function rcShow(run){const c=$("runCard"),h=$("hero");if(!c)return;if(RC_T0===null)RC_T0=document.title;
+  c.hidden=!run;if(h)h.hidden=!!run;const lp=$("rcLp");if(run&&lp&&!lp.firstChild)lp.innerHTML=lampuRun(78);document.body.classList.toggle("timing",!!run);
+  if(!run){document.title=RC_T0;return}
+  const q=run.stage==="queue";$("rcBoard").hidden=!q;$("rcDone").hidden=q;
+  $("rcT").textContent=run.mode==="bus"&&q?v2("rcBusQ"):run.stage==="onbus"?v2("rcBus"):v2("rcT");
+  $("rcHint").textContent=q?v2("rcHintB"):v2("rcHint")}
+function rcTick(s){const el=$("rcClock");if(!el)return;const h=Math.floor(s/3600),m=Math.floor(s/60)%60,ss=String(s%60).padStart(2,"0"),
+  txt=h?`${h}:${String(m).padStart(2,"0")}:${ss}`:`${String(m).padStart(2,"0")}:${ss}`;el.textContent=txt;
+  const at=$("runAt");if(at)$("rcAt").textContent=at.textContent;document.title=`⏱ ${txt} · JalanLah`}
+// Bus riders: one short line instead of the animated scene, shown only when someone is there.
+function qsRender(){const box=$("qsBox");if(box)box.hidden=true;const el=$("riderLine");if(!el)return;
+  if(S.mode!=="bus"){el.hidden=true;return}
+  const m=qsMine(),synced=store.get("cw_rs","off")===(m?m.bp+":"+m.stage:"off");
+  const rows=Object.keys(BPS).filter(k=>BPS[k].dir===S.dir).map(k=>{const c=(QS.counts||{})[k]||{};let q=c.queue||0,b=c.bus||0;
+    if(m&&m.bp===k&&!synced){if(m.stage==="queue")q++;else b++}if(m&&m.bp===k){if(m.stage==="queue")q=Math.max(q,1);else b=Math.max(b,1)}return{k,q,b}})
+    .filter(x=>x.q+x.b>0).sort((a,b)=>(b.q+b.b)-(a.q+a.b)).slice(0,2);
+  if(!rows.length){el.hidden=true;return}
+  el.hidden=false;el.innerHTML=`<b>${v2("rlNow")}</b> `+rows.map(x=>`${esc(bpName(x.k))}: ${[x.q?t("qsWait")(x.q):"",x.b?t("qsOnBus")(x.b):""].filter(Boolean).join(" · ")}`).join("<span class=rl-sep> | </span>")}
+Object.assign(V2.en,{rcT:"Timing your crossing",rcBusQ:"Timing your bus queue",rcBus:"On the bus, still timing",rcHint:"Tap Cleared! once you're through immigration on the other side.",rcHintB:"Tap On the bus when you board.",rlNow:"JalanLah riders right now ·"});
+Object.assign(V2.zh,{rcT:"正在为你计时",rcBusQ:"正在计时巴士排队",rcBus:"在巴士上，继续计时",rcHint:"过了对面的移民关卡后，按「过关了！」。",rcHintB:"上车时按「上车了」。",rlNow:"现在的 JalanLah 用户 ·"});
+Object.assign(V2.ms,{rcT:"Sedang merekod lintasan anda",rcBusQ:"Sedang merekod barisan bas",rcBus:"Dalam bas, masih merekod",rcHint:"Tekan Dah lepas! selepas melepasi imigresen di seberang.",rcHintB:"Tekan Dah naik bas bila naik bas.",rlNow:"Pengguna JalanLah sekarang ·"});
+// Timekeeper Lampu for the timer card: hops, head light cycles, blinks, holds a ticking stopwatch.
+function lampuRun(size){const uid="lr"+Math.random().toString(36).slice(2,7),C=["#ff5b4f","#ffb21e","#21c46b"];
+  const lamps=[37,50,63].map((x,i)=>`<circle cx="${x}" cy="17" r="5" fill="#4a5568"/><g class="lr-l lr-l${i}"><circle cx="${x}" cy="17" r="9" fill="${C[i]}" opacity=".3"/><circle cx="${x}" cy="17" r="5.6" fill="${C[i]}"/><circle cx="${x-1.8}" cy="15.2" r="1.6" fill="#fff" opacity=".8"/></g>`).join("");
+  const eye=x=>`<ellipse cx="${x}" cy="63" rx="5.6" ry="7" fill="#2b2530"/><circle cx="${x+1.8}" cy="60" r="2.3" fill="#fff"/><circle cx="${x-2}" cy="66" r="1.1" fill="#fff"/>`;
+  return `<svg class="lampu lr" viewBox="-2 0 118 112" width="${Math.round(size*1.13)}" height="${Math.round(size*1.12)}" aria-hidden="true"><defs><linearGradient id="${uid}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffdb5c"/><stop offset="1" stop-color="#ffb81f"/></linearGradient></defs>
+  <ellipse class="lr-sh" cx="50" cy="107" rx="27" ry="4" fill="#000" opacity=".12"/>
+  <g class="lr-body">
+   <rect class="lr-fl" x="30" y="94" width="14" height="10" rx="5" fill="#e79c0e"/><rect class="lr-fr" x="56" y="94" width="14" height="10" rx="5" fill="#e79c0e"/>
+   <ellipse cx="13" cy="74" rx="5.5" ry="8" transform="rotate(-20 13 74)" fill="#f3a914"/>
+   <rect x="12" y="22" width="76" height="78" rx="34" fill="url(#${uid}b)"/><ellipse cx="38" cy="34" rx="14" ry="6" fill="#fff" opacity=".35"/>
+   <rect x="25" y="7" width="50" height="20" rx="10" fill="#2a3242"/>${lamps}
+   <ellipse cx="25" cy="74" rx="6.5" ry="4" fill="#ff7f6e" opacity=".45"/><ellipse cx="75" cy="74" rx="6.5" ry="4" fill="#ff7f6e" opacity=".45"/>
+   <g class="lr-eyes">${eye(35)+eye(65)}</g>
+   <path d="M44 75q6 6 12 0" fill="none" stroke="#2b2530" stroke-width="2.8" stroke-linecap="round"/>
+   <g class="lr-arm"><ellipse cx="90" cy="70" rx="6" ry="9.5" transform="rotate(35 90 70)" fill="#ffc72e" stroke="#f0a20c" stroke-width="1.2"/>
+    <rect x="98" y="47" width="6" height="4" rx="1.5" fill="#2a3242"/><circle cx="101" cy="62" r="11" fill="#fff" stroke="#2a3242" stroke-width="3"/>
+    <circle cx="101" cy="62" r="1.6" fill="#2a3242"/><g class="lr-hand"><path d="M101 62V54.5" stroke="#e5484d" stroke-width="2.2" stroke-linecap="round"/></g></g>
+  </g></svg>`}
+// Lampu dressed up for festivals (holiday note icon)
+function lampuFest(k,size,L){let svg=lampu(L||"g",size).replace('viewBox="-2 0 104 112"','viewBox="-8 -18 120 132"');
+  svg=svg.replace(/<rect x="25" y="7"[^>]*\/>/,"").replace(/<circle cx="[\d.]+" cy="17" r="9"[^>]*\/>|<circle cx="[\d.]+" cy="17" r="5(\.6)?"[^>]*\/>|<circle cx="[\d.]+" cy="15\.2"[^>]*\/>/g,"");
+  const hat=`<path d="M24 12C26-12 62-18 84-4C90 0 94 8 95 16L88 17C86 10 82 6 76 6C80 8 80 11 78 12z" fill="#e5363a"/><path d="M40-4C50-9 62-9 70-6" stroke="#ff6b6e" stroke-width="2.4" fill="none" stroke-linecap="round"/><rect x="20" y="7" width="62" height="10" rx="5" fill="#fff"/><circle cx="92" cy="18" r="6" fill="#fff"/>`;
+  const party=`<path d="M44 9L58-16L68 9z" fill="#7c5cff"/><path d="M48 2l16-3M52-6l10-2" stroke="#ffd34d" stroke-width="2.6" stroke-linecap="round"/><circle cx="58" cy="-17" r="3.6" fill="#ff5b8a"/><g fill="#ff5b8a"><rect x="2" y="2" width="4" height="4" rx="1" transform="rotate(20 4 4)"/><circle cx="100" cy="28" r="2.4" fill="#21c46b"/><rect x="92" y="6" width="4" height="4" rx="1" fill="#ffb21e" transform="rotate(-20 94 8)"/><circle cx="6" cy="40" r="2.2" fill="#4aa3ff"/></g>`;
+  const angpow=`<g transform="rotate(12 94 76)"><rect x="84" y="60" width="20" height="28" rx="3" fill="#e0262c" stroke="#b5161b" stroke-width="1.2"/><path d="M84 66q10 7 20 0" fill="none" stroke="#ffcf4d" stroke-width="1.6"/><circle cx="94" cy="76" r="5" fill="#ffcf4d"/><rect x="91.5" y="73.5" width="5" height="5" fill="#e0262c" transform="rotate(45 94 76)"/></g><circle cx="8" cy="82" r="8" fill="#ff9a1f"/><path d="M8 74q2-4 6-4" stroke="#2f8f3a" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="12" cy="72" rx="3.6" ry="1.8" fill="#3aa64a" transform="rotate(-25 12 72)"/>`;
+  const ketupat=`<g transform="translate(96 74)"><path d="M0-14L13 0L0 14L-13 0z" fill="#8cc63f" stroke="#4f8a1e" stroke-width="1.4"/><path d="M-6.5-7l13 14M6.5-7l-13 14M0-14v28M-13 0h26" stroke="#4f8a1e" stroke-width="1" opacity=".7"/><path d="M0-14q2-8 7-10M0-14q-4-6-2-11" fill="none" stroke="#6aa82d" stroke-width="2" stroke-linecap="round"/></g>`;
+  const diya=`<g transform="translate(97 80)"><path d="M-13-2q13 14 26 0z" fill="#c8662d" stroke="#8f4419" stroke-width="1.2"/><path d="M-13-2h26" stroke="#ffcf4d" stroke-width="2"/><path d="M0-4q-5-7 0-15q5 8 0 15z" fill="#ffb21e"/><path d="M0-5q-2.4-4 0-8q2.4 4 0 8z" fill="#fff3b0"/><circle cx="0" cy="-10" r="12" fill="#ffd34d" opacity=".18"/></g>`;
+  const flag=(f)=>`<path d="M92 92V48" stroke="#555" stroke-width="2.4" stroke-linecap="round"/>${f}`;
+  const sg=flag(`<rect x="92" y="48" width="22" height="7" fill="#e8192c"/><rect x="92" y="55" width="22" height="7" fill="#fff" stroke="#ddd" stroke-width=".5"/><circle cx="97" cy="51.5" r="2.6" fill="#fff"/><circle cx="98.2" cy="51.5" r="2.2" fill="#e8192c"/>`);
+  const my=flag(`<rect x="92" y="48" width="22" height="14" fill="#fff" stroke="#ddd" stroke-width=".5"/><g fill="#cc0001"><rect x="92" y="48" width="22" height="2"/><rect x="92" y="52" width="22" height="2"/><rect x="92" y="56" width="22" height="2"/><rect x="92" y="60" width="22" height="2"/></g><rect x="92" y="48" width="11" height="8" fill="#010066"/><circle cx="96" cy="52" r="2.6" fill="#fc0"/><circle cx="97" cy="52" r="2.2" fill="#010066"/>`);
+  const cal=`<g transform="rotate(10 96 74)"><rect x="84" y="60" width="24" height="26" rx="4" fill="#fff" stroke="#2a3242" stroke-width="1.6"/><rect x="84" y="60" width="24" height="8" rx="3" fill="#21c46b"/><circle cx="90" cy="60" r="1.6" fill="#2a3242"/><circle cx="102" cy="60" r="1.6" fill="#2a3242"/><path d="M91 77l3.5 3.5L101 73" fill="none" stroke="#21c46b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+  const A={xmas:`<g transform="translate(0 17)">${hat}</g>`,ny:`<g transform="translate(0 13)">${party}</g>`,cny:angpow,cnyr:angpow,hrp:ketupat,haji:ketupat,dv:diya,ndp:sg,merdeka:my,mday:my}[k]||cal;
+  return svg.replace(/<\/svg>$/,A+"</svg>")}
+
+// Hero: festive Lampu on holiday days (eve, day, last day of a long weekend); face still shows how busy it is.
+function heroLampu(L){const n=typeof holNote==="function"&&holNote(sgDate());return n&&n.k?lampuFest(n.k,104,L):lampu(L,104,true)}
 function cpMeta(s,cp){const L=lvlOf(cp,s.mins),lv=`<span class="lvp ${L}">${t("c"+L)}</span>`;
   if(s.est)return `${lv}<span class="est">${s.src==="lw"?t("lwTag"):t("est")}</span>${s.last?`<br>${t("lastRep")(s.last.mins,ago(s.last.at))}`:""}`;
   return `${lv}${t("reps")(s.n)}${s.v?" · "+t("ver")(s.v):""} · <span class="trend ${s.tr>0?"up":s.tr<0?"down":""}">${s.tr>0?t("up"):s.tr<0?t("down"):t("flat")}</span><br>${t("latest")(ago(s.lastAt))}`}
@@ -883,7 +941,7 @@ function render(){
   else{const L=w.est?["tuas",u,t("wd")]:["woodlands",w,t("tu")];h=t("liveOne")(L[0]==="woodlands"?t("wd"):t("tu"),L[1].mins);why=t("liveOneWhy")(L[2])}
   $("verdict").textContent=h;$("why").textContent=why;
   {const pid=best||(!w.est?"woodlands":"tuas"),ps=pid==="woodlands"?w:u,L=bus||(w.est&&u.est)?"a":best?"g":lvlOf(pid,ps.mins);
-   $("vLamp").innerHTML=lampu(L,104,true);$("hero").dataset.l=L;$("verdict").classList.toggle("long",h.length>16);renderNotes()}
+   $("vLamp").innerHTML=heroLampu(L);$("hero").dataset.l=L;$("verdict").classList.toggle("long",h.length>16);renderNotes()}
   const cards=[["woodlands",t("wd"),w],["tuas",t("tu"),u]];
   $("cps").className="cps";
   $("cps").innerHTML=cards.map(([id,name,s])=>cardV2(id,name,s,best===id,bus)).join("")+(bus?stopsCard():otherDirStrip());
@@ -1182,11 +1240,11 @@ function toast(m){const el=$("toast");el.textContent=m;el.hidden=false;clearTime
 function openSheet(){const w=stat("woodlands"),u=stat("tuas");$("tCp").value=w.mins<=u.mins?"woodlands":"tuas";fillBp(store.get("cw_bp",""));$("tCtx").textContent=`${t(S.dir)} · ${t(S.mode)}`;$("scrim").hidden=false;$("startBtn").focus();detectIntoSheet()}
 function closeSheet(){$("scrim").hidden=true}
 let tick=null;
-function showRun(){const run=store.get("cw_run",null);$("dIdle").hidden=!!run;$("dRun").hidden=!run;clearInterval(tick);
+function showRun(){const run=store.get("cw_run",null);$("dIdle").hidden=!!run;$("dRun").hidden=!run;clearInterval(tick);rcShow(run);
   if(run){const q=run.stage==="queue";$("boardBtn").hidden=!q;$("doneBtn").hidden=q;
     $("runAt").textContent=q?`${t("inBusQ")} · ${bpName(run.bp)}`:run.stage==="onbus"?`${t("onBus")} · ${run.cp==="woodlands"?t("wd"):t("tu")}`:`${t("inQ")} · ${run.cp==="woodlands"?t("wd"):t("tu")}`;
     const from=run.stage==="onbus"&&run.boardAt?run.boardAt:run.start;
-    const up=()=>{const s=Math.floor((Date.now()-from)/1000);$("clock").textContent=`${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`};up();tick=setInterval(up,1000)}riderSync();qsRender()}
+    const up=()=>{const s=Math.floor((Date.now()-from)/1000);rcTick(s);$("clock").textContent=`${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`};up();tick=setInterval(up,1000)}riderSync();qsRender()}
 
 $("openSheet").addEventListener("click",()=>{const lim=limited();if(lim){toast(lim);return}openSheet()});
 $("scrim").addEventListener("click",e=>{if(e.target===$("scrim"))closeSheet()});
@@ -1463,7 +1521,7 @@ async function riderSync(){if(!SUPA_ON||qsSyncing)return;
   try{const r=await fetch(SUPA.url+"/rest/v1/rpc/rider_set",{method:"POST",headers:{apikey:SUPA.key,"Content-Type":"application/json"},
       body:JSON.stringify({p_dev:DEV,p_bp:m?m.bp:null,p_stage:m?m.stage:"off"})});
     if(r.ok){store.set("cw_rs",want);store.set("cw_rsAt",Date.now());await qsLoad()}}catch(e){}finally{qsSyncing=false}}
-function qsRender(force){
+function qsRenderOld(force){
   const box=$("qsBox");if(!box)return;
   if(S.mode!=="bus"){box.hidden=true;return}
   qsInit();box.hidden=false;
@@ -1740,7 +1798,7 @@ Object.assign(T.ms,{
  thx4:"Penguji awal yang melintas, merekod masa dan beritahu kami apa yang mengelirukan.",
  thxIdea:"Ada idea? Hantar kepada @JalanLah_Bot di Telegram."});
 render();
-if(SUPA_ON&&"serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{})})}
+$("rcBoard").onclick=()=>$("boardBtn").click();$("rcDone").onclick=()=>$("doneBtn").click();if(SUPA_ON&&"serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{})})}
 setInterval(render,60e3);
 if(firstVisit&&!store.get("cw_run",null)){onbLang();$("onbScrim").hidden=false}
 }
@@ -1859,7 +1917,7 @@ h1,h2,.num,.brand,.chip,.act,.cta,.other,.lvp{font-family:"Baloo 2",Inter,system
 .fxj{list-style:none;margin:6px 0 4px;padding:0}
 .fxj li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}
 .fxj li span{display:flex;flex-direction:column;line-height:1.25}.fxj li small{color:var(--mut);font-size:12px}
-.fxj-r{font:800 17px "Baloo 2",Inter,sans-serif;color:var(--go)}
+.fxj-r{font:800 17px "Baloo 2",Inter,sans-serif;color:var(--info)}
 .fxj-form{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
 .fxj-ask{margin:0 0 8px;font-size:14px}.fxj-ask small{color:var(--mut);font-size:12.5px}
 .fxj-row{display:flex;gap:8px}.fxj-row label{flex:1;display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--mut);min-width:0}
@@ -1874,14 +1932,14 @@ h1,h2,.num,.brand,.chip,.act,.cta,.other,.lvp{font-family:"Baloo 2",Inter,system
 .fx2{list-style:none;margin:6px 0 0;padding:0}
 .fx2 li{display:flex;justify-content:space-between;align-items:baseline;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
 .fx2 li:last-child{border-bottom:0}.fx2 small{color:var(--mut);font-size:12px}.fx2 b{font:800 17px "Baloo 2",Inter,sans-serif}
-.fx2 li+li b{color:var(--go)}
-.fxj-d{margin-top:4px}.fxj-d>summary{display:block;cursor:pointer;color:var(--go);font-weight:700;font-size:13.5px;padding:6px 0;list-style:none}
+.fx2 li+li b{color:var(--info)}
+.fxj-d{margin-top:4px}.fxj-d>summary{display:block;cursor:pointer;color:var(--info);font-weight:700;font-size:13.5px;padding:6px 0;list-style:none}
 .fxj-d>summary::-webkit-details-marker{display:none}.fxj-d>summary::after{content:" ▾"}.fxj-d[open]>summary::after{content:" ▴"}
 .fxj-d .fxj-form{margin-top:4px}
 </style>
 <style id="fuel">
 .fu-d{color:var(--mut);font-weight:600;font-size:12px}
-.fu-up{color:#e5484d;font-weight:700;font-size:13px}.fu-dn{color:var(--go);font-weight:700;font-size:13px}.fu-eq{color:var(--mut);font-size:13px}
+.fu-up{color:var(--ink);font-weight:700;font-size:13px}.fu-dn{color:var(--info);font-weight:700;font-size:13px}.fu-eq{color:var(--mut);font-size:13px}
 .wx-g .fu-n{margin:0;font-size:12.5px}
 </style>
 <style id="aboutrows">
@@ -1894,5 +1952,42 @@ footer .ab-row>summary{list-style:none;display:flex;align-items:center;gap:10px;
 .ab-b{padding:0 0 12px}.ab-b>h2:first-child{margin-top:2px}.ab-b h3:first-child{margin-top:4px}
 @media (prefers-reduced-motion:reduce){.ab-c{transition:none}}
 </style>
+<style id="info">:root{--info:light-dark(#1d5fd6,#7fb2ff)}</style>
+<style id="runcard">
+.runcard{background:linear-gradient(160deg,#fff6cf,#ffe27a);border:2px solid #f5c400;border-radius:24px;padding:16px 18px 14px;margin:4px 0 12px;text-align:center;color:#1b1b1b;box-shadow:0 6px 18px rgba(245,196,0,.25)}
+.rc-top{display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px}
+.rc-dot{width:10px;height:10px;border-radius:50%;background:#e5484d;box-shadow:0 0 0 0 rgba(229,72,77,.6);animation:rcp 1.6s infinite}
+@keyframes rcp{0%{box-shadow:0 0 0 0 rgba(229,72,77,.55)}70%{box-shadow:0 0 0 10px rgba(229,72,77,0)}100%{box-shadow:0 0 0 0 rgba(229,72,77,0)}}
+.rc-clock{font:800 56px/1.05 "Baloo 2",Inter,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.5px;margin:6px 0 0}
+.rc-at{margin:2px 0 10px;font-size:14px;color:#5b4a00}
+.rc-acts{display:flex;gap:8px;justify-content:center}
+.rc-btn{background:#161616;color:#fff;border-radius:16px;min-height:50px;padding:0 26px;font:800 18px "Baloo 2",Inter,sans-serif;flex:1;max-width:280px}
+.rc-hint{margin:10px 0 0;font-size:12.5px;color:#5b4a00}
+body.timing .dock .clock{position:relative;padding-left:16px}
+body.timing .dock .clock::before{content:"";position:absolute;left:2px;top:50%;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;background:#e5484d;animation:rcp 1.6s infinite}
+.rline{margin:2px 0 12px;padding:10px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:14px;line-height:1.45}
+.rline .rl-sep{color:var(--mut)}
+@media (prefers-reduced-motion:reduce){.rc-dot,body.timing .dock .clock::before{animation:none}}
+</style>
+<style id="lampurun">
+.rc-mid{display:flex;align-items:center;justify-content:center;gap:10px;margin:4px 0 2px}
+.rc-num{text-align:left}.rc-num .rc-clock{margin:0}.rc-num .rc-at{margin:2px 0 0}
+.rc-acts{margin-top:12px}
+.lr{overflow:visible}
+.lr-body{animation:lrHop 1.2s ease-in-out infinite;transform-origin:50px 104px}
+@keyframes lrHop{0%,100%{transform:translateY(0) scale(1,1)}40%{transform:translateY(-6px) scale(.98,1.02)}55%{transform:translateY(-6px)}85%{transform:translateY(0) scale(1.03,.97)}}
+.lr-sh{animation:lrSh 1.2s ease-in-out infinite;transform-origin:50px 107px}
+@keyframes lrSh{0%,100%{transform:scaleX(1);opacity:.12}45%{transform:scaleX(.78);opacity:.07}}
+.lr-l{opacity:0;animation:lrLamp 3.6s infinite}.lr-l0{animation-delay:0s}.lr-l1{animation-delay:1.2s}.lr-l2{animation-delay:2.4s}
+@keyframes lrLamp{0%,30%{opacity:1}33.3%,100%{opacity:0}}
+.lr-eyes{animation:lrBlink 4.2s infinite;transform-origin:50px 63px}
+@keyframes lrBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.lr-hand{transform-origin:101px 62px;animation:lrTick 4s steps(8) infinite}
+@keyframes lrTick{to{transform:rotate(360deg)}}
+.lr-arm{transform-origin:84px 66px;animation:lrArm 1.2s ease-in-out infinite}
+@keyframes lrArm{0%,100%{transform:rotate(0)}50%{transform:rotate(-6deg)}}
+@media (prefers-reduced-motion:reduce){.lr-body,.lr-sh,.lr-eyes,.lr-hand,.lr-arm{animation:none}.lr-l{animation:none}.lr-l1{opacity:1}}
+</style>
+<style id="festlp">.n-ic.n-lp{width:58px;height:58px;flex:none;background:none;font-size:0;line-height:0;display:flex;align-items:center;justify-content:center}.n-ic.n-lp svg{display:block}</style>
 </body>
 </html>
