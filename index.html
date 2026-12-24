@@ -654,7 +654,7 @@ function ago(at){const m=Math.max(1,Math.round((Date.now()-at)/60e3));return m<6
 function stat(cp){
   const now=Date.now(),d=new Date();
   const r=pool(S.reports.filter(x=>x.cp===cp&&x.dir===S.dir&&x.mode===S.mode&&now-x.at<90*60e3));
-  if(r.length<2){const hf=histFor(cp);{const rd=typeof roadFor==="function"&&roadFor(cp);if(rd)return{mins:rd.mins,n:r.length,v:0,est:true,src:"tt",tr:0,delay:rd.delay,last:hf.last}}
+  if(r.length<2){const hf=histFor(cp);{const rd=typeof roadFor==="function"&&roadFor(cp),hp=typeof holEst==="function"&&holEst(cp);if(hp&&!(rd&&rd.mins>=hp.lo*60))return{...hp,n:r.length,last:hf.last};if(rd)return{mins:rd.mins,n:r.length,v:0,est:true,src:"tt",tr:0,delay:rd.delay,last:hf.last}}
     if(hf.lw)return{mins:hf.lw,n:r.length,v:0,est:true,src:"lw",tr:0,last:hf.last};
     return{mins:base(cp,S.dir,S.mode,d.getHours(),d.getDay()),n:r.length,v:0,est:true,src:"pat",tr:0,last:hf.last}}
   const a=wmed(r.filter(x=>now-x.at<30*60e3)),b=wmed(r.filter(x=>now-x.at>=30*60e3));
@@ -703,9 +703,9 @@ function holNote(d){const ht=HT[S.lang]||HT.en,li={en:1,zh:2,ms:3}[S.lang]||1;
   // last day of a Singapore long weekend (3+ days off with a holiday in it): the return trip matters most
   if(sgOff(d)&&!sgOff(dAdd(d,1))){let a=d,hasH=false,len=1;while(sgOff(dAdd(a,-1))){a=dAdd(a,-1);len++}
     for(let x=a;x<=d;x=dAdd(x,1))if(HOL[x]&&HOL[x][0]!=="my")hasH=true;
-    if(hasH&&len>=3)return {id:"l"+d,i:"🚗",t:ht.lastT,x:ht.last}}
-  if(HOL[d]){const [side,k]=HOL[d],nm=HN[k];return {id:"h"+d,i:nm[0],t:ht.today(nm[li]),x:ht["t"+side]}}
-  const n=dAdd(d,1);if(HOL[n]){const [side,k]=HOL[n],nm=HN[k];return {id:"e"+d,i:nm[0],t:ht.tmr(nm[li]),x:ht["e"+side]}}
+    if(hasH&&len>=3)return {id:"l"+d,i:"🚗",t:ht.lastT,x:ht.last+" "+v2("icaN")}}
+  if(HOL[d]){const [side,k]=HOL[d],nm=HN[k];return {id:"h"+d,i:nm[0],t:ht.today(nm[li]),x:ht["t"+side]+(side!=="my"?" "+v2("icaN"):"")}}
+  const n=dAdd(d,1);if(HOL[n]){const [side,k]=HOL[n],nm=HN[k];return {id:"e"+d,i:nm[0],t:ht.tmr(nm[li]),x:ht["e"+side]+(side!=="my"?" "+v2("icaN"):"")}}
   return null}
 function renderNotes(){const el=$("notes");if(!el)return;const hid=store.get("cw_nd",{}),out=[];const n=holNote(sgDate());
   if(n&&!hid[n.id])out.push(`<div class="note n-day"><span class="n-ic" aria-hidden="true">${n.i}</span><div class="n-tx"><b>${n.t}</b><span>${n.x}</span></div><button class="n-x" data-nx="${n.id}" aria-label="${v2("close")}">✕</button></div>`);
@@ -734,8 +734,8 @@ function trail(cp){const now=Date.now(),r=S.reports.filter(x=>x.cp===cp&&x.dir==
   if(!r.length)return "";
   return `<div class="trail" aria-label="${r.length}"><div class="tr-line">${r.map(x=>`<i class="tr-d ${lvlOf(cp,x.mins)}" style="left:${(100-(now-x.at)/(90*60e3)*100).toFixed(1)}%" title="${x.mins} ${t("min")}"></i>`).join("")}</div><div class="tr-lab"><span>${v2("ago90")}</span><span>${v2("now")}</span></div></div>`}
 const NAVQ={sg2my:{woodlands:"Woodlands Checkpoint",tuas:"Tuas Checkpoint"},my2sg:{woodlands:"Bangunan Sultan Iskandar CIQ",tuas:"Kompleks Sultan Abu Bakar CIQ"}};
-function cardV2(id,name,s,isBest,bus){const L=s.src==="tt"?ttLvl(s):lvlOf(id,s.mins);
-  const meta=s.src==="tt"?`${v2("tt")}${s.delay?` <b>${v2("ttD")(s.delay)}</b>`:""} <span class="tt-src">${v2("ttSrc")}</span>`:
+function cardV2(id,name,s,isBest,bus){const L=s.src==="hol"?"r":s.src==="tt"?ttLvl(s):lvlOf(id,s.mins);
+  const meta=s.src==="hol"?`${bus?t("afterBoard")+" · ":""}${v2("hol")} <span class="tt-src">${v2("holSrc")}</span>`:s.src==="tt"?`${v2("tt")}${s.delay?` <b>${v2("ttD")(s.delay)}</b>`:""} <span class="tt-src">${v2("ttSrc")}</span>`:
     s.est?`${bus?t("afterBoard")+" · ":""}<span class="est">${s.src==="lw"?t("lwTag"):t("est")}</span>`:
     `${bus?t("afterBoard")+" · ":""}${t("reps")(s.n)}${s.v?`, ${v2("vfy")(s.v)}`:""} · ${t("latest")(ago(s.lastAt))}`;
   const tr=s.tr>0?`<span class="trend up">${t("up")}</span>`:s.tr<0?`<span class="trend down">${t("down")}</span>`:"";
@@ -744,12 +744,12 @@ function cardV2(id,name,s,isBest,bus){const L=s.src==="tt"?ttLvl(s):lvlOf(id,s.m
   return `<div class="cp${isBest?" best":""}${open?" open":""}" data-cp="${id}" role="button" tabindex="0" aria-expanded="${open}">`+
    `<div class="cp-top"><div class="chips"><span class="chip c-cp">${name}</span>${isBest?`<span class="chip c-best">${t("best")}</span>`:""}</div>`+
    `<button type="button" class="ic-btn" data-cam="1" aria-label="${v2("cams")}">📷</button></div>`+
-   `<div class="cp-main"><div class="cp-n"><div class="num">${s.est?"~":""}${s.mins}<small>${t("min")}</small></div>`+
+   `<div class="cp-main"><div class="cp-n"><div class="num">${s.src==="hol"?`~${hrsTx(s)}<small>${v2("hrs")}</small>`:`${s.est?"~":""}${s.mins}<small>${t("min")}</small>`}</div>`+
    `<div class="cp-lv"><span class="lvp ${L}">${t("c"+L)}</span>${tr}</div></div>${lampu(L,58)}</div>`+
    `${s.est?"":trail(id)}<div class="meta">${meta}</div>`+
    `<div class="cp-foot"><span class="more-l">${v2("det")} <span class="chev" aria-hidden="true">▾</span></span>${bus?"":`<a class="nav-l" href="${nav}" target="_blank" rel="noopener">🧭 ${v2("nav")}</a>`}</div></div>`}
 function otherDirStrip(){const od=S.dir==="sg2my"?"my2sg":"sg2my",keep=S.dir;S.dir=od;const a=stat("woodlands"),b=stat("tuas");S.dir=keep;
-  const one=(nm,x,cp)=>`<span class="od-i"><span class="od-n"><i class="od-d ${lvlOf(cp,x.mins)}"></i>${nm}</span><span><b>${x.est?"~":""}${x.mins}</b> <small>${t("min")}</small></span></span>`;
+  const one=(nm,x,cp)=>`<span class="od-i"><span class="od-n"><i class="od-d ${x.src==="hol"?"r":lvlOf(cp,x.mins)}"></i>${nm}</span><span>${x.src==="hol"?`<b>~${hrsTx(x)}</b> <small>${v2("hrs")}</small>`:`<b>${x.est?"~":""}${x.mins}</b> <small>${t("min")}</small>`}</span></span>`;
   return `<button type="button" class="other" id="otherDir"><span class="chip c-dir2">${t(od)}</span>${one(t("wd"),a,"woodlands")}${one(t("tu"),b,"tuas")}<span class="od-go" aria-hidden="true">›</span></button>`}
 // TomTom road times (saved every 10 min by the server, every 30 min overnight). Used only when a checkpoint has fewer than 2 live reports.
 S.road={};
@@ -805,6 +805,31 @@ document.addEventListener("click",async e=>{if(!e.target.closest("#fxjSend"))ret
   try{const r=await fetch(SUPA.url+"/rest/v1/rpc/fx_report",{method:"POST",headers:{apikey:SUPA.key,"Content-Type":"application/json"},body:JSON.stringify({p_dev:DEV,p_mall:mall,p_rate:rate})});
     const res=r.ok?await r.json():"err";S.fxjMsg=res==="ok"?v2("fxOk"):res==="too_soon"?v2("fxSoon"):res==="invalid"?v2("fxBad"):v2("fxErr");if(res==="ok")await loadFxJ()}
   catch(_){S.fxjMsg=v2("fxErr")}renderWx(true)});
+
+// Holiday peaks: when there are no live reports, show the ICA-style holiday range instead of the everyday pattern.
+// ICA advisories (2023-2026) put peak car waits at "up to about 3 hours" on long weekends and holidays.
+const HPK={car:[2,3],bike:[1,2],bus:[1.5,2.5]};
+function sgBlock(d){if(!sgOff(d))return null;let a=d,b=d;while(sgOff(dAdd(a,-1)))a=dAdd(a,-1);while(sgOff(dAdd(b,1)))b=dAdd(b,1);
+  let h=false,n=0;for(let x=a;x<=b;x=dAdd(x,1)){n++;if(HOL[x]&&HOL[x][0]!=="my")h=true}return h?{a,b,n}:null}
+// Is this hour a holiday peak for this direction? sg2my: eve afternoon/night and early holiday mornings; my2sg: last-day afternoon/night.
+function holPeak(dir){const now=new Date(Date.now()+8*3600e3),d=now.toISOString().slice(0,10),hr=now.getUTCHours();
+  if(dir==="sg2my"){const nb=sgBlock(dAdd(d,1));if(!sgOff(d)&&nb&&hr>=15)return true;
+    const bl=sgBlock(d);if(bl&&d<bl.b&&hr>=6&&hr<15)return true;
+    const n=dAdd(d,1);if(!sgOff(d)&&HOL[n]&&HOL[n][0]==="my"&&hr>=17)return true;return false}
+  const bl=sgBlock(d);if(bl&&bl.n>=2&&d===bl.b&&hr>=13)return true;
+  if(HOL[d]&&HOL[d][0]==="my"&&!sgOff(dAdd(d,1))&&hr>=16)return true;return false}
+function holEst(cp){if(!holPeak(S.dir))return null;const r=HPK[S.mode]||HPK.car;
+  return {mins:Math.round((r[0]+r[1])/2*60),lo:r[0],hi:r[1],n:0,v:0,est:true,src:"hol",tr:0}}
+const hrsTx=s=>`${s.lo}–${s.hi}`;
+Object.assign(V2.en,{hrs:"hrs",hol:"Holiday peak estimate. No live reports yet.",holSrc:"Based on ICA holiday advisories",
+  holH:"Holiday peak: long waits at both",holWhy:"ICA expects up to about 3 hrs by car at peak. Early morning or late night is usually faster.",
+  icaN:"ICA: up to about 3 hrs by car at peak. Early morning or late night is usually faster."});
+Object.assign(V2.zh,{hrs:"小时",hol:"假期高峰估算，还没有现场回报。",holSrc:"根据移民与关卡局（ICA）的假期通告",
+  holH:"假期高峰：两个关卡都要等很久",holWhy:"ICA 预计高峰时开车最长约 3 小时。清早或深夜通常比较快。",
+  icaN:"ICA：高峰时开车最长约 3 小时。清早或深夜通常比较快。"});
+Object.assign(V2.ms,{hrs:"jam",hol:"Anggaran puncak cuti. Belum ada laporan langsung.",holSrc:"Berdasarkan nasihat cuti ICA",
+  holH:"Puncak cuti: menunggu lama di kedua-duanya",holWhy:"ICA jangka sehingga kira-kira 3 jam dengan kereta waktu puncak. Awal pagi atau lewat malam biasanya lebih cepat.",
+  icaN:"ICA: sehingga kira-kira 3 jam dengan kereta waktu puncak. Awal pagi atau lewat malam biasanya lebih cepat."});
 function cpMeta(s,cp){const L=lvlOf(cp,s.mins),lv=`<span class="lvp ${L}">${t("c"+L)}</span>`;
   if(s.est)return `${lv}<span class="est">${s.src==="lw"?t("lwTag"):t("est")}</span>${s.last?`<br>${t("lastRep")(s.last.mins,ago(s.last.at))}`:""}`;
   return `${lv}${t("reps")(s.n)}${s.v?" · "+t("ver")(s.v):""} · <span class="trend ${s.tr>0?"up":s.tr<0?"down":""}">${s.tr>0?t("up"):s.tr<0?t("down"):t("flat")}</span><br>${t("latest")(ago(s.lastAt))}`}
@@ -831,6 +856,7 @@ function render(){
     const q=Object.keys(BPS).filter(k=>BPS[k].dir===S.dir).map(k=>[k,busLevel(k)]).filter(x=>x[1]>0).sort((a,b)=>a[1]-b[1]);
     why=q.length?t(q.length>1?"busQnow":"busQone")(bpName(q[0][0]),t("lv"+q[0][1])+", "+t("m"+q[0][1])):t("busWhy");
   }else if(both){h=best?t("go")(best==="woodlands"?t("wd"):t("tu")):t("same");why=best?t("why")(diff):t("whySame")}
+  else if(w.est&&u.est&&(w.src==="hol"||u.src==="hol")){h=v2("holH");why=v2("holWhy")}
   else if(w.src==="tt"&&u.src==="tt"){const dd=Math.abs(w.mins-u.mins);h=dd>=5?v2("ttGo")(w.mins<u.mins?t("wd"):t("tu")):v2("ttSame");why=dd>=5?v2("ttWhy")(dd):v2("ttSameWhy")}
   else if(w.est&&u.est){h=t("noLive");why=w.src==="lw"||u.src==="lw"?t("noLiveWhyLw"):t("noLiveWhy")}
   else{const L=w.est?["tuas",u,t("wd")]:["woodlands",w,t("tu")];h=t("liveOne")(L[0]==="woodlands"?t("wd"):t("tu"),L[1].mins);why=t("liveOneWhy")(L[2])}
