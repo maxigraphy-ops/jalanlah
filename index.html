@@ -768,6 +768,43 @@ function ttLvl(s){const base=Math.max(1,s.mins-(s.delay||0)),r=(s.delay||0)/base
 
 // Cards open with Enter or Space too
 document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches&&e.target.matches(".cp[data-cp]")){e.preventDefault();e.target.click()}});
+// ===== JB money changer rates: reported by users, with an estimate when nobody has reported =====
+const FXM={mv:"Mid Valley Southkey",ksl:"KSL City",cs:"City Square",komtar:"Komtar JBCC",aeonbi:"AEON Bukit Indah",paradigm:"Paradigm Mall",jbs:"JB Sentral / CIQ",other:null};
+Object.assign(V2.en,{fxOther:"Other",fxT:"JB money changers · S$1 →",fxEst:(a,b)=>`No reports yet. JB mall changers usually give about RM${a}–${b} (estimate from today's rate).`,
+  fxRow:(n,a)=>`${n} ${n===1?"report":"reports"} · ${a}`,fxAsk:"Saw a board rate? Share it",fxHint:"Use the rate for changing SGD to ringgit (\"We buy SGD\").",fxMall:"Where",fxRate:"S$1 = RM",fxSend:"Share rate",
+  fxOk:"Thanks! Your rate is shared.",fxSoon:"You shared this mall recently. Try again in 20 minutes.",fxBad:"That rate looks off. Check the board and try again.",fxErr:"Couldn't send. Check your connection.",fxShortR:(r,m)=>`S$1 = RM${r} · ${m}`,fxShortE:r=>`JB ≈ RM${r}`});
+Object.assign(V2.zh,{fxOther:"其他",fxT:"新山换钱商 · S$1 →",fxEst:(a,b)=>`还没有回报。新山商场换钱商一般约 RM${a}–${b}（按今天汇率估算）。`,
+  fxRow:(n,a)=>`${n} 条回报 · ${a}`,fxAsk:"看到汇率牌？分享一下",fxHint:"请填新币换马币的汇率（\"We buy SGD\"）。",fxMall:"地点",fxRate:"S$1 = RM",fxSend:"分享汇率",
+  fxOk:"谢谢！汇率已分享。",fxSoon:"你刚分享过这个地点，20 分钟后再试。",fxBad:"这个汇率看起来不对，请再看看汇率牌。",fxErr:"发送失败，请检查网络。",fxShortR:(r,m)=>`S$1 = RM${r} · ${m}`,fxShortE:r=>`新山 ≈ RM${r}`});
+Object.assign(V2.ms,{fxOther:"Lain-lain",fxT:"Pengurup wang JB · S$1 →",fxEst:(a,b)=>`Belum ada laporan. Pengurup wang di mal JB biasanya beri kira-kira RM${a}–${b} (anggaran ikut kadar hari ini).`,
+  fxRow:(n,a)=>`${n} laporan · ${a}`,fxAsk:"Nampak papan kadar? Kongsi",fxHint:"Guna kadar tukar SGD ke ringgit (\"We buy SGD\").",fxMall:"Tempat",fxRate:"S$1 = RM",fxSend:"Kongsi kadar",
+  fxOk:"Terima kasih! Kadar anda dikongsi.",fxSoon:"Anda baru kongsi tempat ini. Cuba lagi dalam 20 minit.",fxBad:"Kadar itu nampak pelik. Semak papan dan cuba lagi.",fxErr:"Tak dapat hantar. Semak sambungan.",fxShortR:(r,m)=>`S$1 = RM${r} · ${m}`,fxShortE:r=>`JB ≈ RM${r}`});
+S.fxj=[];S.fxjMsg="";
+const fxName=k=>FXM[k]||v2("fxOther");
+const FXS={mv:"Mid Valley",ksl:"KSL",cs:"City Square",komtar:"Komtar",aeonbi:"AEON Bukit Indah",paradigm:"Paradigm",jbs:"JB Sentral"};
+async function loadFxJ(){if(!SUPA_ON)return;try{const r=await fetch(SUPA.url+"/rest/v1/rpc/fx_recent",{method:"POST",headers:{apikey:SUPA.key,"Content-Type":"application/json"},body:"{}"});
+  if(!r.ok)return;const j=await r.json();if(Array.isArray(j)){S.fxj=j.map(x=>({mall:x.mall,rate:Number(x.rate),n:Number(x.n),at:Date.parse(x.last_at)})).filter(x=>x.rate>0);renderWx()}}catch(e){}}
+setTimeout(loadFxJ,1800);setInterval(()=>{if(!document.hidden)loadFxJ()},10*60e3);
+function fxEst(fx){return fx?[(fx.r*.980).toFixed(2),(fx.r*.988).toFixed(2)]:null}
+function fxShortV2(fx){const best=[...S.fxj].sort((a,b)=>b.rate-a.rate)[0];
+  if(best)return `<span class="wx-fx">💱 ${v2("fxShortR")(best.rate.toFixed(2),FXS[best.mall]||v2("fxOther"))}</span>`;
+  return fx?`<span class="wx-fx">💱 ${v2("fxShortE")((fx.r*.984).toFixed(2))}</span>`:""}
+function fxjBlock(fx){const e=fxEst(fx);
+  const rows=S.fxj.length?`<ul class="fxj">${[...S.fxj].sort((a,b)=>b.rate-a.rate).map(x=>`<li><span><b>${fxName(x.mall)}</b><small>${v2("fxRow")(x.n,ago(x.at))}</small></span><b class="fxj-r">RM${x.rate.toFixed(3)}</b></li>`).join("")}</ul>`:
+    (e?`<p>${v2("fxEst")(e[0],e[1])}</p>`:"");
+  const opts=Object.keys(FXM).map(k=>`<option value="${k}">${fxName(k)}</option>`).join("");
+  return `<div class="wx-g fxj-box"><b>💱 ${v2("fxT")}</b>${rows}
+   <div class="fxj-form"><p class="fxj-ask"><b>${v2("fxAsk")}</b><br><small>${v2("fxHint")}</small></p>
+   <div class="fxj-row"><label><span>${v2("fxMall")}</span><select id="fxjMall">${opts}</select></label>
+   <label><span>${v2("fxRate")}</span><input id="fxjRate" type="number" inputmode="decimal" step="0.001" min="2.5" max="4.5" placeholder="${e?((+e[0]+ +e[1])/2).toFixed(3):"3.150"}"></label></div>
+   <button type="button" class="act fxj-send" id="fxjSend">${v2("fxSend")}</button>${S.fxjMsg?`<p class="fxj-msg">${S.fxjMsg}</p>`:""}</div></div>`}
+document.addEventListener("click",async e=>{if(!e.target.closest("#fxjSend"))return;const fx=WX.fx;
+  const mall=$("fxjMall").value,rate=parseFloat(String($("fxjRate").value).replace(",","."));
+  const lo=fx?fx.r*.94:2.8,hi=fx?fx.r*1.03:3.8;
+  if(!(rate>=lo&&rate<=hi)){S.fxjMsg=v2("fxBad");renderWx(true);return}
+  try{const r=await fetch(SUPA.url+"/rest/v1/rpc/fx_report",{method:"POST",headers:{apikey:SUPA.key,"Content-Type":"application/json"},body:JSON.stringify({p_dev:DEV,p_mall:mall,p_rate:rate})});
+    const res=r.ok?await r.json():"err";S.fxjMsg=res==="ok"?v2("fxOk"):res==="too_soon"?v2("fxSoon"):res==="invalid"?v2("fxBad"):v2("fxErr");if(res==="ok")await loadFxJ()}
+  catch(_){S.fxjMsg=v2("fxErr")}renderWx(true)});
 function cpMeta(s,cp){const L=lvlOf(cp,s.mins),lv=`<span class="lvp ${L}">${t("c"+L)}</span>`;
   if(s.est)return `${lv}<span class="est">${s.src==="lw"?t("lwTag"):t("est")}</span>${s.last?`<br>${t("lastRep")(s.last.mins,ago(s.last.at))}`:""}`;
   return `${lv}${t("reps")(s.n)}${s.v?" · "+t("ver")(s.v):""} · <span class="trend ${s.tr>0?"up":s.tr<0?"down":""}">${s.tr>0?t("up"):s.tr<0?t("down"):t("flat")}</span><br>${t("latest")(ago(s.lastAt))}`}
@@ -1539,6 +1576,7 @@ function wxScene(w){
 function renderWx(){
   const bg=$("wxBg");if(bg){const sc=wxScene(WX.w);bg.className="wxbg"+(sc?" s-"+sc:"");document.body.dataset.wx=sc||"";RAIN.set(sc)}
   const box=$("wxStrip");if(!box)return;const w=WX.w,fx=WX.fx;
+  if(!arguments[0]&&box.contains(document.activeElement)&&document.activeElement.matches("input,select"))return; // don't wipe a rate being typed
   if(!w&&!fx){box.hidden=true;return}box.hidden=false;
   const P=t("wp"),C=t("wc");let wtxt="",rainy=false;
   if(w){const rain=["wd","jb","tu","gp"].filter(k=>w[k]&&wet(w[k].cat));
@@ -1548,12 +1586,12 @@ function renderWx(){
     else{const c0=(w.wd||w.tu||{}).cat||"fair",hr=new Date().getHours();wtxt=`${c0==="fair"&&(hr>=19||hr<7)?"🌙":WX_ICON[c0]} ${t("wxDry")}`}}
   const bike=rainy&&S.mode==="bike";
   box.classList.toggle("warn",bike);
-  const line=`<span class="wx-w">${(bike?t("wxRide"):"")+wtxt}</span>${fx?`<span class="wx-fx">💱 ${t("fxShort")(fx.r.toFixed(2))}</span>`:""}`;
+  const line=`<span class="wx-w">${(bike?t("wxRide"):"")+wtxt}</span>${typeof fxShortV2==="function"?fxShortV2(fx):""}`;
   const row=(k)=>w&&w[k]?`<li><span>${P[k]}</span><span>${WX_ICON[w[k].cat]} ${C[w[k].cat]}${w[k].prob!=null&&(k==="jb"||k==="gp")?` · ${t("wxProb")(w[k].prob)}`:""}</span></li>`:"";
   const open=box.querySelector("details")?.open;
   box.innerHTML=`<details${open?" open":""}><summary aria-label="${t("wxMore")}">${line}<span class="wx-more">›</span></summary>
     ${w?`<div class="wx-g"><b>${t("wxSg")} · ${t("wxNext")}</b><ul>${row("wd")}${row("tu")}</ul></div><div class="wx-g"><b>${t("wxJb")} · ${t("wxNext")}</b><ul>${row("jb")}${row("gp")}</ul></div>`:""}
-    ${fx?`<div class="wx-g"><b>💱 ${t("fxLine")(fx.r.toFixed(4),(1/fx.r).toFixed(4))}</b><p>${t("fxNote")(fxDate(fx.d))}</p></div>`:""}
+    ${fx?`<div class="wx-g"><b>💱 ${t("fxLine")(fx.r.toFixed(4),(1/fx.r).toFixed(4))}</b><p>${t("fxNote")(fxDate(fx.d))}</p></div>`:""}${typeof fxjBlock==="function"?fxjBlock(fx):""}
     <p class="wx-src">${t("wxSrc")}</p></details>`;
 }
 setInterval(()=>{if(!document.hidden)wxLoad()},5*60e3);
@@ -1772,6 +1810,18 @@ h1,h2,.num,.brand,.chip,.act,.cta,.other,.lvp{font-family:"Baloo 2",Inter,system
 .cp .cpi-top{display:none}
 .cp .cpi .acts{display:none}
 .cps{gap:12px}
+</style>
+<style id="fxj">
+.fxj{list-style:none;margin:6px 0 4px;padding:0}
+.fxj li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}
+.fxj li span{display:flex;flex-direction:column;line-height:1.25}.fxj li small{color:var(--mut);font-size:12px}
+.fxj-r{font:800 17px "Baloo 2",Inter,sans-serif;color:var(--go)}
+.fxj-form{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.fxj-ask{margin:0 0 8px;font-size:14px}.fxj-ask small{color:var(--mut);font-size:12.5px}
+.fxj-row{display:flex;gap:8px}.fxj-row label{flex:1;display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--mut);min-width:0}
+.fxj-row select,.fxj-row input{min-height:42px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:600 15px Inter,sans-serif;padding:0 10px;width:100%}
+.fxj-send{width:100%;margin-top:8px;background:var(--y);color:#2a2000;border-color:transparent;box-shadow:inset 0 -3px 0 rgba(0,0,0,.14)}
+.fxj-msg{margin:8px 0 0;font-weight:600;font-size:13.5px}
 </style>
 </body>
 </html>
