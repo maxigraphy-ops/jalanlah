@@ -837,6 +837,23 @@ function busClear(cp){const x=S.road[cp+":"+S.dir];if(!x||Date.now()-x.at>=35*60
 Object.assign(V2.en,{clrBus:"Roads look clear now, despite the holiday. No long bus queue reported."});
 Object.assign(V2.zh,{clrBus:"虽然是假期，现在路况顺畅，也没有人报巴士排长龙。"});
 Object.assign(V2.ms,{clrBus:"Jalan nampak lancar walaupun cuti. Tiada laporan barisan bas panjang."});
+// Simple weather + money panel: icons and numbers only, the rate form folded away.
+function wxBody(w,fx,P,C){
+  const cell=k=>w&&w[k]?`<li><span class="wi">${WX_ICON[w[k].cat]}</span><span class="wn">${k==="gp"?v2("gpS"):P[k].replace(/\s*[（(][^）)]*[）)]/,"")}</span>${w[k].prob!=null&&(k==="jb"||k==="gp")&&w[k].prob>=10?`<small>☔${w[k].prob}%</small>`:""}</li>`:"";
+  const wx=w?`<div class="wx-g"><b>${v2("wxT")}</b><ul class="wx4">${["wd","tu","jb","gp"].map(cell).join("")}</ul></div>`:"";
+  const e=fxEst(fx),best=[...S.fxj].sort((a,b)=>b.rate-a.rate);
+  const jb=best.length?best.slice(0,3).map(x=>`<li><span>${FXS[x.mall]||v2("fxOther")} <small>${ago(x.at)}</small></span><b>RM${x.rate.toFixed(3)}</b></li>`).join(""):
+    (e?`<li><span>${v2("fxJbE")}</span><b>RM${e[0]}–${e[1]}</b></li>`:"");
+  const opts=Object.keys(FXM).map(k=>`<option value="${k}">${fxName(k)}</option>`).join("");
+  const money=fx||best.length?`<div class="wx-g"><b>💱 ${v2("fxS1")}</b><ul class="fx2">${fx?`<li><span>${v2("fxMkt")}</span><b>RM${fx.r.toFixed(3)}</b></li>`:""}${jb}</ul>
+    <details class="fxj-d"${S.fxjMsg?" open":""}><summary>${v2("fxShare")}</summary><div class="fxj-form">
+    <div class="fxj-row"><label><span>${v2("fxMall")}</span><select id="fxjMall">${opts}</select></label>
+    <label><span>${v2("fxRate")}</span><input id="fxjRate" type="number" inputmode="decimal" step="0.001" min="2.5" max="4.5" placeholder="${e?((+e[0]+ +e[1])/2).toFixed(3):"3.150"}"></label></div>
+    <button type="button" class="act fxj-send" id="fxjSend">${v2("fxSend")}</button>${S.fxjMsg?`<p class="fxj-msg">${S.fxjMsg}</p>`:""}</div></details></div>`:"";
+  return wx+money+`<p class="wx-src">${v2("srcS")}</p>`}
+Object.assign(V2.en,{gpS:"2nd Link",wxT:"Weather · next 2 hrs",fxS1:"S$1 =",fxMkt:"Market rate",fxJbE:"JB changers (est.)",fxShare:"Saw a changer board? Share the rate",srcS:"data.gov.sg · Open-Meteo · ECB"});
+Object.assign(V2.zh,{gpS:"第二通道",wxT:"天气 · 未来2小时",fxS1:"S$1 =",fxMkt:"市场汇率",fxJbE:"新山换钱店（估计）",fxShare:"看到换钱店的牌价？分享汇率",srcS:"data.gov.sg · Open-Meteo · ECB"});
+Object.assign(V2.ms,{gpS:"Laluan Kedua",wxT:"Cuaca · 2 jam akan datang",fxS1:"S$1 =",fxMkt:"Kadar pasaran",fxJbE:"Pengurup JB (anggaran)",fxShare:"Nampak papan pengurup? Kongsi kadar",srcS:"data.gov.sg · Open-Meteo · ECB"});
 function cpMeta(s,cp){const L=lvlOf(cp,s.mins),lv=`<span class="lvp ${L}">${t("c"+L)}</span>`;
   if(s.est)return `${lv}<span class="est">${s.src==="lw"?t("lwTag"):t("est")}</span>${s.last?`<br>${t("lastRep")(s.last.mins,ago(s.last.at))}`:""}`;
   return `${lv}${t("reps")(s.n)}${s.v?" · "+t("ver")(s.v):""} · <span class="trend ${s.tr>0?"up":s.tr<0?"down":""}">${s.tr>0?t("up"):s.tr<0?t("down"):t("flat")}</span><br>${t("latest")(ago(s.lastAt))}`}
@@ -1623,10 +1640,7 @@ function renderWx(){
   const line=`<span class="wx-w">${(bike?t("wxRide"):"")+wtxt}</span>${typeof fxShortV2==="function"?fxShortV2(fx):""}`;
   const row=(k)=>w&&w[k]?`<li><span>${P[k]}</span><span>${WX_ICON[w[k].cat]} ${C[w[k].cat]}${w[k].prob!=null&&(k==="jb"||k==="gp")?` · ${t("wxProb")(w[k].prob)}`:""}</span></li>`:"";
   const open=box.querySelector("details")?.open;
-  box.innerHTML=`<details${open?" open":""}><summary aria-label="${t("wxMore")}">${line}<span class="wx-more">›</span></summary>
-    ${w?`<div class="wx-g"><b>${t("wxSg")} · ${t("wxNext")}</b><ul>${row("wd")}${row("tu")}</ul></div><div class="wx-g"><b>${t("wxJb")} · ${t("wxNext")}</b><ul>${row("jb")}${row("gp")}</ul></div>`:""}
-    ${fx?`<div class="wx-g"><b>💱 ${t("fxLine")(fx.r.toFixed(4),(1/fx.r).toFixed(4))}</b><p>${t("fxNote")(fxDate(fx.d))}</p></div>`:""}${typeof fxjBlock==="function"?fxjBlock(fx):""}
-    <p class="wx-src">${t("wxSrc")}</p></details>`;
+  box.innerHTML=`<details${open?" open":""}><summary aria-label="${t("wxMore")}">${line}<span class="wx-more">›</span></summary>${wxBody(w,fx,P,C)}</details>`;
 }
 setInterval(()=>{if(!document.hidden)wxLoad()},5*60e3);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){wxLoad();fxLoad()}});
@@ -1856,6 +1870,18 @@ h1,h2,.num,.brand,.chip,.act,.cta,.other,.lvp{font-family:"Baloo 2",Inter,system
 .fxj-row select,.fxj-row input{min-height:42px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:600 15px Inter,sans-serif;padding:0 10px;width:100%}
 .fxj-send{width:100%;margin-top:8px;background:var(--y);color:#2a2000;border-color:transparent;box-shadow:inset 0 -3px 0 rgba(0,0,0,.14)}
 .fxj-msg{margin:8px 0 0;font-weight:600;font-size:13.5px}
+</style>
+<style id="wxsimple">
+.wx4{list-style:none;margin:6px 0 2px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.wx4 li{display:flex;align-items:center;gap:6px;padding:7px 10px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:13.5px;min-width:0}
+.wx4 .wn{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wx4 small{color:#3b82f6;font-weight:700;font-size:12.5px}
+.fx2{list-style:none;margin:6px 0 0;padding:0}
+.fx2 li{display:flex;justify-content:space-between;align-items:baseline;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+.fx2 li:last-child{border-bottom:0}.fx2 small{color:var(--mut);font-size:12px}.fx2 b{font:800 17px "Baloo 2",Inter,sans-serif}
+.fx2 li+li b{color:var(--go)}
+.fxj-d{margin-top:4px}.fxj-d>summary{display:block;cursor:pointer;color:var(--go);font-weight:700;font-size:13.5px;padding:6px 0;list-style:none}
+.fxj-d>summary::-webkit-details-marker{display:none}.fxj-d>summary::after{content:" ▾"}.fxj-d[open]>summary::after{content:" ▴"}
+.fxj-d .fxj-form{margin-top:4px}
 </style>
 </body>
 </html>
