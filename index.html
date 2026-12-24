@@ -654,7 +654,7 @@ function ago(at){const m=Math.max(1,Math.round((Date.now()-at)/60e3));return m<6
 function stat(cp){
   const now=Date.now(),d=new Date();
   const r=pool(S.reports.filter(x=>x.cp===cp&&x.dir===S.dir&&x.mode===S.mode&&now-x.at<90*60e3));
-  if(r.length<2){const hf=histFor(cp);{const rd=typeof roadFor==="function"&&roadFor(cp),hp=typeof holEst==="function"&&holEst(cp);if(hp&&!(rd&&rd.mins>=hp.lo*60))return{...hp,n:r.length,last:hf.last};if(rd)return{mins:rd.mins,n:r.length,v:0,est:true,src:"tt",tr:0,delay:rd.delay,last:hf.last}}
+  if(r.length<2){const hf=histFor(cp);{const rd=typeof roadFor==="function"&&roadFor(cp),hp=typeof holEst==="function"&&holEst(cp);const clr=!!(hp&&rd&&(rd.delay||0)<10);if(hp&&!(rd&&(rd.mins>=hp.lo*60||clr)))return{...hp,n:r.length,last:hf.last};if(rd)return{mins:rd.mins,n:r.length,v:0,est:true,src:"tt",tr:0,delay:rd.delay,clr,last:hf.last}}
     if(hf.lw)return{mins:hf.lw,n:r.length,v:0,est:true,src:"lw",tr:0,last:hf.last};
     return{mins:base(cp,S.dir,S.mode,d.getHours(),d.getDay()),n:r.length,v:0,est:true,src:"pat",tr:0,last:hf.last}}
   const a=wmed(r.filter(x=>now-x.at<30*60e3)),b=wmed(r.filter(x=>now-x.at>=30*60e3));
@@ -735,7 +735,7 @@ function trail(cp){const now=Date.now(),r=S.reports.filter(x=>x.cp===cp&&x.dir==
   return `<div class="trail" aria-label="${r.length}"><div class="tr-line">${r.map(x=>`<i class="tr-d ${lvlOf(cp,x.mins)}" style="left:${(100-(now-x.at)/(90*60e3)*100).toFixed(1)}%" title="${x.mins} ${t("min")}"></i>`).join("")}</div><div class="tr-lab"><span>${v2("ago90")}</span><span>${v2("now")}</span></div></div>`}
 const NAVQ={sg2my:{woodlands:"Woodlands Checkpoint",tuas:"Tuas Checkpoint"},my2sg:{woodlands:"Bangunan Sultan Iskandar CIQ",tuas:"Kompleks Sultan Abu Bakar CIQ"}};
 function cardV2(id,name,s,isBest,bus){const L=s.src==="hol"?"r":s.src==="tt"?ttLvl(s):lvlOf(id,s.mins);
-  const meta=s.src==="hol"?`${bus?t("afterBoard")+" · ":""}${v2("hol")} <span class="tt-src">${v2("holSrc")}</span>`:s.src==="tt"?`${v2("tt")}${s.delay?` <b>${v2("ttD")(s.delay)}</b>`:""} <span class="tt-src">${v2("ttSrc")}</span>`:
+  const meta=s.src==="hol"?`${bus?t("afterBoard")+" · ":""}${v2("hol")} <span class="tt-src">${v2("holSrc")}</span>`:s.src==="tt"?`${s.clr?`<b>${v2("clr")}</b> `:""}${v2("tt")}${s.delay?` <b>${v2("ttD")(s.delay)}</b>`:""} <span class="tt-src">${v2("ttSrc")}</span>`:
     s.est?`${bus?t("afterBoard")+" · ":""}<span class="est">${s.src==="lw"?t("lwTag"):t("est")}</span>`:
     `${bus?t("afterBoard")+" · ":""}${t("reps")(s.n)}${s.v?`, ${v2("vfy")(s.v)}`:""} · ${t("latest")(ago(s.lastAt))}`;
   const tr=s.tr>0?`<span class="trend up">${t("up")}</span>`:s.tr<0?`<span class="trend down">${t("down")}</span>`:"";
@@ -821,13 +821,13 @@ function holPeak(dir){const now=new Date(Date.now()+8*3600e3),d=now.toISOString(
 function holEst(cp){if(!holPeak(S.dir))return null;const r=HPK[S.mode]||HPK.car;
   return {mins:Math.round((r[0]+r[1])/2*60),lo:r[0],hi:r[1],n:0,v:0,est:true,src:"hol",tr:0}}
 const hrsTx=s=>`${s.lo}–${s.hi}`;
-Object.assign(V2.en,{hrs:"hrs",hol:"Holiday peak estimate. No live reports yet.",holSrc:"Based on ICA holiday advisories",
+Object.assign(V2.en,{clr:"Roads look clear now, despite the holiday.",clrWhy:c=>`Live traffic looks clear here. ${c} may still have a holiday queue. No live reports yet.`,hrs:"hrs",hol:"Holiday peak estimate. No live reports yet.",holSrc:"Based on ICA holiday advisories",
   holH:"Holiday peak: long waits at both",holWhy:"ICA expects up to about 3 hrs by car at peak. Early morning or late night is usually faster.",
   icaN:"ICA: up to about 3 hrs by car at peak. Early morning or late night is usually faster."});
-Object.assign(V2.zh,{hrs:"小时",hol:"假期高峰估算，还没有现场回报。",holSrc:"根据移民与关卡局（ICA）的假期通告",
+Object.assign(V2.zh,{clr:"虽然是假期，现在路况看起来顺畅。",clrWhy:c=>`这边实时交通看起来顺畅，${c}可能还有假期人潮。还没有现场回报。`,hrs:"小时",hol:"假期高峰估算，还没有现场回报。",holSrc:"根据移民与关卡局（ICA）的假期通告",
   holH:"假期高峰：两个关卡都要等很久",holWhy:"ICA 预计高峰时开车最长约 3 小时。清早或深夜通常比较快。",
   icaN:"ICA：高峰时开车最长约 3 小时。清早或深夜通常比较快。"});
-Object.assign(V2.ms,{hrs:"jam",hol:"Anggaran puncak cuti. Belum ada laporan langsung.",holSrc:"Berdasarkan nasihat cuti ICA",
+Object.assign(V2.ms,{clr:"Jalan nampak lancar sekarang walaupun cuti.",clrWhy:c=>`Trafik langsung nampak lancar di sini. ${c} mungkin masih sesak kerana cuti. Belum ada laporan langsung.`,hrs:"jam",hol:"Anggaran puncak cuti. Belum ada laporan langsung.",holSrc:"Berdasarkan nasihat cuti ICA",
   holH:"Puncak cuti: menunggu lama di kedua-duanya",holWhy:"ICA jangka sehingga kira-kira 3 jam dengan kereta waktu puncak. Awal pagi atau lewat malam biasanya lebih cepat.",
   icaN:"ICA: sehingga kira-kira 3 jam dengan kereta waktu puncak. Awal pagi atau lewat malam biasanya lebih cepat."});
 function cpMeta(s,cp){const L=lvlOf(cp,s.mins),lv=`<span class="lvp ${L}">${t("c"+L)}</span>`;
@@ -856,7 +856,8 @@ function render(){
     const q=Object.keys(BPS).filter(k=>BPS[k].dir===S.dir).map(k=>[k,busLevel(k)]).filter(x=>x[1]>0).sort((a,b)=>a[1]-b[1]);
     why=q.length?t(q.length>1?"busQnow":"busQone")(bpName(q[0][0]),t("lv"+q[0][1])+", "+t("m"+q[0][1])):t("busWhy");
   }else if(both){h=best?t("go")(best==="woodlands"?t("wd"):t("tu")):t("same");why=best?t("why")(diff):t("whySame")}
-  else if(w.est&&u.est&&(w.src==="hol"||u.src==="hol")){h=v2("holH");why=v2("holWhy")}
+  else if(w.src==="hol"&&u.src==="hol"){h=v2("holH");why=v2("holWhy")}
+  else if(w.est&&u.est&&(w.src==="hol"||u.src==="hol")){const c=w.src==="hol"?"tuas":"woodlands";h=v2("ttGo")(c==="woodlands"?t("wd"):t("tu"));why=v2("clrWhy")(c==="woodlands"?t("tu"):t("wd"))}
   else if(w.src==="tt"&&u.src==="tt"){const dd=Math.abs(w.mins-u.mins);h=dd>=5?v2("ttGo")(w.mins<u.mins?t("wd"):t("tu")):v2("ttSame");why=dd>=5?v2("ttWhy")(dd):v2("ttSameWhy")}
   else if(w.est&&u.est){h=t("noLive");why=w.src==="lw"||u.src==="lw"?t("noLiveWhyLw"):t("noLiveWhy")}
   else{const L=w.est?["tuas",u,t("wd")]:["woodlands",w,t("tu")];h=t("liveOne")(L[0]==="woodlands"?t("wd"):t("tu"),L[1].mins);why=t("liveOneWhy")(L[2])}
