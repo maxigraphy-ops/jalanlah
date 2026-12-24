@@ -205,7 +205,7 @@ header{padding:14px 0 6px}
   <div class="wrap">
     <div id="notes" class="notes"></div><div class="runcard" id="runCard" hidden aria-live="polite"><div class="rc-top"><span class="rc-dot" aria-hidden="true"></span><b id="rcT"></b></div><div class="rc-mid"><div class="rc-lp" id="rcLp"></div><div class="rc-num"><div class="rc-clock" id="rcClock">00:00</div><p class="rc-at" id="rcAt"></p></div></div><div class="rc-acts"><button class="rc-btn" id="rcBoard" type="button" hidden data-i="board"></button><button class="rc-btn" id="rcDone" type="button" data-i="done"></button></div><p class="rc-hint" id="rcHint"></p></div><div class="hero" id="hero"><div class="hero-lp" id="vLamp"></div><div class="bubble verdict"><h1 id="verdict">…</h1><p id="why"></p></div></div>
     <div class="wx" id="wxStrip" hidden></div>
-    <div class="cps" id="cps"></div>
+    <div class="cps" id="cps"></div><section class="stopbox" id="stopBox" hidden aria-live="polite"><div class="sb-h"><b id="sbT"></b><button type="button" class="sb-x" id="sbX" aria-label="Close">✕</button></div><div id="sbSlot"></div></section>
     <section class="cpd cpi" id="cpScrim" hidden aria-labelledby="cpT">
       <div class="cpi-top"><div><h2 id="cpT"></h2><p class="sub" id="cpSub"></p></div><button class="cpi-x" id="cpX" aria-label="Close">✕</button></div>
       <div id="cpBody"></div>
@@ -863,7 +863,7 @@ function rcTick(s){const el=$("rcClock");if(!el)return;const h=Math.floor(s/3600
   txt=h?`${h}:${String(m).padStart(2,"0")}:${ss}`:`${String(m).padStart(2,"0")}:${ss}`;el.textContent=txt;
   const at=$("runAt");if(at)$("rcAt").textContent=at.textContent;document.title=`⏱ ${txt} · JalanLah`}
 // Bus riders: one short line instead of the animated scene, shown only when someone is there.
-function qsRender(){const box=$("qsBox");if(box)box.hidden=true;const el=$("riderLine");if(!el)return;
+function qsRender(){const box=$("qsBox");if(box)box.hidden=true;stopBoxRender();const el=$("riderLine");if(!el)return;
   if(S.mode!=="bus"){el.hidden=true;return}
   const m=qsMine(),synced=store.get("cw_rs","off")===(m?m.bp+":"+m.stage:"off");
   const rows=Object.keys(BPS).filter(k=>BPS[k].dir===S.dir).map(k=>{const c=(QS.counts||{})[k]||{};let q=c.queue||0,b=c.bus||0;
@@ -976,6 +976,14 @@ Object.assign(V2.ms,{hkG:"Lancar",hkA:"Sibuk",hkR:"Puncak",hkPat:"corak biasa (a
 
 // Next 12 hrs: holiday peak hours use the holiday estimate too (car/bike/bus), so the chart matches the cards.
 function hpMins(cp,ts){if(!holPeak(S.dir,ts))return null;const r=HPK[S.mode]||HPK.car;return Math.round((r[0]+r[1])/2*60)}
+
+// Bus stop panel: tap a stop in "Bus stops now" to see its queue and report Short / Long / Very long (moved out of the old scene).
+function stopBoxRender(){const sb=$("stopBox");if(!sb)return;const info=$("qsInfo"),slot=$("sbSlot");if(info&&slot&&info.parentNode!==slot)slot.appendChild(info);
+  const id=S.stopOpen,on=S.mode==="bus"&&id&&BPS[id]&&BPS[id].dir===S.dir;sb.hidden=!on;
+  for(const el of document.querySelectorAll(".snl [data-stop]"))el.classList.toggle("sel",!!on&&el.dataset.stop===id);
+  if(!on)return;QS.stop=id;$("sbT").textContent=bpName(id);if(typeof qsInfo==="function")qsInfo()}
+document.addEventListener("click",e=>{if(e.target.closest("#sbX")){S.stopOpen=null;stopBoxRender()}});
+Object.assign(V2.en,{snTip:"Tap a stop to report its queue"});Object.assign(V2.zh,{snTip:"点一个车站，回报那里的排队情况"});Object.assign(V2.ms,{snTip:"Tekan hentian untuk lapor barisan"});
 function cpMeta(s,cp){const L=lvlOf(cp,s.mins),lv=`<span class="lvp ${L}">${t("c"+L)}</span>`;
   if(s.est)return `${lv}<span class="est">${s.src==="lw"?t("lwTag"):t("est")}</span>${s.last?`<br>${t("lastRep")(s.last.mins,ago(s.last.at))}`:""}`;
   return `${lv}${t("reps")(s.n)}${s.v?" · "+t("ver")(s.v):""} · <span class="trend ${s.tr>0?"up":s.tr<0?"down":""}">${s.tr>0?t("up"):s.tr<0?t("down"):t("flat")}</span><br>${t("latest")(ago(s.lastAt))}`}
@@ -983,7 +991,7 @@ function cpMeta(s,cp){const L=lvlOf(cp,s.mins),lv=`<span class="lvp ${L}">${t("c
 function stopsCard(){const grp=cp=>Object.keys(BPS).filter(k=>BPS[k].dir===S.dir&&BPS[k].cp===cp);
   const li=id=>{const l=busLevel(id),n=((QS.counts||{})[id]||{}).queue||0;
     return `<li><button type="button" data-stop="${id}"><span class="sd l${l}"></span><span class="sx"><b>${bpName(id).replace(/ \(.*\)/,"").replace(/（.*）/,"")}</b><small>${l?t("b"+l):t("snNone")}${n?` · 🧍 ${n}`:""}</small></span></button></li>`};
-  return `<div class="cp sn"><div class="name"><span>${t("snT")}</span></div><div class="sng">${["woodlands","tuas"].map(cp=>`<div><div class="sgh">${cp==="woodlands"?t("wd"):t("tu")}</div><ul class="snl">${grp(cp).map(li).join("")}</ul></div>`).join("")}</div></div>`}
+  return `<div class="cp sn"><div class="name"><span>${t("snT")}</span><small class="sn-tip">${v2("snTip")}</small></div><div class="sng">${["woodlands","tuas"].map(cp=>`<div><div class="sgh">${cp==="woodlands"?t("wd"):t("tu")}</div><ul class="snl">${grp(cp).map(li).join("")}</ul></div>`).join("")}</div></div>`}
 function render(){
   document.documentElement.lang=S.lang==="zh"?"zh-Hans":S.lang;
   for(const el of document.querySelectorAll("[data-i]")){const v=t(el.dataset.i);if(typeof v==="string")el.textContent=v}
@@ -1462,7 +1470,7 @@ function cpMark(){for(const c of $("cps").querySelectorAll(".cp[data-cp]")){cons
 const CPI=$("cpScrim");
 function cpPlace(){const g=$("cps"),sn=g.querySelector(".cp.sn"),open=!CPI.hidden&&S.cpOpen?g.querySelector(`.cp[data-cp="${S.cpOpen}"]`):null;if(open){if(CPI.parentNode!==open)open.appendChild(CPI)}else if(CPI.parentNode!==g||CPI.nextSibling!==sn)g.insertBefore(CPI,sn)}
 $("cps").addEventListener("click",e=>{if(e.target.closest("a"))return;const cm=e.target.closest("[data-cam]");if(cm){$("tabs").querySelector('[data-p="pC"]').click();$("tabs").scrollIntoView({behavior:"smooth",block:"start"});return}const od=e.target.closest("#otherDir");if(od){const b=[...$("dirSeg").children].find(x=>x.dataset.v!==S.dir);if(b)b.click();scrollTo({top:0,behavior:"smooth"});return}const st=e.target.closest("[data-stop]");
-  if(st){QS.stop=st.dataset.stop;qsRender(true);$("qsBox").scrollIntoView({behavior:"smooth",block:"start"});return}
+  if(st){QS.stop=st.dataset.stop;S.stopOpen=QS.stop;qsRender(true);const sb=$("stopBox");if(sb&&!sb.hidden)sb.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"nearest"});return}
   if(e.target.closest("#cpScrim"))return;
   const b=e.target.closest(".cp[data-cp]");if(b){if(S.cpOpen===b.dataset.cp&&!$("cpScrim").hidden)closeCp();else openCp(b.dataset.cp)}});
 $("cpClose").addEventListener("click",()=>{const cp=S.cpOpen;closeCp();const c=$("cps").querySelector(`.cp[data-cp="${cp}"]`);if(c){c.focus({preventScroll:true});c.scrollIntoView({block:"nearest"})}});
@@ -2090,5 +2098,13 @@ body.timing .dock .clock::before{content:"";position:absolute;left:2px;top:50%;w
 .rts-tg{display:block;text-align:center;color:var(--info);font-weight:700;margin:0 0 10px}
 </style>
 <style id="pick4">@media(max-width:440px){.pick{grid-template-columns:1fr!important}}</style>
+<style id="stopbox">
+.stopbox{background:var(--card);border:2px solid var(--go);border-radius:20px;padding:12px 14px;margin:-4px 0 14px}
+.sb-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}.sb-h b{font-size:16px}
+.sb-x{width:36px;height:36px;border-radius:50%;background:light-dark(#eef3f0,#26332c);font-size:15px;color:var(--mut)}
+.stopbox #qsInfo{margin:0}
+.snl [data-stop].sel{outline:2px solid var(--go);border-radius:10px}
+</style>
+<style id="sntip">.cp.sn .name{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}.sn-tip{font-size:12.5px;font-weight:600;color:var(--info)}</style>
 </body>
 </html>
