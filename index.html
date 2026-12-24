@@ -746,13 +746,13 @@ function cardV2(id,name,s,isBest,bus){const L=s.src==="tt"?ttLvl(s):lvlOf(id,s.m
 function otherDirStrip(){const od=S.dir==="sg2my"?"my2sg":"sg2my",keep=S.dir;S.dir=od;const a=stat("woodlands"),b=stat("tuas");S.dir=keep;
   const one=(nm,x,cp)=>`<span class="od-i"><span class="od-n"><i class="od-d ${lvlOf(cp,x.mins)}"></i>${nm}</span><span><b>${x.est?"~":""}${x.mins}</b> <small>${t("min")}</small></span></span>`;
   return `<button type="button" class="other" id="otherDir"><span class="chip c-dir2">${t(od)}</span>${one(t("wd"),a,"woodlands")}${one(t("tu"),b,"tuas")}<span class="od-go" aria-hidden="true">›</span></button>`}
-// TomTom road times (saved every 5 min by the server). Used only when a checkpoint has fewer than 2 live reports.
+// TomTom road times (saved every 10 min by the server, every 30 min overnight). Used only when a checkpoint has fewer than 2 live reports.
 S.road={};
-async function loadRoad(){if(!SUPA_ON)return;try{const since=new Date(Date.now()-20*60e3).toISOString();
+async function loadRoad(){if(!SUPA_ON)return;try{const since=new Date(Date.now()-40*60e3).toISOString();
   const r=await fetch(SUPA.url+"/rest/v1/road_now?select=route,at,travel_s,delay_s&at=gte."+encodeURIComponent(since)+"&order=at.desc&limit=12",{headers:{apikey:SUPA.key}});
   if(!r.ok)return;const j=await r.json(),m={};for(const x of j)if(!m[x.route])m[x.route]={mins:Math.max(1,Math.round(x.travel_s/60)),delay:Math.round((x.delay_s||0)/60),at:Date.parse(x.at)};
   S.road=m;render()}catch(e){}}
-function roadFor(cp){const x=S.road[cp+":"+S.dir];return x&&Date.now()-x.at<20*60e3&&S.mode!=="bus"?x:null}
+function roadFor(cp){const x=S.road[cp+":"+S.dir];return x&&Date.now()-x.at<35*60e3&&S.mode!=="bus"?x:null}
 setTimeout(loadRoad,1500);setInterval(()=>{if(!document.hidden)loadRoad()},5*60e3);
 Object.assign(V2.en,{tt:"Live traffic estimate (TomTom). No live reports yet.",ttD:n=>`+${n} min from traffic`,ttGo:c=>`${c} looks faster`,ttWhy:d=>`About ${d} min less in live traffic. No live reports yet.`,ttSame:"Both look similar",ttSameWhy:"Live traffic shows similar times. No live reports yet.",ttSrc:"Traffic © TomTom"});
 Object.assign(V2.zh,{tt:"实时交通估算（TomTom），还没有现场回报。",ttD:n=>`交通多 ${n} 分钟`,ttGo:c=>`${c}看起来较快`,ttWhy:d=>`实时交通约快 ${d} 分钟，还没有现场回报。`,ttSame:"两边差不多",ttSameWhy:"实时交通显示两边时间相近，还没有现场回报。",ttSrc:"交通数据 © TomTom"});
