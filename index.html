@@ -1233,7 +1233,7 @@ function openCp(cp){
   const cams=(S.cams||[]).filter(c=>CAM_CP[cp].includes(c.camera_id));
   h+=`<h3>${t("dCams")}</h3>`+(cams.length?`<div class="grid">${cams.map(c=>`<figure><img src="${esc(c.image)}" alt="${esc(CAMS[c.camera_id])}" loading="lazy" referrerpolicy="no-referrer"><figcaption>${esc(CAMS[c.camera_id])} · ${new Date(c.timestamp).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}</figcaption></figure>`).join("")}</div>`:`<p class="mut" style="margin:0">${t("dCamWait")}</p>`);
   $("cpBody").innerHTML=h;
-  const P=$("cpScrim"),was=P.hidden;P.hidden=false;P.style.setProperty("--cx",cp==="woodlands"||$("cps").classList.contains("one")?"25%":"75%");cpMark();
+  const P=$("cpScrim"),was=P.hidden;P.hidden=false;P.style.setProperty("--cx","50%");cpMark();cpPlace();
   if(was)P.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"nearest"});
   if(!cams.length&&!camBusy)loadCams(true);
 }
@@ -1241,7 +1241,7 @@ function closeCp(){$("cpScrim").hidden=true;S.cpOpen=null;cpMark()}
 function cpMark(){for(const c of $("cps").querySelectorAll(".cp[data-cp]")){const o=!$("cpScrim").hidden&&c.dataset.cp===S.cpOpen;c.classList.toggle("open",o);c.setAttribute("aria-expanded",o)}}
 // keep the details panel inside the card grid, straight under the two big cards
 const CPI=$("cpScrim");
-function cpPlace(){const g=$("cps"),sn=g.querySelector(".cp.sn");if(CPI.parentNode!==g||CPI.nextSibling!==sn)g.insertBefore(CPI,sn)}
+function cpPlace(){const g=$("cps"),sn=g.querySelector(".cp.sn"),open=!CPI.hidden&&S.cpOpen?g.querySelector(`.cp[data-cp="${S.cpOpen}"]`):null;if(open){if(open.nextSibling!==CPI)g.insertBefore(CPI,open.nextSibling)}else if(CPI.parentNode!==g||CPI.nextSibling!==sn)g.insertBefore(CPI,sn)}
 $("cps").addEventListener("click",e=>{if(e.target.closest("a"))return;const cm=e.target.closest("[data-cam]");if(cm){$("tabs").querySelector('[data-p="pC"]').click();$("tabs").scrollIntoView({behavior:"smooth",block:"start"});return}const od=e.target.closest("#otherDir");if(od){const b=[...$("dirSeg").children].find(x=>x.dataset.v!==S.dir);if(b)b.click();scrollTo({top:0,behavior:"smooth"});return}const st=e.target.closest("[data-stop]");
   if(st){QS.stop=st.dataset.stop;qsRender(true);$("qsBox").scrollIntoView({behavior:"smooth",block:"start"});return}
   if(e.target.closest("#cpScrim"))return;
