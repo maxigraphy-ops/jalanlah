@@ -1123,7 +1123,7 @@ function render(){
    $("vLamp").innerHTML=heroLampu(L);$("hero").dataset.l=L;$("verdict").classList.toggle("long",h.length>16);renderNotes();bdgRender()}
   const cards=[["woodlands",t("wd"),w],["tuas",t("tu"),u]];
   $("cps").className="cps";
-  $("cps").innerHTML=cards.map(([id,name,s])=>cardV2(id,name,s,best===id,bus)).join("")+(bus?stopsCard():otherDirStrip());
+  {const nh=cards.map(([id,name,s])=>cardV2(id,name,s,best===id,bus)).join("")+(bus?stopsCard():otherDirStrip()),key=nh.replace(/ open"/g,'"').replace(/aria-expanded="true"/g,'aria-expanded="false"').replace(/lp[0-9a-z]{5,}/g,"lp");if(key!==S._cpsKey){S._cpsKey=key;$("cps").innerHTML=nh;cpPlace();cpMark()}}
   cpPlace();document.querySelector("section.more").hidden=bus;   // bus riders get the queue view instead of these tabs
   const today=(S.supa||S.cached)&&Number.isFinite(S.todayCount)?S.todayCount:S.reports.filter(x=>x.at>=midnight()).length;
   const lastAny=[...S.reports,...(S.hist||[])].filter(x=>x.dir===S.dir).reduce((a,x)=>Math.max(a,x.at),0);
@@ -1561,12 +1561,21 @@ function openCp(cp){
   const bus=S.mode==="bus";   // bus riders: reports and stop queues only
   if(!bus){const [dh,dany]=hoursHtml(cp);h+=`<h3>${dany?t("dHrsLw"):t("dHrs")}</h3><div class="hrs">${dh}</div>`}
   const cams=(S.cams||[]).filter(c=>CAM_CP[cp].includes(c.camera_id));
-  h+=`<h3>${t("dCams")}</h3>`+(cams.length?`<div class="grid">${cams.map(c=>`<figure><img src="${esc(c.image)}" alt="${esc(CAMS[c.camera_id])}" loading="lazy" referrerpolicy="no-referrer"><figcaption>${esc(CAMS[c.camera_id])} · ${new Date(c.timestamp).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}</figcaption></figure>`).join("")}</div>`:`<p class="mut" style="margin:0">${t("dCamWait")}</p>`);
-  $("cpBody").innerHTML=h;
+  const body=$("cpBody");if(body.dataset.cp!==cp||body.dataset.lang!==S.lang||!$("cpTxt")){body.innerHTML='<div id="cpTxt"></div><div id="cpCam"></div>';body.dataset.cp=cp;body.dataset.lang=S.lang;body._t=null;body._c=null}
+  if(body._t!==h){body._t=h;$("cpTxt").innerHTML=h}
+  camFill(body,cams);
   const P=$("cpScrim"),was=P.hidden;P.hidden=false;P.style.setProperty("--cx","50%");cpMark();cpPlace();
   if(was)P.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"nearest"});
   if(!cams.length&&!camBusy)loadCams(true);
 }
+// Camera photos: build once, then swap each photo only after the newer one has finished loading (no blank flash)
+function camFill(body,cams){const box=$("cpCam"),sig=cams.map(c=>c.camera_id+"@"+c.timestamp).join("|");if(body._c===sig)return;
+  const cap=c=>`${CAMS[c.camera_id]} · ${new Date(c.timestamp).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}`;
+  const figs=[...box.querySelectorAll("figure")],same=cams.length&&figs.length===cams.length&&figs.every((f,i)=>f.dataset.id===cams[i].camera_id);
+  body._c=sig;
+  if(same){cams.forEach((c,i)=>{const f=figs[i],img=f.querySelector("img"),fc=f.querySelector("figcaption");if(img.getAttribute("src")===c.image){fc.textContent=cap(c);return}
+    const n=new Image();n.referrerPolicy="no-referrer";n.onload=()=>{img.src=c.image;fc.textContent=cap(c)};n.src=c.image});return}
+  box.innerHTML=`<h3>${t("dCams")}</h3>`+(cams.length?`<div class="grid">${cams.map(c=>`<figure data-id="${esc(c.camera_id)}"><img src="${esc(c.image)}" alt="${esc(CAMS[c.camera_id])}" referrerpolicy="no-referrer"><figcaption>${esc(cap(c))}</figcaption></figure>`).join("")}</div>`:`<p class="mut" style="margin:0">${t("dCamWait")}</p>`)}
 function closeCp(){$("cpScrim").hidden=true;S.cpOpen=null;cpMark()}
 function cpMark(){for(const c of $("cps").querySelectorAll(".cp[data-cp]")){const o=!$("cpScrim").hidden&&c.dataset.cp===S.cpOpen;c.classList.toggle("open",o);c.setAttribute("aria-expanded",o)}}
 // keep the details panel inside the card grid, straight under the two big cards
