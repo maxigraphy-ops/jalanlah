@@ -639,7 +639,7 @@ function ago(at){const m=Math.max(1,Math.round((Date.now()-at)/60e3));return m<6
 function stat(cp){
   const now=Date.now(),d=new Date();
   const r=pool(S.reports.filter(x=>x.cp===cp&&x.dir===S.dir&&x.mode===S.mode&&now-x.at<90*60e3));
-  if(r.length<2){const hf=histFor(cp);{const rd=typeof roadFor==="function"&&roadFor(cp),hp=typeof holEst==="function"&&holEst(cp);const clr=!!(hp&&rd&&(rd.carDelay??rd.delay??0)<10);if(hp&&S.mode==="bus"&&typeof busClear==="function"&&busClear(cp))return{mins:hf.lw||Math.round(NORM.bus*(cp==="tuas"?1.4:1)*(d.getHours()<=4?.6:1)),n:r.length,v:0,est:true,src:hf.lw?"lw":"pat",tr:0,last:hf.last,clr:true};if(hp&&!(rd&&(rd.mins>=hp.lo*60||clr)))return{...hp,n:r.length,last:hf.last};if(rd)return{mins:rd.mins,n:r.length,v:0,est:true,src:"tt",tr:0,delay:rd.delay,clr,last:hf.last}}
+  if(r.length<2){const hf=histFor(cp);{const rd=typeof roadFor==="function"&&roadFor(cp),hp=typeof holEst==="function"&&holEst(cp);if(hp&&S.mode==="bus"&&typeof busClear==="function"&&busClear(cp))return{mins:Math.max(hf.lw||0,Math.round(NORM.bus*(cp==="tuas"?1.4:1)*1.4)),n:r.length,v:0,est:true,src:"pat",tr:0,last:hf.last,clr:true};if(rd)return{...roadQueue(cp,rd,hf),n:r.length};if(hp)return{...hp,n:r.length,last:hf.last}}
     if(hf.lw)return{mins:hf.lw,n:r.length,v:0,est:true,src:"lw",tr:0,last:hf.last};
     return{mins:base(cp,S.dir,S.mode,d.getHours(),d.getDay()),n:r.length,v:0,est:true,src:"pat",tr:0,last:hf.last}}
   const a=wmed(r.filter(x=>now-x.at<30*60e3)),b=wmed(r.filter(x=>now-x.at>=30*60e3));
@@ -720,7 +720,7 @@ function trail(cp){const now=Date.now(),r=S.reports.filter(x=>x.cp===cp&&x.dir==
   return `<div class="trail" aria-label="${r.length}"><div class="tr-line">${r.map(x=>`<i class="tr-d ${lvlOf(cp,x.mins)}" style="left:${(100-(now-x.at)/(90*60e3)*100).toFixed(1)}%" title="${x.mins} ${t("min")}"></i>`).join("")}</div><div class="tr-lab"><span>${v2("ago90")}</span><span>${v2("now")}</span></div></div>`}
 const NAVQ={sg2my:{woodlands:"Woodlands Checkpoint",tuas:"Tuas Checkpoint"},my2sg:{woodlands:"Bangunan Sultan Iskandar CIQ",tuas:"Kompleks Sultan Abu Bakar CIQ"}};
 function cardV2(id,name,s,isBest,bus){const L=s.src==="hol"?"r":s.src==="tt"?ttLvl(s):lvlOf(id,s.mins);
-  const meta=s.src==="hol"?`${bus?t("afterBoard")+" · ":""}${v2("hol")} <span class="tt-src">${v2("holSrc")}</span>`:s.src==="tt"?`${s.clr?`<b>${v2("clr")}</b> `:""}${v2("tt")}${s.delay?` <b>${v2("ttD")(s.delay)}</b>`:""} <span class="tt-src">${v2("ttSrc")}</span>`:
+  const meta=s.src==="hol"?`${bus?t("afterBoard")+" · ":""}${v2("hol")} <span class="tt-src">${v2("holSrc")}</span>`:s.src==="tt"?`${s.q?v2("rq")(s.road,s.q[0],s.q[1],s.qHol):v2("tt")} <span class="tt-src">${v2("ttSrc")}</span>`:
     s.est?`${bus?t("afterBoard")+" · ":""}${s.clr?`<b>${v2("clrBus")}</b> `:""}<span class="est">${s.src==="lw"?t("lwTag"):t("est")}</span>`:
     `${bus?t("afterBoard")+" · ":""}${t("reps")(s.n)}${s.v?`, ${v2("vfy")(s.v)}`:""} · ${t("latest")(ago(s.lastAt))}`;
   const tr=s.tr>0?`<span class="trend up">${t("up")}</span>`:s.tr<0?`<span class="trend down">${t("down")}</span>`:"";
@@ -729,18 +729,21 @@ function cardV2(id,name,s,isBest,bus){const L=s.src==="hol"?"r":s.src==="tt"?ttL
   return `<div class="cp${isBest?" best":""}${open?" open":""}" data-cp="${id}" role="button" tabindex="0" aria-expanded="${open}">`+
    `<div class="cp-top"><div class="chips"><span class="chip c-cp">${name}</span>${isBest?`<span class="chip c-best">${t("best")}</span>`:""}</div>`+
    `<button type="button" class="ic-btn" data-cam="1" aria-label="${v2("cams")}">📷</button></div>`+
-   `<div class="cp-main"><div class="cp-n"><div class="num">${s.src==="hol"?`~${hrsTx(s)}<small>${v2("hrs")}</small>`:`${s.est?"~":""}${s.mins}<small>${t("min")}</small>`}</div>`+
+   `<div class="cp-main"><div class="cp-n"><div class="num">${valHtml(s)}</div>`+
    `<div class="cp-lv"><span class="lvp ${L}">${t("c"+L)}</span>${tr}</div></div>${lampu(L,58)}</div>`+
    `${s.est?"":trail(id)}<div class="meta">${meta}</div>`+
    `<div class="cp-foot"><span class="more-l">${v2("det")} <span class="chev" aria-hidden="true">▾</span></span>${bus?"":`<a class="nav-l" href="${nav}" target="_blank" rel="noopener">🧭 ${v2("nav")}</a>`}</div></div>`}
 function otherDirStrip(){const od=S.dir==="sg2my"?"my2sg":"sg2my",keep=S.dir;S.dir=od;const a=stat("woodlands"),b=stat("tuas");S.dir=keep;
-  const one=(nm,x,cp)=>`<span class="od-i"><span class="od-n"><i class="od-d ${x.src==="hol"?"r":lvlOf(cp,x.mins)}"></i>${nm}</span><span>${x.src==="hol"?`<b>~${hrsTx(x)}</b> <small>${v2("hrs")}</small>`:`<b>${x.est?"~":""}${x.mins}</b> <small>${t("min")}</small>`}</span></span>`;
+  const one=(nm,x,cp)=>`<span class="od-i"><span class="od-n"><i class="od-d ${x.src==="hol"?"r":x.L||lvlOf(cp,x.mins)}"></i>${nm}</span><span><b>${valHtml(x,1).replace(/<small>/,"</b><small>")}</span></span>`;
   return `<button type="button" class="other" id="otherDir"><span class="chip c-dir2">${t(od)}</span>${one(t("wd"),a,"woodlands")}${one(t("tu"),b,"tuas")}<span class="od-go" aria-hidden="true">›</span></button>`}
 // TomTom road times (saved every 10 min by the server, every 30 min overnight). Used only when a checkpoint has fewer than 2 live reports.
 S.road={};
 async function loadRoad(){if(!SUPA_ON)return;try{const since=new Date(Date.now()-40*60e3).toISOString();
   const r=await fetch(SUPA.url+"/rest/v1/road_now?select=route,at,travel_s,delay_s&at=gte."+encodeURIComponent(since)+"&order=at.desc&limit=12",{headers:{apikey:SUPA.key}});
-  if(!r.ok)return;const j=await r.json(),m={};for(const x of j)if(!m[x.route])m[x.route]={mins:Math.max(1,Math.round(x.travel_s/60)),delay:Math.round((x.delay_s||0)/60),at:Date.parse(x.at)};
+  if(!r.ok)return;const j=await r.json(),g={},m={};for(const x of j)(g[x.route]=g[x.route]||[]).push(x);
+  // TomTom readings jump around (one reading +18 min, the next +1 min), so use the middle of the last 3 readings
+  for(const k in g){const a=g[k].slice(0,3),md=v=>{const s=[...v].sort((p,q)=>p-q);return s[s.length>>1]};
+    m[k]={mins:Math.max(1,Math.round(md(a.map(x=>x.travel_s))/60)),delay:Math.round(md(a.map(x=>x.delay_s||0))/60),dMax:Math.round(Math.max(...a.map(x=>x.delay_s||0))/60),nR:a.length,at:Date.parse(a[0].at)}}
   S.road=m;render()}catch(e){}}
 function roadFor(cp){const x=S.road[cp+":"+S.dir];if(!(x&&Date.now()-x.at<35*60e3&&S.mode!=="bus"))return null;
   if(S.mode!=="bike")return x;
@@ -748,12 +751,12 @@ function roadFor(cp){const x=S.road[cp+":"+S.dir];if(!(x&&Date.now()-x.at<35*60e
   const d=new Date(),bc=base(cp,S.dir,"car",d.getHours(),d.getDay()),bb=base(cp,S.dir,"bike",d.getHours(),d.getDay()),r=Math.min(4,Math.max(.6,x.mins/Math.max(1,bc)));
   return {...x,mins:Math.round(bb*r),delay:Math.round((x.delay||0)*bb/Math.max(1,bc)),carDelay:x.delay}}
 setTimeout(loadRoad,1500);setInterval(()=>{if(!document.hidden)loadRoad()},5*60e3);
-Object.assign(V2.en,{tt:"Live traffic estimate (TomTom). No live reports yet.",ttD:n=>`+${n} min from traffic`,ttGo:c=>`${c} looks faster`,ttWhy:d=>`About ${d} min less in live traffic. No live reports yet.`,ttSame:"Both look similar",ttSameWhy:"Live traffic shows similar times. No live reports yet.",ttSrc:"Traffic © TomTom"});
-Object.assign(V2.zh,{tt:"实时交通估算（TomTom），还没有现场回报。",ttD:n=>`交通多 ${n} 分钟`,ttGo:c=>`${c}看起来较快`,ttWhy:d=>`实时交通约快 ${d} 分钟，还没有现场回报。`,ttSame:"两边差不多",ttSameWhy:"实时交通显示两边时间相近，还没有现场回报。",ttSrc:"交通数据 © TomTom"});
-Object.assign(V2.ms,{tt:"Anggaran trafik langsung (TomTom). Belum ada laporan langsung.",ttD:n=>`+${n} min kerana trafik`,ttGo:c=>`${c} nampak lebih cepat`,ttWhy:d=>`Kira-kira ${d} min lebih cepat ikut trafik langsung. Belum ada laporan langsung.`,ttSame:"Kedua-duanya hampir sama",ttSameWhy:"Trafik langsung tunjuk masa hampir sama. Belum ada laporan langsung.",ttSrc:"Trafik © TomTom"});
+Object.assign(V2.en,{tt:"Live traffic estimate (TomTom). No live reports yet.",ttD:n=>`+${n} min from traffic`,ttGo:c=>`${c} looks faster`,ttWhy:d=>`About ${d} min less (live traffic + usual queue). No live reports yet.`,ttSame:"Both look similar",ttSameWhy:"Live traffic + usual queue look similar. No live reports yet.",ttSrc:"Traffic © TomTom"});
+Object.assign(V2.zh,{tt:"实时交通估算（TomTom），还没有现场回报。",ttD:n=>`交通多 ${n} 分钟`,ttGo:c=>`${c}看起来较快`,ttWhy:d=>`约快 ${d} 分钟（实时交通 + 一般排队），还没有现场回报。`,ttSame:"两边差不多",ttSameWhy:"实时交通加一般排队，两边相近。还没有现场回报。",ttSrc:"交通数据 © TomTom"});
+Object.assign(V2.ms,{tt:"Anggaran trafik langsung (TomTom). Belum ada laporan langsung.",ttD:n=>`+${n} min kerana trafik`,ttGo:c=>`${c} nampak lebih cepat`,ttWhy:d=>`Kira-kira ${d} min lebih cepat (trafik langsung + barisan biasa). Belum ada laporan langsung.`,ttSame:"Kedua-duanya hampir sama",ttSameWhy:"Trafik langsung + barisan biasa hampir sama. Belum ada laporan langsung.",ttSrc:"Trafik © TomTom"});
 
 // Busy level for a TomTom estimate: how much traffic adds on top of a clear road
-function ttLvl(s){const base=Math.max(1,s.mins-(s.delay||0)),r=(s.delay||0)/base;return r<=.3?"g":r<=1?"a":"r"}
+function ttLvl(s){if(s.L)return s.L;const base=Math.max(1,s.mins-(s.delay||0)),r=(s.delay||0)/base;return r<=.3?"g":r<=1?"a":"r"}
 
 // Cards open with Enter or Space too
 document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches&&e.target.matches(".cp[data-cp]")){e.preventDefault();e.target.click()}});
@@ -795,6 +798,26 @@ document.addEventListener("click",async e=>{if(!e.target.closest("#fxjSend"))ret
     const res=r.ok?await r.json():"err";S.fxjMsg=res==="ok"?v2("fxOk"):res==="too_soon"?v2("fxSoon"):res==="invalid"?v2("fxBad"):v2("fxErr");if(res==="ok")await loadFxJ()}
   catch(_){S.fxjMsg=v2("fxErr")}renderWx(true)});
 
+// ===== Road time + customs queue =====
+// TomTom only sees moving traffic. Cars waiting at the immigration booths are not "traffic", so add a customs queue estimate on top.
+// Queue ranges in minutes: [night, normal, peak, holiday peak]
+const QT={car:{woodlands:[[0,10],[5,20],[20,45],[30,75]],tuas:[[0,5],[0,10],[10,25],[15,45]]},
+  bike:{woodlands:[[0,5],[5,15],[15,30],[20,50]],tuas:[[0,5],[0,10],[5,20],[10,30]]}};
+function queueFor(cp,rd){const d=new Date(),h=d.getHours(),hol=typeof holPeak==="function"&&holPeak(S.dir);
+  let lv=hol?3:h<=4?0:(base("woodlands",S.dir,"car",h,d.getDay())/NORM.car>=1.9?2:1);
+  if(!hol&&lv<2&&rd&&(rd.carDelay??rd.delay??0)>=15)lv++; // heavy road traffic usually means a longer queue too
+  const t=(QT[S.mode]||QT.car)[cp]||QT.car.woodlands;return {q:t[lv],hol}}
+function roadQueue(cp,rd,hf){const {q,hol}=queueFor(cp,rd),lo=rd.mins+q[0],hi=rd.mins+q[1],mid=Math.round((lo+hi)/2);
+  return {mins:mid,lo,hi,road:rd.mins,q,qHol:hol,n:0,v:0,est:true,src:"tt",tr:0,delay:rd.delay,L:lvlOf(cp,mid),last:hf&&hf.last}}
+// One way to write any estimate: hours range, minutes range, or a single number
+function valHtml(s,small){const sm=x=>small?`<small> ${x}</small>`:`<small>${x}</small>`;
+  if(s.src==="hol")return `~${hrsTx(s)}${sm(v2("hrs"))}`;
+  if(s.src==="tt"&&s.hi&&s.hi-s.lo>=8)return `${s.lo}–${s.hi}${sm(t("min"))}`;
+  return `${s.est?"~":""}${s.mins}${sm(t("min"))}`}
+Object.assign(V2.en,{rq:(r,a,b,h)=>`Road ~${r} min (live traffic) + ${h?"holiday ":""}customs queue ~${a}–${b} min (estimate). No live reports yet.`});
+Object.assign(V2.zh,{rq:(r,a,b,h)=>`路上约 ${r} 分钟（实时交通）+ ${h?"假期":""}关卡排队约 ${a}–${b} 分钟（估算）。还没有现场回报。`});
+Object.assign(V2.ms,{rq:(r,a,b,h)=>`Jalan ~${r} min (trafik langsung) + barisan kastam${h?" cuti":""} ~${a}–${b} min (anggaran). Belum ada laporan langsung.`});
+
 // Holiday peaks: when there are no live reports, show the ICA-style holiday range instead of the everyday pattern.
 // ICA advisories (2023-2026) put peak car waits at "up to about 3 hours" on long weekends and holidays.
 const HPK={car:[2,3],bike:[1,2],bus:[1.5,2.5]};
@@ -821,7 +844,7 @@ Object.assign(V2.ms,{clr:"Jalan nampak lancar sekarang walaupun cuti.",clrWhy:c=
   icaN:"ICA: sehingga kira-kira 3 jam dengan kereta waktu puncak. Awal pagi atau lewat malam biasanya lebih cepat."});
 
 // Bus riders: TomTom only measures cars, but clear roads at the checkpoint plus no "very long" bus queue report means no holiday crush right now.
-function busClear(cp){const x=S.road[cp+":"+S.dir];if(!x||Date.now()-x.at>=35*60e3||(x.delay||0)>=10)return false;
+function busClear(cp){const x=S.road[cp+":"+S.dir];if(!x||Date.now()-x.at>=35*60e3||(x.dMax??x.delay??0)>=10||(x.nR||1)<2)return false;
   return !Object.keys(BPS).some(k=>BPS[k].cp===cp&&BPS[k].dir===S.dir&&busLevel(k)>=3)}
 Object.assign(V2.en,{clrBus:"Roads look clear now, despite the holiday. No long bus queue reported."});
 Object.assign(V2.zh,{clrBus:"虽然是假期，现在路况顺畅，也没有人报巴士排长龙。"});
@@ -1034,7 +1057,7 @@ function hBarAttrs(cp,h,m,real){let hol=false;if(!real){const now=new Date(Date.
 function cmpRender(){const el=$("cmpBox");if(!el)return;const keep=S.mode,rows=[];
   try{for(const m of ["bus","car","bike"]){S.mode=m;const w=stat("woodlands"),u=stat("tuas");const best=w.mins<=u.mins?["woodlands",w]:["tuas",u];rows.push([m,best[0],best[1]])}}finally{S.mode=keep}
   el.innerHTML=`<div class="cmp-h"><b>${v2("cmpT")}</b><small>${t(S.dir)}</small></div><div class="cmp-g">${rows.map(([m,cp,s])=>{const l=s.src==="hol"?"r":s.src==="tt"?ttLvl(s):lvlOf(cp,s.mins);
-    const val=s.src==="hol"?`~${s.lo}–${s.hi}<small> ${v2("hrs")}</small>`:`${s.est?"~":""}${s.mins}<small> ${t("min")}</small>`;
+    const val=valHtml(s,1);
     return `<button type="button" class="cmp-i${m===keep?" on":""}" data-cm="${m}"><span class="cmp-m">${t(m)}</span><span class="cmp-v lv-${l}">${val}</span><span class="cmp-c">${v2("cmpVia")(cp==="tuas"?t("tu"):t("wd"))}${m==="bus"?" · "+v2("cmpBus"):""}</span></button>`}).join("")}
     <button type="button" class="cmp-i cmp-rts" data-cm="rts"><span class="cmp-m">RTS</span><span class="cmp-v">🚆</span><span class="cmp-c">${v2("rtsTag")}</span></button></div><p class="cmp-n">${v2("cmpNote")}</p>`}
 document.addEventListener("click",e=>{const b=e.target.closest("#cmpBox [data-cm]");if(!b)return;if(b.dataset.cm==="rts"){openRts();return}
