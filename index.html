@@ -602,7 +602,7 @@ function base(cp,dir,mode,h,dow){
   if(dir==="sg2my"){if(wk&&h>=17&&h<=21)m*=2.4;if(dow===5&&h>=15)m*=1.4;if(dow===6&&h>=7&&h<=12)m*=2}
   else{if(wk&&h>=5&&h<=8)m*=2.6;if(dow===0&&h>=16&&h<=23)m*=2.4}
   if(h>=0&&h<=4)m*=.6;
-  if(cp==="tuas")m*=mode==="bus"?.9:.6;
+  if(cp==="tuas")m*=mode==="bus"?1.4:.6;
   return Math.round(m);
 }
 const med=a=>{if(!a.length)return null;const s=[...a].sort((x,y)=>x-y),i=s.length>>1;return s.length%2?s[i]:Math.round((s[i-1]+s[i])/2)};
@@ -2237,5 +2237,6 @@ body.timing .dock .clock::before{content:"";position:absolute;left:2px;top:50%;w
 .fd-e{margin:6px 0 0;font-size:13.5px;color:var(--mut)}
 .fd-more{margin-top:6px;color:var(--info);font-weight:700;font-size:13.5px;min-height:36px}
 </style>
+<style id="cmpgap">.cmp{margin-top:14px!important}.feed{margin-top:14px!important}</style>
 </body>
 </html>
