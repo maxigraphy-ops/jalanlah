@@ -639,7 +639,7 @@ function ago(at){const m=Math.max(1,Math.round((Date.now()-at)/60e3));return m<6
 function stat(cp){
   const now=Date.now(),d=new Date();
   const r=pool(S.reports.filter(x=>x.cp===cp&&x.dir===S.dir&&x.mode===S.mode&&now-x.at<90*60e3));
-  if(r.length<2){const hf=histFor(cp);{const rd=typeof roadFor==="function"&&roadFor(cp),hp=typeof holEst==="function"&&holEst(cp);const clr=!!(hp&&rd&&(rd.delay||0)<10);if(hp&&S.mode==="bus"&&typeof busClear==="function"&&busClear(cp))return{mins:hf.lw||Math.round(NORM.bus*(cp==="tuas"?1.4:1)*(d.getHours()<=4?.6:1)),n:r.length,v:0,est:true,src:hf.lw?"lw":"pat",tr:0,last:hf.last,clr:true};if(hp&&!(rd&&(rd.mins>=hp.lo*60||clr)))return{...hp,n:r.length,last:hf.last};if(rd)return{mins:rd.mins,n:r.length,v:0,est:true,src:"tt",tr:0,delay:rd.delay,clr,last:hf.last}}
+  if(r.length<2){const hf=histFor(cp);{const rd=typeof roadFor==="function"&&roadFor(cp),hp=typeof holEst==="function"&&holEst(cp);const clr=!!(hp&&rd&&(rd.carDelay??rd.delay??0)<10);if(hp&&S.mode==="bus"&&typeof busClear==="function"&&busClear(cp))return{mins:hf.lw||Math.round(NORM.bus*(cp==="tuas"?1.4:1)*(d.getHours()<=4?.6:1)),n:r.length,v:0,est:true,src:hf.lw?"lw":"pat",tr:0,last:hf.last,clr:true};if(hp&&!(rd&&(rd.mins>=hp.lo*60||clr)))return{...hp,n:r.length,last:hf.last};if(rd)return{mins:rd.mins,n:r.length,v:0,est:true,src:"tt",tr:0,delay:rd.delay,clr,last:hf.last}}
     if(hf.lw)return{mins:hf.lw,n:r.length,v:0,est:true,src:"lw",tr:0,last:hf.last};
     return{mins:base(cp,S.dir,S.mode,d.getHours(),d.getDay()),n:r.length,v:0,est:true,src:"pat",tr:0,last:hf.last}}
   const a=wmed(r.filter(x=>now-x.at<30*60e3)),b=wmed(r.filter(x=>now-x.at>=30*60e3));
@@ -746,7 +746,7 @@ function roadFor(cp){const x=S.road[cp+":"+S.dir];if(!(x&&Date.now()-x.at<35*60e
   if(S.mode!=="bike")return x;
   // TomTom measures car traffic. Motorcycles have their own lanes, so scale the bike estimate by how congested the road is versus normal.
   const d=new Date(),bc=base(cp,S.dir,"car",d.getHours(),d.getDay()),bb=base(cp,S.dir,"bike",d.getHours(),d.getDay()),r=Math.min(4,Math.max(.6,x.mins/Math.max(1,bc)));
-  return {...x,mins:Math.round(bb*r),delay:Math.round((x.delay||0)*bb/Math.max(1,bc))}}
+  return {...x,mins:Math.round(bb*r),delay:Math.round((x.delay||0)*bb/Math.max(1,bc)),carDelay:x.delay}}
 setTimeout(loadRoad,1500);setInterval(()=>{if(!document.hidden)loadRoad()},5*60e3);
 Object.assign(V2.en,{tt:"Live traffic estimate (TomTom). No live reports yet.",ttD:n=>`+${n} min from traffic`,ttGo:c=>`${c} looks faster`,ttWhy:d=>`About ${d} min less in live traffic. No live reports yet.`,ttSame:"Both look similar",ttSameWhy:"Live traffic shows similar times. No live reports yet.",ttSrc:"Traffic © TomTom"});
 Object.assign(V2.zh,{tt:"实时交通估算（TomTom），还没有现场回报。",ttD:n=>`交通多 ${n} 分钟`,ttGo:c=>`${c}看起来较快`,ttWhy:d=>`实时交通约快 ${d} 分钟，还没有现场回报。`,ttSame:"两边差不多",ttSameWhy:"实时交通显示两边时间相近，还没有现场回报。",ttSrc:"交通数据 © TomTom"});
