@@ -245,12 +245,8 @@ header{padding:14px 0 6px}
 </style>
 <section class="more">
   <div class="wrap">
-    <div class="tabs" role="tablist" id="tabs">
-      <button role="tab" aria-selected="true" data-p="pH" data-i="tH">Next 12 hrs</button>
-      <button role="tab" aria-selected="false" data-p="pC" data-i="tC">Cameras</button>
-      
-    </div>
-    <div class="panel" id="pH"><div class="hsw" id="hSw" role="group"></div><div class="hrs" id="hrs"></div><p class="hdet" id="hDet" aria-live="polite"></p><p class="mut" id="hLeg"></p></div>
+    <div id="tabs" hidden></div>
+    <div class="panel hcard" id="pH"><div class="cmp-h"><b data-i="tH">Next 12 hrs</b></div><div class="hsw" id="hSw" role="group"></div><div class="hrs" id="hrs"></div><p class="hdet" id="hDet" aria-live="polite"></p><p class="mut" id="hLeg"></p></div>
     <div class="panel" id="pC" hidden><div id="camArea"></div></div>
     <div class="panel" id="pR" hidden><div class="box" data-i="rts">Woodlands North ⇄ Bukit Chagar, expected Feb 2027. JalanLah will compare it too.</div></div>
   </div>
@@ -435,7 +431,7 @@ en:{sg2my:"SG → JB",my2sg:"JB → SG",car:"Car",bike:"Bike",bus:"Bus",wd:"Wood
 go:n=>`Go ${n}`,same:"Both about the same",why:a=>`${a} min faster right now`,whySame:"Pick the nearer one",
 min:"min",est:"estimate",reps:n=>`${n} report${n==1?"":"s"}`,ver:n=>`${n} verified`,up:"▲ worse",down:"▼ easing",flat:"steady",best:"Best now",
 comm:n=>`Built by the community, for the community · <b>${n}</b> crossing${n==1?"":"s"} timed today`,
-tH:"Next 12 hrs",tC:"Cameras",tR:"RTS Link",hLeg:"Woodlands · green calm · red peak · sample pattern for now",
+tH:"Next 12 hours",tC:"Cameras",tR:"RTS Link",hLeg:"Woodlands · green calm · red peak · sample pattern for now",
 camFb:"Couldn't load the live cameras just now.",camLoading:"Loading live cameras…",retry:"Try again",camLink:"Open LTA cameras ↗",
 rts:"Woodlands North ⇄ Bukit Chagar, expected Feb 2027. JalanLah will compare it too.",
 about:"About JalanLah",mA:"Built by the community,",mB:"for the community.",mLead:"Every number here comes from commuters timing their own crossing. No ads, no sponsors.",
@@ -1171,8 +1167,8 @@ async function loadCams(manual){
     if(!manual&&camTry<3){camTry++;setTimeout(()=>loadCams(),camTry*4000)}
   }
 }
-setInterval(()=>{if(!document.hidden&&S.tab==="pC"&&Date.now()-camAt>120e3)loadCams()},30e3);
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.tab==="pC"&&(!camsOk||Date.now()-camAt>120e3))loadCams()});
+setInterval(()=>{if(!document.hidden&&S.cpOpen&&!$("cpScrim").hidden&&Date.now()-camAt>120e3)loadCams()},30e3);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.cpOpen&&!$("cpScrim").hidden&&(!camsOk||Date.now()-camAt>120e3))loadCams()});
 
 // Reports
 function clean(o){const m=Number(o.mins),at=Number(o.at);if(!(m>=3&&m<=360&&at>0))return null;
@@ -1576,7 +1572,7 @@ function cpMark(){for(const c of $("cps").querySelectorAll(".cp[data-cp]")){cons
 // keep the details panel inside the card grid, straight under the two big cards
 const CPI=$("cpScrim");
 function cpPlace(){const g=$("cps"),sn=g.querySelector(".cp.sn"),open=!CPI.hidden&&S.cpOpen?g.querySelector(`.cp[data-cp="${S.cpOpen}"]`):null;if(open){if(CPI.parentNode!==open)open.appendChild(CPI)}else if(CPI.parentNode!==g||CPI.nextSibling!==sn)g.insertBefore(CPI,sn)}
-$("cps").addEventListener("click",e=>{if(e.target.closest("a"))return;const cm=e.target.closest("[data-cam]");if(cm){$("tabs").querySelector('[data-p="pC"]').click();$("tabs").scrollIntoView({behavior:"smooth",block:"start"});return}const od=e.target.closest("#otherDir");if(od){const b=[...$("dirSeg").children].find(x=>x.dataset.v!==S.dir);if(b)b.click();scrollTo({top:0,behavior:"smooth"});return}const st=e.target.closest("[data-stop]");
+$("cps").addEventListener("click",e=>{if(e.target.closest("a"))return;const cm=e.target.closest("[data-cam]");if(cm){const c=cm.closest("[data-cp]").dataset.cp;if(!(S.cpOpen===c&&!$("cpScrim").hidden))openCp(c);setTimeout(()=>{const h=[...$("cpBody").querySelectorAll("h3")].pop();if(h)h.scrollIntoView({behavior:"smooth",block:"center"})},350);return}const od=e.target.closest("#otherDir");if(od){const b=[...$("dirSeg").children].find(x=>x.dataset.v!==S.dir);if(b)b.click();scrollTo({top:0,behavior:"smooth"});return}const st=e.target.closest("[data-stop]");
   if(st){QS.stop=st.dataset.stop;S.stopOpen=QS.stop;qsRender(true);const sb=$("stopBox");if(sb&&!sb.hidden)sb.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"nearest"});return}
   if(e.target.closest("#cpScrim"))return;
   const b=e.target.closest(".cp[data-cp]");if(b){if(S.cpOpen===b.dataset.cp&&!$("cpScrim").hidden)closeCp();else openCp(b.dataset.cp)}});
@@ -2267,5 +2263,6 @@ body.timing .dock .clock::before{content:"";position:absolute;left:2px;top:50%;w
 </style>
 <style id="cmpgap">.cmp{margin-top:14px!important}.feed{margin-top:14px!important}</style>
 <style id="cardedge">.cmp,.feed{border:2px solid var(--line)!important;box-shadow:0 5px 0 var(--edge);border-radius:24px}.stopbox{box-shadow:0 5px 0 var(--edge)}</style>
+<style id="hcard">.panel.hcard{background:var(--card);border:2px solid var(--line);border-radius:24px;box-shadow:0 5px 0 var(--edge);padding:12px 14px!important;margin-top:4px}.more{padding-top:10px!important}</style>
 </body>
 </html>
