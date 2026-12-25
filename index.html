@@ -639,7 +639,7 @@ function ago(at){const m=Math.max(1,Math.round((Date.now()-at)/60e3));return m<6
 function stat(cp){
   const now=Date.now(),d=new Date();
   const r=pool(S.reports.filter(x=>x.cp===cp&&x.dir===S.dir&&x.mode===S.mode&&now-x.at<90*60e3));
-  if(r.length<2){const hf=histFor(cp);{const rd=typeof roadFor==="function"&&roadFor(cp),hp=typeof holEst==="function"&&holEst(cp);const clr=!!(hp&&rd&&(rd.delay||0)<10);if(hp&&S.mode==="bus"&&typeof busClear==="function"&&busClear(cp))return{mins:hf.lw||base(cp,S.dir,S.mode,d.getHours(),d.getDay()),n:r.length,v:0,est:true,src:hf.lw?"lw":"pat",tr:0,last:hf.last,clr:true};if(hp&&!(rd&&(rd.mins>=hp.lo*60||clr)))return{...hp,n:r.length,last:hf.last};if(rd)return{mins:rd.mins,n:r.length,v:0,est:true,src:"tt",tr:0,delay:rd.delay,clr,last:hf.last}}
+  if(r.length<2){const hf=histFor(cp);{const rd=typeof roadFor==="function"&&roadFor(cp),hp=typeof holEst==="function"&&holEst(cp);const clr=!!(hp&&rd&&(rd.delay||0)<10);if(hp&&S.mode==="bus"&&typeof busClear==="function"&&busClear(cp))return{mins:hf.lw||Math.round(NORM.bus*(cp==="tuas"?1.4:1)*(d.getHours()<=4?.6:1)),n:r.length,v:0,est:true,src:hf.lw?"lw":"pat",tr:0,last:hf.last,clr:true};if(hp&&!(rd&&(rd.mins>=hp.lo*60||clr)))return{...hp,n:r.length,last:hf.last};if(rd)return{mins:rd.mins,n:r.length,v:0,est:true,src:"tt",tr:0,delay:rd.delay,clr,last:hf.last}}
     if(hf.lw)return{mins:hf.lw,n:r.length,v:0,est:true,src:"lw",tr:0,last:hf.last};
     return{mins:base(cp,S.dir,S.mode,d.getHours(),d.getDay()),n:r.length,v:0,est:true,src:"pat",tr:0,last:hf.last}}
   const a=wmed(r.filter(x=>now-x.at<30*60e3)),b=wmed(r.filter(x=>now-x.at>=30*60e3));
@@ -742,7 +742,11 @@ async function loadRoad(){if(!SUPA_ON)return;try{const since=new Date(Date.now()
   const r=await fetch(SUPA.url+"/rest/v1/road_now?select=route,at,travel_s,delay_s&at=gte."+encodeURIComponent(since)+"&order=at.desc&limit=12",{headers:{apikey:SUPA.key}});
   if(!r.ok)return;const j=await r.json(),m={};for(const x of j)if(!m[x.route])m[x.route]={mins:Math.max(1,Math.round(x.travel_s/60)),delay:Math.round((x.delay_s||0)/60),at:Date.parse(x.at)};
   S.road=m;render()}catch(e){}}
-function roadFor(cp){const x=S.road[cp+":"+S.dir];return x&&Date.now()-x.at<35*60e3&&S.mode!=="bus"?x:null}
+function roadFor(cp){const x=S.road[cp+":"+S.dir];if(!(x&&Date.now()-x.at<35*60e3&&S.mode!=="bus"))return null;
+  if(S.mode!=="bike")return x;
+  // TomTom measures car traffic. Motorcycles have their own lanes, so scale the bike estimate by how congested the road is versus normal.
+  const d=new Date(),bc=base(cp,S.dir,"car",d.getHours(),d.getDay()),bb=base(cp,S.dir,"bike",d.getHours(),d.getDay()),r=Math.min(4,Math.max(.6,x.mins/Math.max(1,bc)));
+  return {...x,mins:Math.round(bb*r),delay:Math.round((x.delay||0)*bb/Math.max(1,bc))}}
 setTimeout(loadRoad,1500);setInterval(()=>{if(!document.hidden)loadRoad()},5*60e3);
 Object.assign(V2.en,{tt:"Live traffic estimate (TomTom). No live reports yet.",ttD:n=>`+${n} min from traffic`,ttGo:c=>`${c} looks faster`,ttWhy:d=>`About ${d} min less in live traffic. No live reports yet.`,ttSame:"Both look similar",ttSameWhy:"Live traffic shows similar times. No live reports yet.",ttSrc:"Traffic © TomTom"});
 Object.assign(V2.zh,{tt:"实时交通估算（TomTom），还没有现场回报。",ttD:n=>`交通多 ${n} 分钟`,ttGo:c=>`${c}看起来较快`,ttWhy:d=>`实时交通约快 ${d} 分钟，还没有现场回报。`,ttSame:"两边差不多",ttSameWhy:"实时交通显示两边时间相近，还没有现场回报。",ttSrc:"交通数据 © TomTom"});
@@ -1063,6 +1067,7 @@ Object.assign(V2.zh,{fdT:"最近的用户回报",fdReal:"真实回报，过去7�
   fdNone:"这周还没有回报。下次过关时计时，你就是第一个！"});
 Object.assign(V2.ms,{fdT:"Laporan komuniti terkini",fdReal:"Laporan sebenar, 7 hari lepas",fdBusQ:"Barisan hentian bas",fdMore:n=>`Lihat ${n} terkini`,fdLess:"Tunjuk kurang",
   fdNone:"Belum ada laporan minggu ini. Rekod lintasan anda nanti dan jadi yang pertama di sini!"});
+Object.assign(V2.en,{busClr:c=>`Holiday rush: ${c} looks clearer now`});Object.assign(V2.zh,{busClr:c=>`假期人潮：现在${c}看起来比较顺`});Object.assign(V2.ms,{busClr:c=>`Sesak cuti: ${c} nampak lebih lancar sekarang`});
 function cpMeta(s,cp){const L=lvlOf(cp,s.mins),lv=`<span class="lvp ${L}">${t("c"+L)}</span>`;
   if(s.est)return `${lv}<span class="est">${s.src==="lw"?t("lwTag"):t("est")}</span>${s.last?`<br>${t("lastRep")(s.last.mins,ago(s.last.at))}`:""}`;
   return `${lv}${t("reps")(s.n)}${s.v?" · "+t("ver")(s.v):""} · <span class="trend ${s.tr>0?"up":s.tr<0?"down":""}">${s.tr>0?t("up"):s.tr<0?t("down"):t("flat")}</span><br>${t("latest")(ago(s.lastAt))}`}
@@ -1085,7 +1090,7 @@ function render(){
   if(bus){
     // Bus riders follow their bus route, so give a bus answer instead of "Go Tuas"
     const lv=[["woodlands",w],["tuas",u]].filter(x=>!x[1].est);
-    h=!lv.length?t("noLiveBus"):lv.length===2?t("busBoth")(w.mins,u.mins):t("busLiveCp")(lv[0][0]==="woodlands"?t("wd"):t("tu"),lv[0][1].mins);
+    h=!lv.length?(w.src==="hol"&&u.src==="hol"?v2("holH"):(w.src==="hol")!==(u.src==="hol")?v2("busClr")(w.src==="hol"?t("tu"):t("wd")):t("noLiveBus")):lv.length===2?t("busBoth")(w.mins,u.mins):t("busLiveCp")(lv[0][0]==="woodlands"?t("wd"):t("tu"),lv[0][1].mins);
     const q=Object.keys(BPS).filter(k=>BPS[k].dir===S.dir).map(k=>[k,busLevel(k)]).filter(x=>x[1]>0).sort((a,b)=>a[1]-b[1]);
     why=q.length?t(q.length>1?"busQnow":"busQone")(bpName(q[0][0]),t("lv"+q[0][1])+", "+t("m"+q[0][1])):t("busWhy");
   }else if(both){h=best?t("go")(best==="woodlands"?t("wd"):t("tu")):t("same");why=best?t("why")(diff):t("whySame")}
