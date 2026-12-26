@@ -428,6 +428,9 @@ footer .gl a:focus-visible,footer .tour-again:focus-visible{outline:3px solid va
 footer .tour-p{margin:8px 0 0}
 /* disclaimer: centred, two lines, small but readable */
 footer p.mut[data-i="foot"]{text-align:center;white-space:pre-line;font-size:12.5px;line-height:1.6;margin:22px auto 4px;max-width:34em;text-wrap:balance}
+footer .ab-row .ab-i{width:38px;flex:none;display:flex;align-items:center;justify-content:center;font-size:18px}
+footer .ab-i svg,footer .tour-again svg{display:block;overflow:visible}
+footer .tour-again{gap:6px;padding-left:10px}
 </style>
 <div class="scrim" id="jamScrim" hidden>
   <div class="sheet chk jam-s" role="dialog" aria-modal="true" aria-labelledby="jamT">
@@ -1550,7 +1553,7 @@ function tourMaybe(n){n=n||0;if(store.get("cw_tour",0)||(typeof hsReady==="funct
   if(busy){if(n<20)setTimeout(()=>tourMaybe(n+1),3000);return}tourOpen()}
 setTimeout(tourMaybe,1800);
 // footer link: "Take the tour"
-function tourFix(){const b=$("tourAgain");if(b)b.textContent="🧭 "+v2("tAgain")}
+function tourFix(){const b=$("tourAgain");if(b){const tx=v2("tAgain");if(b.dataset.tx!==tx){b.innerHTML=lampuIco("tour",28)+"<span></span>";b.lastChild.textContent=tx;b.dataset.tx=tx}}lpIcons()}
 document.addEventListener("click",e=>{if(e.target.closest("#tourAgain")){e.preventDefault();scrollTo({top:0});setTimeout(tourOpen,250)}});
 Object.assign(V2.en,{tStart:"Start the tour",tSkip:"Skip",tNext:"Next",tBack:"Back",tDone:"Got it!",tAgain:"Take the tour",
   t0:["Welcome to JalanLah! 👋","Live waiting times at Woodlands and Tuas, from people crossing right now. Want a quick look around? It takes 30 seconds."],
@@ -1632,6 +1635,24 @@ thx5:"Seorang pengguna yang beritahu panduan tiada cara kembali ke masa langsung
 thx6:"Orang yang cadangkan log lintasan peribadi. Ia menjadi \"Statistik saya\".",
 thx7:"Mereka yang minta kami tunjuk kenapa pusat pemeriksaan sesak. Ia menjadi \"Kenapa sesak?\".",
 thx8:"Pereka yang beri maklum balas tentang susun atur, termasuk bahagian bawah yang lebih kemas ini."});
+// ===== Small Lampu icons for the footer rows and the tour button (replace the emoji) =====
+function lampuIco(k,size){const face={q:"a"}[k]||"g";let svg=lampu(face,size).replace('viewBox="-2 0 104 112"','viewBox="-6 -8 134 124"');
+  const P={
+   // gold medal on a red-white-blue ribbon, on Lampu's tummy
+   bdg:`<g transform="translate(104 58) scale(1.35) translate(-104 -58)"><path d="M94 30L104 48L114 30" fill="none" stroke="#e5363a" stroke-width="7" stroke-linejoin="round"/><path d="M99 30L104 40L109 30" fill="none" stroke="#2f6fe0" stroke-width="3"/><circle cx="104" cy="58" r="13" fill="#ffcf33" stroke="#d99a06" stroke-width="2.6"/><path d="M104 50l2.6 5.3 5.8.9-4.2 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.2-4.1 5.8-.9z" fill="#fff6c9"/></g>`,
+   // blue "i" card held up
+   abt:`<g transform="translate(102 58) scale(1.3) translate(-102 -58)"><g transform="rotate(10 102 60)"><rect x="88" y="42" width="28" height="32" rx="7" fill="#2f6fe0" stroke="#1f4fb0" stroke-width="1.6"/><circle cx="102" cy="51" r="3.4" fill="#fff"/><rect x="99" y="57" width="6" height="12" rx="3" fill="#fff"/></g></g>`,
+   // green shield with a tick
+   trs:`<g transform="translate(102 60) scale(1.3) translate(-102 -60)"><path d="M102 40l15 5v12c0 11-7 18-15 22c-8-4-15-11-15-22V45z" fill="#21c46b" stroke="#138a48" stroke-width="2"/><path d="M95 59l5 5 9-10" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>`,
+   // thinking bubble with a question mark
+   q:`<g transform="translate(102 20) scale(1.25) translate(-102 -20)"><circle cx="88" cy="38" r="3" fill="#fff" stroke="#c9d3df" stroke-width="1.4"/><rect x="88" y="2" width="28" height="30" rx="14" fill="#fff" stroke="#c9d3df" stroke-width="1.6"/><path d="M96.5 12.5q0-5.5 5.5-5.5t5.5 5q0 3.5-4 5.5q-1.5 1-1.5 3.5" fill="none" stroke="#e5363a" stroke-width="3.6" stroke-linecap="round"/><circle cx="102" cy="26.5" r="2.3" fill="#e5363a"/></g>`,
+   // two floating hearts
+   thx:`<g transform="translate(100 40) scale(1.3) translate(-100 -40)"><path d="M104 50c-9-6-13-11-11-16s9-5 11 0c2-5 9-5 11 0s-2 10-11 16z" fill="#ff5b8a"/><path d="M90 26c-5-3.4-7-6.2-6-9s5-2.8 6 0c1-2.8 5-2.8 6 0s-1 5.6-6 9z" fill="#ff8fb0"/></g>`,
+   // compass held up
+   tour:`<g transform="translate(102 56) scale(1.3) translate(-102 -56)"><circle cx="102" cy="56" r="15" fill="#fff" stroke="#2a3242" stroke-width="3"/><path d="M102 44l4.5 12h-9z" fill="#e5363a"/><path d="M102 68l4.5-12h-9z" fill="#8a94a6"/><circle cx="102" cy="56" r="2.2" fill="#2a3242"/></g>`}[k]||"";
+  return svg.replace(/<\/svg>$/,P+"</svg>")}
+function lpIcons(){try{const m={"🏅":"bdg","ℹ️":"abt","🛡️":"trs","❓":"q","🙏":"thx"};
+  document.querySelectorAll("footer .ab-i:not([data-lp])").forEach(s=>{const k=m[s.textContent.trim()];if(k){s.innerHTML=lampuIco(k,34);s.dataset.lp=1}})}catch(e){}}
 function cpMeta(s,cp){const L=lvlOf(cp,s.mins),lv=`<span class="lvp ${L}">${t("c"+L)}</span>`;
   if(s.est)return `${lv}<span class="est">${s.src==="lw"?t("lwTag"):t("est")}</span>${s.last?`<br>${t("lastRep")(s.last.mins,ago(s.last.at))}`:""}`;
   return `${lv}${t("reps")(s.n)}${s.v?" · "+t("ver")(s.v):""} · <span class="trend ${s.tr>0?"up":s.tr<0?"down":""}">${s.tr>0?t("up"):s.tr<0?t("down"):t("flat")}</span><br>${t("latest")(ago(s.lastAt))}`}
