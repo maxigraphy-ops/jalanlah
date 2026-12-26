@@ -376,6 +376,41 @@ footer li{margin-bottom:6px}
 .chk .opts button.del{background:none;color:var(--red);text-align:center}
 .chk p{margin:0;color:var(--mut)}
 </style>
+<style id="stats">
+.st{margin:16px 0 6px}
+.st-g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.st-t{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:16px;background:var(--card);border:1.5px solid var(--line)}
+.st-t span{font-size:.8rem;color:var(--mut);font-weight:600}
+.st-t b{font:800 1.9rem/1.1 "Baloo 2",Inter,sans-serif;color:var(--ink)}
+.st-t .st-u{font-size:.95rem;color:var(--mut)}
+.st-t small{font-size:.78rem;color:var(--mut);line-height:1.3}
+.st-ctx{margin:12px 0 4px;font-size:.8rem;color:var(--mut);font-weight:600}
+.st-l{list-style:none;margin:0;padding:0}
+.st-l li{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:.9rem}
+.st-l li b{white-space:nowrap}
+.st-l li.st-hl{color:var(--go);font-weight:700;border-bottom-style:dashed}
+.st-more{margin:10px 0 0;font-size:.86rem;color:var(--mut)}
+.st-note{margin:12px 0 0;padding:10px 12px;border-radius:12px;font-size:.8rem;line-height:1.45;background:light-dark(#fff6dc,#33290f);border:1px solid light-dark(#f2d27a,#7a6420);color:light-dark(#6b5200,#f3dc8f)}
+</style>
+<div class="scrim" id="jamScrim" hidden>
+  <div class="sheet chk jam-s" role="dialog" aria-modal="true" aria-labelledby="jamT">
+    <h2 id="jamT"></h2>
+    <p id="jamSub"></p>
+    <div class="opts" id="jamOpts"></div>
+  </div>
+</div>
+<style id="jam">
+.cp .jam{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.cp .jam-c{display:inline-flex;align-items:center;gap:6px;padding:5px 11px 5px 9px;border-radius:999px;font-size:.82rem;line-height:1.25;background:light-dark(#fdeceb,#3b2120);border:1.5px solid light-dark(#f4b2ac,#7d3b36);color:light-dark(#7f1d16,#ffcdc8)}
+.cp .jam-c b{font-weight:700}.cp .jam-n{opacity:.8;font-size:.76rem}
+.cp .jam-b{margin:0 8px 0 auto;padding:5px 12px;min-height:34px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:700 13px "Baloo 2",Inter,sans-serif;cursor:pointer;white-space:nowrap}
+.cp .jam-b:active{transform:translateY(1px)}
+.jam-s .opts button{display:flex;align-items:center;gap:10px;text-align:left}
+.jam-s .opts button[disabled]{opacity:.55}
+.jam-s .jo-i{font-size:1.25rem;width:1.6em;text-align:center}.jam-s .jo-ok{margin-left:auto;color:var(--go);font-weight:800}
+.jam-s p{margin:0 0 4px}
+@media (max-width:380px){.cp .cp-foot{flex-wrap:wrap;row-gap:8px}.cp .jam-b{order:3;flex:1 0 100%;margin:0}}
+</style>
 <div class="scrim" id="chkScrim" hidden>
   <div class="sheet chk" role="dialog" aria-modal="true" aria-labelledby="chkT">
     <h2 id="chkT"></h2>
@@ -747,8 +782,8 @@ function cardV2(id,name,s,isBest,bus){const L=s.src==="hol"?"r":s.src==="tt"?ttL
    `<button type="button" class="ic-btn" data-cam="1" aria-label="${v2("cams")}"><span aria-hidden="true">📷</span><span class="cam-l">${v2("camL")}</span></button></div>`+
    `<div class="cp-main"><div class="cp-n"><div class="num">${valHtml(s)}</div>`+
    `<div class="cp-lv"><span class="lvp ${L}">${t("c"+L)}</span>${tr}</div></div>${lampu(L,58)}</div>`+
-   `${s.est?"":trail(id)}<div class="meta">${meta}</div>${incHtml(id)}`+
-   `<div class="cp-foot"><span class="more-l">${v2("det")} <span class="chev" aria-hidden="true">▾</span></span>${bus?"":`<a class="nav-l" href="${nav}" target="_blank" rel="noopener">🧭 ${v2("nav")}</a>`}</div></div>`}
+   `${s.est?"":trail(id)}<div class="meta">${meta}</div>${incHtml(id)}${typeof jamHtml==="function"?jamHtml(id):""}`+
+   `<div class="cp-foot"><span class="more-l">${v2("det")} <span class="chev" aria-hidden="true">▾</span></span>${typeof jamBtn==="function"?jamBtn():""}${bus?"":`<a class="nav-l" href="${nav}" target="_blank" rel="noopener">🧭 ${v2("nav")}</a>`}</div></div>`}
 function otherDirStrip(){const od=S.dir==="sg2my"?"my2sg":"sg2my",keep=S.dir;S.dir=od;const a=stat("woodlands"),b=stat("tuas");S.dir=keep;
   const one=(nm,x,cp)=>`<span class="od-i"><span class="od-n"><i class="od-d ${x.src==="hol"?"r":x.L||lvlOf(cp,x.mins)}"></i>${nm}</span><span><b>${valHtml(x,1).replace(/<small>/,"</b><small>")}</span></span>`;
   return `<button type="button" class="other" id="otherDir"><span class="chip c-dir2">${t(od)}</span>${one(t("wd"),a,"woodlands")}${one(t("tu"),b,"tuas")}<span class="od-go" aria-hidden="true">›</span></button>`}
@@ -1013,7 +1048,7 @@ function bdgShow(x){const hero=x[2]==="b3",d=document.createElement("div");d.cla
 function bdgRender(){const el=$("bdgBox");if(!el)return;const b=bdgGet(),next=BDG.find(x=>!b.seen.includes(x[2]));
   el.innerHTML=`<div class="bdg-row">${BDG.map(x=>`<div class="bdg-i${b.seen.includes(x[2])?"":" lk"}">${badgeArt(x[1],60)}<span>${v2(x[2])}</span></div>`).join("")}</div>`+
    (next?`<p class="bdg-p">${v2("bdgNext")(Math.min(b.n,next[0]),next[0],v2(next[2]))}</p><div class="bdg-bar"><i style="width:${Math.min(100,Math.round(b.n/next[0]*100))}%"></i></div>`:`<p class="bdg-p">${v2("bdgAll")}</p>`)+
-   `<h4 class="mine-t">${v2("mineT")}</h4>${mineHtml()}<p class="bdg-gn">${b.seen.includes("b3")?`${v2("bdgGift")} <b>${bdgCode()}</b> · <a href="https://t.me/JalanLah_Bot" target="_blank" rel="noopener">@JalanLah_Bot</a>`:v2("bdgHint")}</p><p class="bdg-s">${v2("bdgSaved")}</p>`}
+   `${typeof statsHtml==="function"?statsHtml():""}<h4 class="mine-t">${v2("mineT")}</h4>${mineHtml()}<p class="bdg-gn">${b.seen.includes("b3")?`${v2("bdgGift")} <b>${bdgCode()}</b> · <a href="https://t.me/JalanLah_Bot" target="_blank" rel="noopener">@JalanLah_Bot</a>`:v2("bdgHint")}</p><p class="bdg-s">${v2("bdgSaved")}</p>`}
 Object.assign(V2.en,{b1:"First Crossing",b2:"Queue Helper",b3:"JalanLah Hero",b1T:"Thanks for timing your first crossing. Someone will get home earlier because of you.",
   b2T:"10 timed crossings! You're helping a lot of people plan their trip.",b3T:"50 timed crossings! You're one of the people who keep JalanLah going.",
   bdgUp:"🎉 Badge unlocked!",bdgOk:"Yay!",bdgNext:(n,m,b)=>`${n} of ${m} to <b>${b}</b>`,bdgAll:"You've unlocked every badge. Thank you!",
@@ -1091,7 +1126,7 @@ Object.assign(V2.ms,{rtsSoon:"Feb 2027",rtsT:"RTS Link: kereta api antara JB dan
 // The list lives in "cw_myx". ("cw_mine" is the share sheet's counter; older versions stored the list there too, so move it.)
 (()=>{const old=store.get("cw_mine",0);if(Array.isArray(old)){if(!store.get("cw_myx",null))store.set("cw_myx",old);store.set("cw_mine",old.length)}else if(typeof old==="string")store.set("cw_mine",(store.get("cw_myx",[])||[]).length||1)})();
 function myList(){const L=store.get("cw_myx",[]);return Array.isArray(L)?L:[]}
-function mineAdd(rec){if(!rec||rec.dev!==DEV)return;const L=myList();L.unshift({cp:rec.cp,dir:rec.dir,mode:rec.mode,mins:rec.mins,at:rec.at||Date.now(),ok:rec.geo==="ok"});store.set("cw_myx",L.slice(0,10));if(typeof bdgRender==="function")bdgRender()}
+function mineAdd(rec){if(!rec||rec.dev!==DEV)return;const L=myList();L.unshift({cp:rec.cp,dir:rec.dir,mode:rec.mode,mins:rec.mins,at:rec.at||Date.now(),ok:rec.geo==="ok",src:rec.src||""});store.set("cw_myx",L.slice(0,400));if(typeof bdgRender==="function")bdgRender()}
 function mineHtml(){const L=myList();if(!L.length)return `<p class="mine-e">${v2("mineE")}</p>`;
   return `<ul class="mine-l">${L.slice(0,5).map(x=>`<li><span><b>${x.cp==="tuas"?t("tu"):t("wd")}</b> ${t(x.dir)} · ${t(x.mode)}</span><span><b>${x.mins} ${t("min")}</b> · ${ago(x.at)}${x.ok?` <i class="mine-ok" title="${v2("mineOk")}">✓</i>`:""}</span></li>`).join("")}</ul>`}
 // Next 12 hrs: Woodlands/Tuas switch (remembered), tap a bar for details, real vs estimate.
@@ -1312,6 +1347,117 @@ function drvRender(){let el=$("drvBox");const cps=$("cps");if(!cps)return;
     :`<p class="drv-h">${D.myCar}</p><ul>${li(D.auto)+li(now>=DRV_NEW?D.feeNew:D.feeOld)+li(D.erp)}</ul><p class="drv-h">${D.sgCar}</p><ul>${li(D.home)}</ul>`;
   const html=`<summary><span aria-hidden="true">🚗</span><span>${D.t(S.dir)}</span><span class="drv-c" aria-hidden="true">▾</span></summary><div class="drv-b">${body}<p class="drv-s">${D.src}</p></div>`;
   if(el._h!==html){el._h=html;el.innerHTML=html;el.open=!!S.drvOpen}}
+
+// ===== "Why is it jammed?" =====
+// People in the queue tap a reason. The server only shows a reason once 2+ different people report it within 45 minutes
+// (one network counts for at most 2), and drops it after 45 minutes. Position is checked on the server and thrown away.
+const JAM_TAGS=["accident","rain","system","bus","counters"];
+const JAM_IC={accident:"💥",rain:"🌧️",system:"🖥️",bus:"🚌",counters:"🛂"};
+S.jam=[];
+async function loadJam(){if(!SUPA_ON)return;try{const r=await rpcJ("jam_board",{});
+  if(r.ok&&Array.isArray(r.j)){const nx=r.j.map(x=>({cp:x.cp,dir:x.dir,tag:x.tag,n:+x.n,at:Date.parse(x.last_at)}));
+    const same=JSON.stringify(nx.map(x=>[x.cp,x.dir,x.tag,x.n]))===JSON.stringify(S.jam.map(x=>[x.cp,x.dir,x.tag,x.n]));S.jam=nx;if(!same)render()}}catch(e){}}
+setTimeout(loadJam,2200);setInterval(()=>{if(!document.hidden)loadJam()},2*60e3);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadJam()});
+const jamOn=tag=>tag!=="bus"||S.mode==="bus";
+function jamFor(cp){return (S.jam||[]).filter(x=>x.cp===cp&&x.dir===S.dir&&jamOn(x.tag)&&Date.now()-x.at<45*60e3)}
+function jamHtml(cp){const J=jamFor(cp).slice(0,3);if(!J.length)return "";
+  return `<div class="jam" aria-label="${esc(v2("jamHead"))}">${J.map(x=>`<span class="jam-c"><span aria-hidden="true">${JAM_IC[x.tag]}</span><b>${esc(v2("jt_"+x.tag))}</b><span class="jam-n">${esc(v2("jamN")(x.n,ago(x.at)))}</span></span>`).join("")}</div>`}
+function jamBtn(){return SUPA_ON?`<button type="button" class="jam-b" data-jam="1">${esc(v2("jamAsk"))}</button>`:""}
+const jamKey=(cp,tag)=>cp+"|"+S.dir+"|"+tag;
+function jamSent(){const m=store.get("cw_jam",{}),now=Date.now();for(const k in m)if(now-m[k]>30*60e3)delete m[k];return m}
+function openJam(cp){S.jamCp=cp;const nm=cp==="woodlands"?t("wd"):t("tu"),sent=jamSent();
+  $("jamT").textContent=v2("jamT")(nm);$("jamSub").textContent=v2("jamSub");
+  $("jamOpts").innerHTML=JAM_TAGS.filter(jamOn).map(tg=>{const done=!!sent[jamKey(cp,tg)];
+    return `<button type="button" data-tag="${tg}"${done?" disabled":""}><span class="jo-i" aria-hidden="true">${JAM_IC[tg]}</span><span>${esc(v2("jt_"+tg))}</span>${done?`<span class="jo-ok">✓</span>`:""}</button>`}).join("")+
+    `<button type="button" class="del" data-tag="">${esc(v2("jamNo"))}</button>`;
+  $("jamScrim").hidden=false;const f=$("jamOpts").querySelector("button:not([disabled])");if(f)f.focus()}
+function closeJam(){$("jamScrim").hidden=true}
+let jamBusy=false;
+async function sendJam(tag){const cp=S.jamCp;closeJam();if(!tag||!cp||jamBusy)return;
+  const sent=jamSent();if(sent[jamKey(cp,tag)]){toast(v2("jamDup"));return}
+  jamBusy=true;try{const p=await getPos();
+    const r=await rpcJ("jam_tag",{p_dev:DEV,p_cp:cp,p_dir:S.dir,p_tag:tag,p_lat:p?p[0]:null,p_lon:p?p[1]:null});
+    const j=r.j||{};
+    if(r.ok&&j.ok){sent[jamKey(cp,tag)]=Date.now();store.set("cw_jam",sent);toast(j.dup?v2("jamDup"):j.n>=2?v2("jamShown"):v2("jamWait"));if(j.n>=2)loadJam()}
+    else toast(j.err==="far"?v2("jamFar"):j.err==="limit"?v2("jamLim"):v2("jamErr"))}
+  catch(e){toast(v2("jamErr"))}finally{jamBusy=false}}
+$("cps").addEventListener("click",e=>{const b=e.target.closest("[data-jam]");if(!b)return;e.preventDefault();e.stopPropagation();
+  const c=b.closest("[data-cp]");if(c)openJam(c.dataset.cp)},true);
+$("jamOpts").addEventListener("click",e=>{const b=e.target.closest("button[data-tag]");if(b&&!b.disabled)sendJam(b.dataset.tag)});
+$("jamScrim").addEventListener("click",e=>{if(e.target===$("jamScrim"))closeJam()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("jamScrim").hidden)closeJam()});
+Object.assign(V2.en,{jamAsk:"Why jammed?",jamT:c=>`Why is ${c} jammed?`,jamHead:"Reported by people in the queue",
+  jamSub:"Tap what you can see. It shows on JalanLah once 2 or more people report the same thing, and disappears after 45 minutes.",
+  jt_accident:"Accident",jt_rain:"Heavy rain",jt_system:"E-gates / system down",jt_bus:"Bus shortage",jt_counters:"Few counters open",
+  jamN:(n,a)=>`${n} people · ${a}`,jamNo:"Cancel",jamWait:"Thanks! It shows once 1 more person reports it.",jamShown:"Thanks! Now showing on JalanLah.",
+  jamDup:"You already reported this. Thanks!",jamFar:"You seem far from this checkpoint, so we didn't add it.",jamLim:"That's a lot of reports from you. Please try again later.",
+  jamErr:"Couldn't send. Check your connection and try again."});
+Object.assign(V2.zh,{jamAsk:"为什么塞？",jamT:c=>`${c}为什么塞？`,jamHead:"排队的人回报",
+  jamSub:"点选你看到的情况。有2人或以上回报同一情况时，才会显示在 JalanLah 上，45分钟后自动消失。",
+  jt_accident:"交通事故",jt_rain:"大雨",jt_system:"自动通关闸门／系统故障",jt_bus:"巴士不够",jt_counters:"开放的柜台少",
+  jamN:(n,a)=>`${n}人回报 · ${a}`,jamNo:"取消",jamWait:"谢谢！再多1人回报就会显示。",jamShown:"谢谢！已显示在 JalanLah 上。",
+  jamDup:"你已经回报过了，谢谢！",jamFar:"你好像离这个关卡很远，所以没有加入。",jamLim:"你回报的次数太多了，请稍后再试。",
+  jamErr:"发送失败，请检查网络后再试。"});
+Object.assign(V2.ms,{jamAsk:"Kenapa sesak?",jamT:c=>`Kenapa ${c} sesak?`,jamHead:"Dilaporkan oleh orang dalam barisan",
+  jamSub:"Ketik apa yang anda nampak. Ia dipaparkan di JalanLah apabila 2 orang atau lebih melaporkan perkara yang sama, dan hilang selepas 45 minit.",
+  jt_accident:"Kemalangan",jt_rain:"Hujan lebat",jt_system:"E-gate / sistem rosak",jt_bus:"Bas tidak cukup",jt_counters:"Sedikit kaunter dibuka",
+  jamN:(n,a)=>`${n} orang · ${a}`,jamNo:"Batal",jamWait:"Terima kasih! Ia dipaparkan apabila 1 orang lagi melaporkannya.",jamShown:"Terima kasih! Kini dipaparkan di JalanLah.",
+  jamDup:"Anda sudah melaporkan ini. Terima kasih!",jamFar:"Anda kelihatan jauh dari pemeriksaan ini, jadi kami tidak menambahnya.",jamLim:"Terlalu banyak laporan daripada anda. Cuba lagi nanti.",
+  jamErr:"Tidak dapat dihantar. Semak sambungan dan cuba lagi."});
+
+
+// ===== My stats (private, on this phone only) =====
+// Built from "cw_myx", the list of this phone's own crossings. Nothing here is sent anywhere.
+const stMed=a=>{if(!a.length)return null;const s=[...a].sort((x,y)=>x-y),i=s.length>>1;return s.length%2?s[i]:Math.round((s[i-1]+s[i])/2)};
+function stPart(h){return h>=5&&h<12?"m":h>=12&&h<17?"a":h>=17&&h<21?"e":"n"}
+function stWhen(at){const d=new Date(at),loc=S.lang==="zh"?"zh-CN":S.lang==="ms"?"ms-MY":"en-GB";
+  return d.toLocaleDateString(loc,{weekday:"short"})+" "+v2("stP_"+stPart(d.getHours()))}
+const stCp=cp=>cp==="tuas"?t("tu"):t("wd");
+// Others who crossed the same checkpoint, same way, same mode, within 90 min of each of my crossings (last 7 days of reports)
+function stVsOthers(L){let H=[];try{H=(typeof HIST==="function"?HIST():S.reports)||[]}catch(e){}
+  const mine=[],them=[];
+  for(const x of L){const o=H.filter(r=>r.cp===x.cp&&r.dir===x.dir&&r.mode===x.mode&&r.dev!==DEV&&Math.abs(r.at-x.at)<=90*60e3).map(r=>r.mins);
+    if(o.length>=2){mine.push(x.mins);them.push(stMed(o))}}
+  return mine.length>=3?{me:stMed(mine),them:stMed(them),n:mine.length}:null}
+function statsHtml(){const L=myList().filter(x=>x&&x.mins>0&&x.at>0);if(!L.length)return "";
+  const y0=new Date(new Date().getFullYear(),0,1).getTime(),yr=L.filter(x=>x.at>=y0).length;
+  const fast=L.reduce((a,x)=>x.mins<a.mins?x:a,L[0]);
+  // the trip this person makes most: same direction + mode
+  const grp={};for(const x of L){const k=x.dir+"|"+x.mode;(grp[k]=grp[k]||[]).push(x)}
+  const top=Object.values(grp).sort((a,b)=>b.length-a.length)[0],dir=top[0].dir,mode=top[0].mode;
+  const by=cp=>top.filter(x=>x.cp===cp),W=by("woodlands"),U=by("tuas");
+  const rows=[];
+  for(const [cp,A] of [["woodlands",W],["tuas",U]])if(A.length>=2)rows.push(`<li><span>${v2("stUsual")(stCp(cp),t(mode))}</span><b>~${stMed(A.map(x=>x.mins))} ${t("min")}</b></li>`);
+  if(W.length>=2&&U.length>=2){const d=stMed(W.map(x=>x.mins))-stMed(U.map(x=>x.mins));
+    if(Math.abs(d)>=5)rows.push(`<li class="st-hl"><span>${v2("stQuick")(stCp(d>0?"tuas":"woodlands"),Math.abs(d))}</span></li>`)}
+  const vs=stVsOthers(top);
+  if(vs){const d=vs.them-vs.me;rows.push(`<li><span>${v2("stOthers")}</span><b>~${vs.them} ${t("min")}</b></li>`+
+    `<li class="st-hl"><span>${Math.abs(d)<3?v2("stSame"):d>0?v2("stBetter")(d):v2("stWorse")(-d)}</span></li>`)}
+  return `<div class="st"><h4 class="mine-t">${v2("stT")}</h4>`+
+   `<div class="st-g"><div class="st-t"><span>${v2("stN")}</span><b>${L.length}</b><small>${yr!==L.length?v2("stYr")(yr):"&nbsp;"}</small></div>`+
+   `<div class="st-t"><span>${v2("stFast")}</span><b>${fast.mins} <small class="st-u">${t("min")}</small></b><small>${esc(stCp(fast.cp))} · ${esc(stWhen(fast.at))}</small></div></div>`+
+   (rows.length?`<p class="st-ctx">${t(dir)} · ${t(mode)}</p><ul class="st-l">${rows.join("")}</ul>`:`<p class="st-more">${v2("stMore")}</p>`)+
+   `<p class="st-note">🔒 ${v2("stNote")}</p></div>`}
+Object.assign(V2.en,{stT:"My stats",stN:"Crossings timed",stYr:n=>`${n} this year`,stFast:"Fastest crossing",
+  stP_m:"morning",stP_a:"afternoon",stP_e:"evening",stP_n:"night",stUsual:(c,m)=>`Your usual ${c} (${m.toLowerCase()})`,
+  stQuick:(c,d)=>`${c} has been ~${d} min quicker for you`,stOthers:"Others at the same times",
+  stBetter:d=>`You were ~${d} min quicker than others 🚀`,stWorse:d=>`Others were ~${d} min quicker. Try the best-time chart!`,stSame:"About the same as others at those times",
+  stMore:"Time a few more crossings to see your usual times here.",
+  stNote:"Saved only on this phone and never sent anywhere. Clearing your browser data or cache will erase these records, and they can't be recovered."});
+Object.assign(V2.zh,{stT:"我的统计",stN:"已计时过关",stYr:n=>`今年 ${n} 次`,stFast:"最快一次",
+  stP_m:"早上",stP_a:"下午",stP_e:"傍晚",stP_n:"晚上",stUsual:(c,m)=>`你平时走${c}（${m}）`,
+  stQuick:(c,d)=>`对你来说，${c}快了约 ${d} 分钟`,stOthers:"同一时段的其他人",
+  stBetter:d=>`你比其他人快了约 ${d} 分钟 🚀`,stWorse:d=>`其他人快了约 ${d} 分钟，看看最佳过关时间吧！`,stSame:"和同一时段的其他人差不多",
+  stMore:"多计时几次过关，这里就会显示你平时要多久。",
+  stNote:"只保存在这部手机上，不会传送到任何地方。清除浏览器资料或缓存会删除这些记录，而且无法恢复。"});
+Object.assign(V2.ms,{stT:"Statistik saya",stN:"Lintasan direkod",stYr:n=>`${n} tahun ini`,stFast:"Lintasan terpantas",
+  stP_m:"pagi",stP_a:"tengah hari",stP_e:"petang",stP_n:"malam",stUsual:(c,m)=>`Biasanya ${c} (${m.toLowerCase()})`,
+  stQuick:(c,d)=>`${c} ~${d} min lebih cepat bagi anda`,stOthers:"Orang lain pada waktu yang sama",
+  stBetter:d=>`Anda ~${d} min lebih cepat daripada orang lain 🚀`,stWorse:d=>`Orang lain ~${d} min lebih cepat. Cuba lihat carta masa terbaik!`,stSame:"Lebih kurang sama dengan orang lain pada waktu itu",
+  stMore:"Rekod beberapa lintasan lagi untuk melihat masa biasa anda di sini.",
+  stNote:"Disimpan hanya dalam telefon ini dan tidak dihantar ke mana-mana. Memadam data pelayar atau cache akan memadam rekod ini, dan ia tidak boleh dipulihkan."});
+
 function cpMeta(s,cp){const L=lvlOf(cp,s.mins),lv=`<span class="lvp ${L}">${t("c"+L)}</span>`;
   if(s.est)return `${lv}<span class="est">${s.src==="lw"?t("lwTag"):t("est")}</span>${s.last?`<br>${t("lastRep")(s.last.mins,ago(s.last.at))}`:""}`;
   return `${lv}${t("reps")(s.n)}${s.v?" · "+t("ver")(s.v):""} · <span class="trend ${s.tr>0?"up":s.tr<0?"down":""}">${s.tr>0?t("up"):s.tr<0?t("down"):t("flat")}</span><br>${t("latest")(ago(s.lastAt))}`}
