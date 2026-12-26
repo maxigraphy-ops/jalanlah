@@ -69,6 +69,7 @@ header{padding:14px 0 6px}
 @media(max-width:380px){.pick{grid-template-columns:1fr}}
 </style>
 <header>
+  <canvas class="hd-sc" id="hdSky" aria-hidden="true"></canvas>
   <div class="wrap">
     <div class="top">
       <div class="brand"><svg viewBox="0 0 64 64" width="34" height="34" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#ffc400"/><rect x="20" y="5" width="24" height="54" rx="12" fill="#141414"/><circle cx="32" cy="17" r="6.5" fill="#5a2320"/><circle cx="32" cy="32" r="6.5" fill="#5a4a1c"/><circle cx="32" cy="46" r="7.5" fill="#00e05a"/><circle cx="29.5" cy="43.5" r="2.2" fill="#fff" opacity=".55"/></svg><span>Jalan<b>Lah</b></span></div>
@@ -449,6 +450,14 @@ footer .tour-again{gap:6px;padding-left:10px}
 .wxbg.s-rain .b-cl,.wxbg.s-thunder .b-cl{filter:drop-shadow(0 6px 10px rgba(60,80,110,.22)) brightness(.94)}
 .wxbg.s-cloudy .b-cl,.wxbg.s-rain .b-cl,.wxbg.s-thunder .b-cl{opacity:.95}
 @media (prefers-color-scheme:dark){.b-cl,.wxbg.s-rain .b-cl,.wxbg.s-thunder .b-cl{filter:brightness(.32) saturate(.6)}.wxbg.s-cloudy .b-cl,.wxbg.s-rain .b-cl,.wxbg.s-thunder .b-cl{opacity:.8}}
+/* header sky */
+header{position:relative}
+.hd-sc{position:absolute;left:0;top:0;width:100%;height:calc(100% + 28px);z-index:0;pointer-events:none;display:block;opacity:0;transition:opacity .8s ease;-webkit-mask-image:linear-gradient(180deg,#000 72%,transparent);mask-image:linear-gradient(180deg,#000 72%,transparent)}
+header.sky .hd-sc{opacity:1}
+header>.wrap{position:relative;z-index:1}
+header.sky .top{padding-bottom:46px}
+header.sky .langs{box-shadow:0 2px 8px light-dark(rgba(60,80,110,.12),rgba(0,0,0,.3))}
+@media (max-width:360px){header.sky .top{padding-bottom:38px}}
 </style>
 <div class="scrim" id="jamScrim" hidden>
   <div class="sheet chk jam-s" role="dialog" aria-modal="true" aria-labelledby="jamT">
@@ -1713,6 +1722,47 @@ const WXS=(()=>{let cv,cx,sc="",raf=0,last=0,W=0,H=0,drops=[],spl=[],cl=[],stars
       if(!sc){cx.clearRect(0,0,W,H);return}if(RM.matches)draw(1,performance.now());else raf=requestAnimationFrame(loop)}}
   addEventListener("resize",()=>{if(cv){size();seed();if(RM.matches&&sc)draw(1,performance.now())}});
   return{attach}})();
+// ===== Header sky: big soft clouds + rain (or sun / moon + stars) behind the logo and buttons, like Max's sample =====
+const HDS=(()=>{let cv,cx,hd,sc="",raf=0,last=0,W=0,H=0,gy=60,drops=[],cl=[],stars=[],flash=0,nextFl=0,vis=true;
+  const RM=matchMedia("(prefers-reduced-motion: reduce)"),DK=matchMedia("(prefers-color-scheme: dark)");
+  const SKY={fair:[["#ffeab0","#f4f6ec"],["#2c2a1f","#1a1d1a"]],night:[["#d9d4f6","#eceaf8"],["#171c3a","#141722"]],cloudy:[["#cfe0ef","#e9f0f5"],["#232c36","#191e24"]],
+    rain:[["#c3d0de","#e2e9ef"],["#18212c","#151b22"]],thunder:[["#a9b6c8","#d3dbe4"],["#10161f","#13171e"]],haze:[["#eadcc0","#f3ecde"],["#2b271e","#1e1d1a"]]};
+  function size(){if(!cv)return;const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;if(!W||!H)return;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);
+    const top=hd.querySelector(".top"),pick=hd.querySelector(".pick"),h0=cv.getBoundingClientRect().top;
+    if(top&&pick){gy=((top.getBoundingClientRect().bottom+pick.getBoundingClientRect().top)/2)-h0}}
+  // a puffy cloud: soft shadow underneath, then the white body
+  function cloud(x,y,s,body,shade){cx.fillStyle=shade;cx.beginPath();cx.ellipse(x+22*s,y+9*s,26*s,8*s,0,0,7);cx.fill();
+    cx.fillStyle=body;cx.beginPath();cx.arc(x,y,10*s,0,7);cx.arc(x+12*s,y-7*s,13*s,0,7);cx.arc(x+27*s,y-3*s,12*s,0,7);cx.arc(x+40*s,y+2*s,9*s,0,7);cx.ellipse(x+20*s,y+5*s,25*s,7*s,0,0,7);cx.fill()}
+  function seed(){const n=sc==="thunder"?110:sc==="rain"?70:0,area=W*H/(390*230);
+    drops=Array.from({length:Math.round(n*Math.min(1.6,Math.max(.6,area)))},()=>({x:Math.random()*(W+60),y:Math.random()*H,l:10+Math.random()*16,v:4+Math.random()*3.5,a:.26+Math.random()*.34}));
+    const big=W<420?1.9:2.3;
+    cl=sc==="fair"?[{x:-10,y:gy-6,s:big*.9,v:.05},{x:W*.55,y:gy-10,s:big*.6,v:.07}]
+      :sc==="night"?[{x:W*.08,y:gy-6,s:big*.7,v:.04}]
+      :sc==="haze"?[{x:-20,y:gy-8,s:big,v:.04},{x:W-90*big/2,y:gy-10,s:big*.9,v:.03}]
+      :[{x:-26,y:gy-6,s:big,v:.04},{x:W-46*big,y:gy-12,s:big*1.05,v:.03},{x:W*.42,y:gy-2,s:big*.55,v:.06}].concat(sc==="cloudy"?[{x:W*.2,y:gy-22,s:big*.5,v:.05}]:[]);
+    stars=sc==="night"?Array.from({length:22},()=>({x:Math.random()*W,y:Math.random()*H*.85,p:Math.random()*6,r:.6+Math.random()})):[];nextFl=performance.now()+3000}
+  function draw(dt,t){if(!W)return;const dk=DK.matches,c=(SKY[sc]||SKY.fair)[dk?1:0],g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,c[0]);g.addColorStop(1,c[1]);
+    cx.clearRect(0,0,W,H);cx.fillStyle=g;cx.fillRect(0,0,W,H);
+    if(sc==="night")for(const s of stars){cx.fillStyle=dk?`rgba(255,255,255,${.45+.45*Math.sin(t/800+s.p)})`:`rgba(120,105,210,${.35+.35*Math.sin(t/800+s.p)})`;cx.beginPath();cx.arc(s.x,s.y,s.r,0,7);cx.fill()}
+    if(sc==="fair"||sc==="haze"){const sx=W-64,sy=gy-8,a=sc==="haze"?.45:1,rg=cx.createRadialGradient(sx,sy,6,sx,sy,70);rg.addColorStop(0,`rgba(255,205,60,${.6*a})`);rg.addColorStop(1,"rgba(255,205,60,0)");cx.fillStyle=rg;cx.fillRect(sx-80,sy-80,160,160);
+      cx.save();cx.translate(sx,sy);cx.rotate(t/5000);cx.strokeStyle=`rgba(255,180,20,${.8*a})`;cx.lineWidth=3;cx.lineCap="round";for(let i=0;i<10;i++){cx.rotate(Math.PI/5);cx.beginPath();cx.moveTo(21,0);cx.lineTo(28,0);cx.stroke()}cx.restore();
+      cx.fillStyle=`rgba(255,204,40,${a})`;cx.beginPath();cx.arc(sx,sy,13,0,7);cx.fill()}
+    if(sc==="night"){const mx=W-60,my=gy-8;cx.fillStyle=dk?"#f3edcf":"#8f84d6";cx.beginPath();cx.arc(mx,my,14,0,7);cx.fill();cx.fillStyle=c[1];cx.globalAlpha=.98;cx.beginPath();cx.arc(mx+7,my-6,13,0,7);cx.fill();cx.globalAlpha=1}
+    const wet=sc==="rain"||sc==="thunder",body=dk?(wet?"rgba(92,104,122,.95)":"rgba(120,130,146,.75)"):(sc==="haze"?"rgba(250,240,220,.8)":wet?"rgba(246,248,251,.96)":"rgba(255,255,255,.97)"),
+      shade=dk?"rgba(0,0,0,.25)":wet?"rgba(150,165,185,.35)":"rgba(170,190,210,.25)";
+    for(const k of cl){k.x+=k.v*dt;if(k.x>W+10)k.x=-50*k.s;cloud(k.x,k.y,k.s,body,shade)}
+    if(drops.length){const rgb=dk?"185,205,235":"88,118,160",wind=sc==="thunder"?-.4:-.25;cx.lineCap="round";cx.lineWidth=1.4;
+      for(const d of drops){d.y+=d.v*dt;d.x+=d.v*dt*wind;if(d.y-d.l>H){d.y=-Math.random()*20;d.x=Math.random()*(W+60)}
+        const gr=cx.createLinearGradient(d.x-wind*d.l,d.y-d.l,d.x,d.y);gr.addColorStop(0,`rgba(${rgb},0)`);gr.addColorStop(1,`rgba(${rgb},${d.a})`);
+        cx.strokeStyle=gr;cx.beginPath();cx.moveTo(d.x-wind*d.l,d.y-d.l);cx.lineTo(d.x,d.y);cx.stroke()}}
+    if(sc==="thunder"&&!RM.matches){if(t>nextFl){flash=1;nextFl=t+6000+Math.random()*6000}if(flash>0){cx.fillStyle=`rgba(255,253,235,${flash*.5})`;cx.fillRect(0,0,W,H);flash=Math.max(0,flash-.05*dt)}}}
+  function loop(){raf=requestAnimationFrame(loop);if(!vis||document.hidden)return;const t=performance.now();if(t-last<32)return;const dt=last?Math.min((t-last)/16.7,3):1;last=t;draw(dt,t)}
+  function set(scene){hd=hd||document.querySelector("header");cv=cv||document.getElementById("hdSky");if(!cv||!hd)return;cx=cx||cv.getContext("2d");scene=scene||"";
+    if(scene===sc)return;sc=scene;hd.classList.toggle("sky",!!sc);hd.dataset.sky=sc;cancelAnimationFrame(raf);raf=0;last=0;
+    requestAnimationFrame(()=>{size();seed();if(!sc){cx.clearRect(0,0,W,H);return}if(RM.matches)draw(1,performance.now());else raf=requestAnimationFrame(loop)})}
+  if("IntersectionObserver" in window)addEventListener("DOMContentLoaded",()=>{const c=document.getElementById("hdSky");if(c)new IntersectionObserver(e=>{vis=e[0].isIntersecting}).observe(c)});
+  addEventListener("resize",()=>{if(cv&&sc){size();seed();if(RM.matches)draw(1,performance.now())}});
+  return{set}})();
 function cpMeta(s,cp){const L=lvlOf(cp,s.mins),lv=`<span class="lvp ${L}">${t("c"+L)}</span>`;
   if(s.est)return `${lv}<span class="est">${s.src==="lw"?t("lwTag"):t("est")}</span>${s.last?`<br>${t("lastRep")(s.last.mins,ago(s.last.at))}`:""}`;
   return `${lv}${t("reps")(s.n)}${s.v?" · "+t("ver")(s.v):""} · <span class="trend ${s.tr>0?"up":s.tr<0?"down":""}">${s.tr>0?t("up"):s.tr<0?t("down"):t("flat")}</span><br>${t("latest")(ago(s.lastAt))}`}
@@ -2510,7 +2560,7 @@ function wxScene(w){
   if(cats.filter(c=>c==="cloudy"||c==="fog").length>=2)return"cloudy";
   const h=new Date().getHours();return h>=19||h<7?"night":"fair"}
 function renderWx(){
-  const bg=$("wxBg");if(bg){const sc=wxScene(WX.w);bg.className="wxbg"+(sc?" s-"+sc:"");document.body.dataset.wx=sc||"";RAIN.set(sc)}
+  const bg=$("wxBg");if(bg){const sc=wxScene(WX.w);bg.className="wxbg"+(sc?" s-"+sc:"");document.body.dataset.wx=sc||"";RAIN.set(sc);if(typeof HDS!=="undefined")HDS.set(sc)}
   const box=$("wxStrip");if(!box)return;const w=WX.w,fx=WX.fx;
   if(!arguments[0]&&box.contains(document.activeElement)&&document.activeElement.matches("input,select"))return; // don't wipe a rate being typed
   if(!w&&!fx){box.hidden=true;return}box.hidden=false;
