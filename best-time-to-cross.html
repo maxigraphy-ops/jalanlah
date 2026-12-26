@@ -6,9 +6,14 @@
 <title>Best time to cross Woodlands &amp; Tuas checkpoints (SG ⇄ JB) · JalanLah</title>
 <meta name="description" content="When the Woodlands Causeway and Tuas Second Link are busiest, the quietest hours to cross between Singapore and JB, and what to expect on long weekends.">
 <link rel="canonical" href="https://jalanlah.my/best-time-to-cross">
+<link rel="alternate" hreflang="en" href="https://jalanlah.my/best-time-to-cross">
+<link rel="alternate" hreflang="zh-Hans" href="https://jalanlah.my/zh/best-time-to-cross">
+<link rel="alternate" hreflang="ms" href="https://jalanlah.my/ms/best-time-to-cross">
+<link rel="alternate" hreflang="x-default" href="https://jalanlah.my/best-time-to-cross">
 <meta name="theme-color" content="#ffc400">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="JalanLah">
+<meta property="og:locale" content="en_GB">
 <meta property="og:title" content="Best time to cross Woodlands &amp; Tuas checkpoints (SG ⇄ JB) · JalanLah">
 <meta property="og:description" content="When the Woodlands Causeway and Tuas Second Link are busiest, the quietest hours to cross between Singapore and JB, and what to expect on long weekends.">
 <meta property="og:url" content="https://jalanlah.my/best-time-to-cross">
@@ -57,11 +62,17 @@ footer{margin:30px 0 40px;padding-top:16px;border-top:1px solid var(--line);font
 footer nav{display:flex;flex-wrap:wrap;gap:8px 16px}
 footer nav a[aria-current]{color:var(--ink);font-weight:600;text-decoration:none}
 footer p{color:var(--mut);font-size:14px}
+.lsw{display:flex;gap:4px;margin-left:auto}
+.lsw a{font-size:14px;font-weight:600;color:var(--mut);text-decoration:none;padding:6px 10px;border-radius:999px;border:1px solid var(--line)}
+.lsw a[aria-current]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+header .wrap{display:flex;align-items:center;gap:10px}
+:lang(zh) body,body:lang(zh){font-family:Inter,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif}
+:lang(zh) h1,:lang(zh) h2{font-family:"Baloo 2","PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;letter-spacing:.01em}
 @media (max-width:420px){body{font-size:16px}.lead{font-size:18px}th,td{padding:8px 5px}}
 </style>
 </head>
 <body>
-<header><div class="wrap"><a class="brand" href="/"><svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#ffc400"/><rect x="20" y="5" width="24" height="54" rx="12" fill="#141414"/><circle cx="32" cy="17" r="6.5" fill="#5a2320"/><circle cx="32" cy="32" r="6.5" fill="#5a4a1c"/><circle cx="32" cy="46" r="7.5" fill="#00e05a"/><circle cx="29.5" cy="43.5" r="2.2" fill="#fff" opacity=".55"/></svg><span>Jalan<b>Lah</b></span></a></div></header>
+<header><div class="wrap"><a class="brand" href="/"><svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#ffc400"/><rect x="20" y="5" width="24" height="54" rx="12" fill="#141414"/><circle cx="32" cy="17" r="6.5" fill="#5a2320"/><circle cx="32" cy="32" r="6.5" fill="#5a4a1c"/><circle cx="32" cy="46" r="7.5" fill="#00e05a"/><circle cx="29.5" cy="43.5" r="2.2" fill="#fff" opacity=".55"/></svg><span>Jalan<b>Lah</b></span></a><nav class="lsw" aria-label="Language"><a href="/best-time-to-cross" hreflang="en" lang="en" data-l="en" aria-current="true">EN</a><a href="/zh/best-time-to-cross" hreflang="zh-Hans" lang="zh-Hans" data-l="zh">中文</a><a href="/ms/best-time-to-cross" hreflang="ms" lang="ms" data-l="ms">BM</a></nav></div></header>
 <main class="wrap">
 <p class="crumb"><a href="/">Live waiting times</a> › Guides</p>
 <h1>Best time to cross Woodlands and Tuas</h1>
@@ -120,5 +131,6 @@ footer p{color:var(--mut);font-size:14px}
 </main>
 <footer class="wrap"><nav aria-label="Guides"><a href="/best-time-to-cross" aria-current="page">Best time to cross</a><a href="/sg-jb-bus-guide">SG ⇄ JB by bus</a><a href="/driving-checklist">Driving checklist</a><a href="/rts-link-guide">RTS Link guide</a><a href="/">Live waiting times</a></nav>
 <p>JalanLah is built by the community, for the community. It is not run by ICA, JPJ or any government agency.</p></footer>
+<script>document.querySelector(".lsw").addEventListener("click",function(e){var a=e.target.closest("a");if(a)try{localStorage.setItem("cw_lang",JSON.stringify(a.dataset.l))}catch(x){}});</script>
 </body>
 </html>
