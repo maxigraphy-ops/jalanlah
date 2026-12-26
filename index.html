@@ -1460,7 +1460,7 @@ function stVsOthers(L){let H=[];try{H=(typeof HIST==="function"?HIST():S.reports
   for(const x of L){const o=H.filter(r=>r.cp===x.cp&&r.dir===x.dir&&r.mode===x.mode&&r.dev!==DEV&&Math.abs(r.at-x.at)<=90*60e3).map(r=>r.mins);
     if(o.length>=2){mine.push(x.mins);them.push(stMed(o))}}
   return mine.length>=3?{me:stMed(mine),them:stMed(them),n:mine.length}:null}
-function statsHtml(){const L=myList().filter(x=>x&&x.mins>0&&x.at>0);if(!L.length)return "";
+function statsHtml(){const L=myList().filter(x=>x&&x.mins>0&&x.at>0);if(!L.length)return `<div class="st"><h4 class="mine-t">${v2("stT")}</h4><p class="st-more">${v2("stEmpty")}</p></div>`;
   const y0=new Date(new Date().getFullYear(),0,1).getTime(),yr=L.filter(x=>x.at>=y0).length;
   const fast=L.reduce((a,x)=>x.mins<a.mins?x:a,L[0]);
   // the trip this person makes most: same direction + mode
@@ -1640,6 +1640,8 @@ function lampuIco(k,size){const face={q:"a"}[k]||"g";let svg=lampu(face,size).re
   const P={
    // gold medal on a red-white-blue ribbon, on Lampu's tummy
    bdg:`<g transform="translate(104 58) scale(1.35) translate(-104 -58)"><path d="M94 30L104 48L114 30" fill="none" stroke="#e5363a" stroke-width="7" stroke-linejoin="round"/><path d="M99 30L104 40L109 30" fill="none" stroke="#2f6fe0" stroke-width="3"/><circle cx="104" cy="58" r="13" fill="#ffcf33" stroke="#d99a06" stroke-width="2.6"/><path d="M104 50l2.6 5.3 5.8.9-4.2 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.2-4.1 5.8-.9z" fill="#fff6c9"/></g>`,
+   // badges & stats: medal above a small bar chart
+   bst:`<g transform="translate(106 34) scale(1.05) translate(-104 -40)"><path d="M96 20L104 34L112 20" fill="none" stroke="#e5363a" stroke-width="6" stroke-linejoin="round"/><circle cx="104" cy="42" r="11" fill="#ffcf33" stroke="#d99a06" stroke-width="2.4"/><path d="M104 35l2.2 4.5 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z" fill="#fff6c9"/></g><rect x="91" y="60" width="31" height="34" rx="6" fill="#fff" stroke="#c9d3df" stroke-width="1.8"/><rect x="96" y="78" width="6" height="11" rx="1.5" fill="#21c46b"/><rect x="104" y="71" width="6" height="18" rx="1.5" fill="#2f6fe0"/><rect x="112" y="65" width="6" height="24" rx="1.5" fill="#ffb21e"/>`,
    // blue "i" card held up
    abt:`<g transform="translate(102 58) scale(1.3) translate(-102 -58)"><g transform="rotate(10 102 60)"><rect x="88" y="42" width="28" height="32" rx="7" fill="#2f6fe0" stroke="#1f4fb0" stroke-width="1.6"/><circle cx="102" cy="51" r="3.4" fill="#fff"/><rect x="99" y="57" width="6" height="12" rx="3" fill="#fff"/></g></g>`,
    // green shield with a tick
@@ -1651,8 +1653,14 @@ function lampuIco(k,size){const face={q:"a"}[k]||"g";let svg=lampu(face,size).re
    // compass held up
    tour:`<g transform="translate(102 56) scale(1.3) translate(-102 -56)"><circle cx="102" cy="56" r="15" fill="#fff" stroke="#2a3242" stroke-width="3"/><path d="M102 44l4.5 12h-9z" fill="#e5363a"/><path d="M102 68l4.5-12h-9z" fill="#8a94a6"/><circle cx="102" cy="56" r="2.2" fill="#2a3242"/></g>`}[k]||"";
   return svg.replace(/<\/svg>$/,P+"</svg>")}
-function lpIcons(){try{const m={"🏅":"bdg","ℹ️":"abt","🛡️":"trs","❓":"q","🙏":"thx"};
+function lpIcons(){try{const m={"🏅":"bst","ℹ️":"abt","🛡️":"trs","❓":"q","🙏":"thx"};
   document.querySelectorAll("footer .ab-i:not([data-lp])").forEach(s=>{const k=m[s.textContent.trim()];if(k){s.innerHTML=lampuIco(k,34);s.dataset.lp=1}})}catch(e){}}
+Object.assign(T.en,{bdgT:"My badges & stats",a15:"Tap \"My badges & stats\" at the bottom of the page. After your first timed crossing, it shows how many times you've crossed, your fastest and usual times at each checkpoint, and how you compare with others who crossed around the same time. Your records are saved only on your phone. Clearing your browser data or cache erases them, and they can't be recovered."});
+Object.assign(T.zh,{bdgT:"我的徽章和统计",a15:"点页面最下面的「我的徽章和统计」。第一次计时过关后，里面会显示你过关的次数、每个关卡最快和平常的时间，以及和同一时段过关的人比较。记录只保存在你的手机上。清除浏览器资料或缓存会删除这些记录，而且无法恢复。"});
+Object.assign(T.ms,{bdgT:"Lencana & statistik saya",a15:"Tekan \"Lencana & statistik saya\" di bahagian bawah laman. Selepas lintasan pertama yang anda rekod, ia tunjuk berapa kali anda melintas, masa terpantas dan biasa anda di setiap pusat pemeriksaan, dan perbandingan dengan orang lain yang melintas sekitar masa yang sama. Rekod anda disimpan hanya dalam telefon anda. Memadam data pelayar atau cache akan memadamnya, dan ia tidak boleh dipulihkan."});
+Object.assign(V2.en,{stEmpty:"Your stats appear here after your first timed crossing. Tap \"I'm in the queue\" when you join the queue to start."});
+Object.assign(V2.zh,{stEmpty:"第一次计时过关后，你的统计会显示在这里。加入排队时点「我在排队」开始计时。"});
+Object.assign(V2.ms,{stEmpty:"Statistik anda akan muncul di sini selepas lintasan pertama yang anda rekod. Tekan \"Saya sedang beratur\" bila anda mula beratur."});
 function cpMeta(s,cp){const L=lvlOf(cp,s.mins),lv=`<span class="lvp ${L}">${t("c"+L)}</span>`;
   if(s.est)return `${lv}<span class="est">${s.src==="lw"?t("lwTag"):t("est")}</span>${s.last?`<br>${t("lastRep")(s.last.mins,ago(s.last.at))}`:""}`;
   return `${lv}${t("reps")(s.n)}${s.v?" · "+t("ver")(s.v):""} · <span class="trend ${s.tr>0?"up":s.tr<0?"down":""}">${s.tr>0?t("up"):s.tr<0?t("down"):t("flat")}</span><br>${t("latest")(ago(s.lastAt))}`}
@@ -2563,7 +2571,7 @@ Object.assign(T.ms,{
  thx3:"Kawan-kawan yang minta pengesanan pusat pemeriksaan automatik, pengesahan \"Saya sedang beratur\" yang lebih selamat dan ikon aplikasi yang lebih terang.",
  thx4:"Penguji awal yang melintas, merekod masa dan beritahu kami apa yang mengelirukan.",
  thxIdea:"Ada idea? Hantar kepada @JalanLah_Bot di Telegram."});
-Object.assign(T.en,{bdgT:"My badges"});Object.assign(T.zh,{bdgT:"我的徽章"});Object.assign(T.ms,{bdgT:"Lencana saya"});
+Object.assign(T.en,{bdgT:"My badges & stats"});Object.assign(T.zh,{bdgT:"我的徽章和统计"});Object.assign(T.ms,{bdgT:"Lencana & statistik saya"});
 render();
 $("rcBoard").onclick=()=>$("boardBtn").click();$("rcDone").onclick=()=>$("doneBtn").click();if(SUPA_ON&&"serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{})})}
 setInterval(render,60e3);
