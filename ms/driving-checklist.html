@@ -34,6 +34,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-u
 header{padding:14px 0 6px}
 .brand{display:inline-flex;align-items:center;gap:8px;color:inherit;text-decoration:none;font:800 22px/1 Archivo,system-ui,sans-serif;letter-spacing:-.01em}
 .brand b{color:var(--go)}
+.back{display:inline-flex;align-items:center;gap:8px;margin:14px 0 6px;padding:10px 16px 10px 12px;min-height:44px;border-radius:999px;background:var(--card);border:1px solid var(--line);box-shadow:0 3px 0 var(--edge);color:var(--ink);font-weight:600;font-size:16px;text-decoration:none}
+.back span{font-size:20px;line-height:1}
+.back:active{transform:translateY(2px);box-shadow:0 1px 0 var(--edge)}
 .crumb{font-size:14px;color:var(--mut);margin:18px 0 4px}
 .crumb a{color:inherit}
 h1{font:800 clamp(30px,7vw,40px)/1.12 "Baloo 2",system-ui,sans-serif;margin:4px 0 10px;text-wrap:balance}
@@ -69,17 +72,39 @@ header .wrap{display:flex;align-items:center;gap:10px}
 :lang(zh) body,body:lang(zh){font-family:Inter,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif}
 :lang(zh) h1,:lang(zh) h2{font-family:"Baloo 2","PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;letter-spacing:.01em}
 @media (max-width:420px){body{font-size:16px}.lead{font-size:18px}th,td{padding:8px 5px}}
+
+.pic{margin:16px 0 18px;padding:14px 14px 10px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 3px 0 var(--edge);color:var(--ink)}
+.pic svg{display:block;width:100%;height:auto}
+.pic figcaption{font-size:14px;color:var(--mut);margin-top:8px;line-height:1.5}
+.pic.gauge svg{max-width:300px;margin:0 auto}
+.pic.map{padding:8px 8px 10px}
+.pic.map svg{border-radius:10px}
+.pic.map figcaption{padding:0 6px}
+.steps ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:12px 12px;counter-reset:none}
+.steps li{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:0;position:relative;background:color-mix(in srgb,var(--line) 35%,transparent);border-radius:12px;padding:10px}
+.steps li svg{width:100%;height:auto;max-height:110px}
+.steps .n{position:absolute;top:8px;left:8px;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);font-weight:700;font-size:14px;display:grid;place-items:center}
+.steps .c{font-size:14.5px;line-height:1.4;font-weight:600}
+@media (min-width:600px){.steps ol{grid-template-columns:repeat(4,1fr)}}
+.icons{list-style:none;padding:0;margin:12px 0 18px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.icons li{display:flex;align-items:center;gap:10px;margin:0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 10px;font-size:14.5px;font-weight:600;line-height:1.35}
+.icons svg{width:44px;height:44px;flex:none}
+.tip{display:flex;align-items:center;gap:12px;margin:22px 0;padding:12px 16px 12px 10px;background:color-mix(in srgb,#ffc61e 18%,var(--card));border:1px solid color-mix(in srgb,#ffc61e 45%,var(--line));border-radius:18px}
+.tip svg{flex:none}
+.tip p{margin:0;font-size:15.5px;line-height:1.5}
+.tip b{display:block;font-size:13px;letter-spacing:.02em;color:var(--mut);margin-bottom:2px}
 </style>
 </head>
 <body>
 <header><div class="wrap"><a class="brand" href="/"><svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#ffc400"/><rect x="20" y="5" width="24" height="54" rx="12" fill="#141414"/><circle cx="32" cy="17" r="6.5" fill="#5a2320"/><circle cx="32" cy="32" r="6.5" fill="#5a4a1c"/><circle cx="32" cy="46" r="7.5" fill="#00e05a"/><circle cx="29.5" cy="43.5" r="2.2" fill="#fff" opacity=".55"/></svg><span>Jalan<b>Lah</b></span></a><nav class="lsw" aria-label="Bahasa"><a href="/driving-checklist" hreflang="en" lang="en" data-l="en">EN</a><a href="/zh/driving-checklist" hreflang="zh-Hans" lang="zh-Hans" data-l="zh">中文</a><a href="/ms/driving-checklist" hreflang="ms" lang="ms" data-l="ms" aria-current="true">BM</a></nav></div></header>
 <main class="wrap">
-<p class="crumb"><a href="/">Masa menunggu langsung</a> › Panduan</p>
+<a class="back" href="/" id="jlBack"><span aria-hidden="true">←</span> Kembali ke masa langsung</a>
 <h1>Memandu SG ⇄ JB: senarai semak 2027</h1>
 <p class="lead">Beberapa peraturan berubah pada Januari 2027 bagi pemandu di kedua-dua belah. Semak senarai ini sebelum bertolak supaya anda tidak disuruh berpatah balik di pemeriksaan.</p>
 <p class="checked">Disemak pada 26 Disember 2026. Peraturan dan jadual boleh berubah, jadi semak sumber di bawah sebelum anda pergi.</p>
 
 <h2>Kereta Singapura masuk ke Malaysia</h2>
+<figure class="pic gauge"><svg viewBox="0 0 320 200" role="img" aria-label="Meter minyak dengan jarum pada tiga suku penuh, minimum bagi kereta Singapura yang keluar dari Singapura." font-family="Inter,PingFang SC,Noto Sans SC,Microsoft YaHei,system-ui,sans-serif"><path d="M50.0 150.0 A110 110 0 0 1 237.8 72.2" fill="none" stroke="currentColor" opacity=".14" stroke-width="22" stroke-linecap="butt"/><path d="M237.8 72.2 A110 110 0 0 1 270.0 150.0" fill="none" stroke="#22c55e" stroke-width="22" stroke-linecap="butt"/><line x1="70.0" y1="150.0" x2="84.0" y2="150.0" stroke="currentColor" stroke-width="3" opacity=".55"/><line x1="76.9" y1="115.6" x2="84.2" y2="118.6" stroke="currentColor" stroke-width="2" opacity=".55"/><line x1="96.4" y1="86.4" x2="106.3" y2="96.3" stroke="currentColor" stroke-width="3" opacity=".55"/><line x1="125.6" y1="66.9" x2="128.6" y2="74.2" stroke="currentColor" stroke-width="2" opacity=".55"/><line x1="160.0" y1="60.0" x2="160.0" y2="74.0" stroke="currentColor" stroke-width="3" opacity=".55"/><line x1="194.4" y1="66.9" x2="191.4" y2="74.2" stroke="currentColor" stroke-width="2" opacity=".55"/><line x1="223.6" y1="86.4" x2="213.7" y2="96.3" stroke="currentColor" stroke-width="3" opacity=".55"/><line x1="243.1" y1="115.6" x2="235.8" y2="118.6" stroke="currentColor" stroke-width="2" opacity=".55"/><line x1="250.0" y1="150.0" x2="236.0" y2="150.0" stroke="currentColor" stroke-width="3" opacity=".55"/><text x="104" y="156" font-size="20" font-weight="800" text-anchor="middle" fill="currentColor">E</text><text x="216" y="156" font-size="20" font-weight="800" text-anchor="middle" fill="currentColor">F</text><text x="259" y="51" font-size="22" font-weight="800" text-anchor="middle" fill="#16a34a">¾</text><line x1="160" y1="150" x2="220.8" y2="89.2" stroke="#f0645a" stroke-width="6" stroke-linecap="round"/><circle cx="160" cy="150" r="11" fill="currentColor"/><text x="160" y="192" font-size="17" font-weight="700" text-anchor="middle" fill="currentColor">Minimum: ¾</text></svg><figcaption>Kereta Singapura mesti keluar dari Singapura dengan sekurang-kurangnya ¾ tangki.</figcaption></figure>
 <div class="card">
 <h3>Sebelum keluar dari Singapura</h3>
 <ul>
@@ -99,6 +124,7 @@ header .wrap{display:flex;align-items:center;gap:10px}
 </ul>
 </div>
 
+<aside class="tip"><svg class="lampu" viewBox="-2 0 104 112" width="58" height="65" aria-hidden="true"><defs><linearGradient id="lpg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffdb5c"/><stop offset="1" stop-color="#ffb81f"/></linearGradient></defs><ellipse cx="50" cy="107" rx="27" ry="4" fill="#000" opacity=".1"/><rect x="30" y="94" width="14" height="10" rx="5" fill="#e79c0e"/><rect x="56" y="94" width="14" height="10" rx="5" fill="#e79c0e"/><ellipse cx="13" cy="74" rx="5.5" ry="8" transform="rotate(-20 13 74)" fill="#f3a914"/><ellipse cx="93" cy="50" rx="6" ry="10" transform="rotate(30 93 50)" fill="#ffc72e" stroke="#f0a20c" stroke-width="1.2"/><rect x="12" y="22" width="76" height="78" rx="34" fill="url(#lpg)"/><ellipse cx="38" cy="34" rx="14" ry="6" fill="#fff" opacity=".35"/><rect x="25" y="7" width="50" height="20" rx="10" fill="#2a3242"/><circle cx="37" cy="17" r="5" fill="#4a5568"/><circle cx="50" cy="17" r="5" fill="#4a5568"/><circle cx="63" cy="17" r="9" fill="#21c46b" opacity=".3"/><circle cx="63" cy="17" r="5.6" fill="#21c46b"/><circle cx="61.2" cy="15.2" r="1.6" fill="#fff" opacity=".8"/><ellipse cx="25" cy="74" rx="6.5" ry="4" fill="#ff7f6e" opacity=".45"/><ellipse cx="75" cy="74" rx="6.5" ry="4" fill="#ff7f6e" opacity=".45"/><path d="M29 64q6-8 12 0M59 64q6-8 12 0" fill="none" stroke="#2b2530" stroke-width="3.6" stroke-linecap="round"/><path d="M43 72q7 9 14 0z" fill="#7a2e32"/><path d="M46.5 75.5q3.5 3 7 0" fill="#ff8b8b"/></svg><p><b>Tip Lampu</b>Isi minyak hingga ¾ sebelum masuk barisan pemeriksaan, supaya anda tidak disuruh berpatah balik selepas lama menunggu.</p></aside>
 <h2>Kereta Malaysia masuk ke Singapura</h2>
 <div class="card">
 <h3>Baharu mulai 1 Januari 2027</h3>
@@ -116,6 +142,7 @@ header .wrap{display:flex;align-items:center;gap:10px}
 </div>
 
 <h2>Semakan lima minit sebelum bertolak</h2>
+<ul class="icons"><li><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 44 16 16h32l8 28z" fill="#bfdbfe"/><rect x="36" y="20" width="12" height="9" rx="2" fill="#2f80ed"/><path d="M39 23h6M39 26h4" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><rect x="6" y="44" width="52" height="6" rx="3" fill="#94a3b8"/></svg><span>VEP Malaysia dan tag RFID</span></li><li><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="16" width="48" height="32" rx="6" fill="#2563eb"/><rect x="14" y="24" width="12" height="9" rx="2" fill="#fcd34d"/><path d="M14 40h20" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/><path d="M44 30a6 6 0 0 1 0 8M48 27a10 10 0 0 1 0 14" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg><span>Touch &#x27;n Go cukup baki</span></li><li><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M16 8h24l10 10v38H16z" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/><path d="M22 22h18M22 29h22M22 36h14" stroke="#94a3b8" stroke-width="2.6" stroke-linecap="round"/><circle cx="44" cy="46" r="11" fill="#22c55e"/><path d="M39 46l4 4 7-8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Tiada saman tertunggak</span></li><li><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="16" width="48" height="32" rx="6" fill="#0f766e"/><rect x="14" y="24" width="12" height="9" rx="2" fill="#fcd34d"/><circle cx="44" cy="38" r="5" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M14 40h16" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/></svg><span>Kad Autopass (kereta Malaysia)</span></li></ul>
 <ol>
 <li>Pasport, dan dokumen kenderaan di dalam kereta.</li>
 <li>Meter minyak melebihi ¾ (kereta Singapura yang keluar dari Singapura).</li>
@@ -130,6 +157,7 @@ header .wrap{display:flex;align-items:center;gap:10px}
 </main>
 <footer class="wrap"><nav aria-label="Panduan"><a href="/ms/best-time-to-cross">Masa terbaik melintas</a><a href="/ms/sg-jb-bus-guide">SG ⇄ JB dengan bas</a><a href="/ms/driving-checklist" aria-current="page">Senarai semak memandu</a><a href="/ms/rts-link-guide">Panduan RTS Link</a><a href="/">Masa menunggu langsung</a></nav>
 <p>JalanLah dibina oleh komuniti, untuk komuniti. Ia tidak dikendalikan oleh ICA, JPJ atau mana-mana agensi kerajaan.</p></footer>
+<script>document.getElementById("jlBack").addEventListener("click",function(e){try{var r=document.referrer?new URL(document.referrer):null;if(r&&r.origin===location.origin&&(r.pathname==="/"||r.pathname==="/index.html")&&history.length>1){e.preventDefault();history.back()}}catch(x){}});</script>
 <script>document.querySelector(".lsw").addEventListener("click",function(e){var a=e.target.closest("a");if(a)try{localStorage.setItem("cw_lang",JSON.stringify(a.dataset.l))}catch(x){}});</script>
 </body>
 </html>
