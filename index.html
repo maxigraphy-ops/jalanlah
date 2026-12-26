@@ -431,6 +431,24 @@ footer p.mut[data-i="foot"]{text-align:center;white-space:pre-line;font-size:12.
 footer .ab-row .ab-i{width:38px;flex:none;display:flex;align-items:center;justify-content:center;font-size:18px}
 footer .ab-i svg,footer .tour-again svg{display:block;overflow:visible}
 footer .tour-again{gap:6px;padding-left:10px}
+.wxbg.s-fair .b-sky{background:radial-gradient(circle at 100% 0,light-dark(rgba(255,206,92,.55),rgba(255,196,80,.16)) 0,transparent 280px),linear-gradient(180deg,light-dark(#e2f1ec,#25302a) 0,light-dark(#e9f4ee,#1d2722) 170px,transparent 320px)}
+.wxbg.s-cloudy .b-sky{background:linear-gradient(180deg,light-dark(#d8e8f5,#26303b) 0,light-dark(#e3edf3,#1f262e) 170px,transparent 320px)}
+.wxbg.s-rain .b-sky{background:linear-gradient(180deg,light-dark(#cbd8e6,#1c2633) 0,light-dark(#d9e3ec,#1a212a) 170px,light-dark(rgba(214,224,234,.55),rgba(24,30,38,.6)) 320px,light-dark(rgba(214,224,234,.3),rgba(24,30,38,.4)) 100%)}
+.wxbg.s-thunder .b-sky{background:linear-gradient(180deg,light-dark(#b3c1d3,#131a24) 0,light-dark(#ccd6e2,#161c25) 170px,light-dark(rgba(200,210,222,.6),rgba(20,25,32,.65)) 320px,light-dark(rgba(200,210,222,.35),rgba(20,25,32,.45)) 100%)}
+.wxbg.s-cloudy .b-cl{opacity:.75}
+/* weather bar: a small live sky behind the text */
+.wx summary{position:relative;overflow:hidden;min-height:56px;border-radius:12px}
+.wx details[open]>summary{border-radius:12px 12px 0 0}
+.wx-sc{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block}
+.wx summary>:not(canvas){position:relative;z-index:1}
+.wx[data-sc] .wx-w,.wx[data-sc] .wx-fx{text-shadow:0 0 6px light-dark(rgba(255,255,255,.95),rgba(0,0,0,.8)),0 0 2px light-dark(#fff,#000)}
+.wx.warn summary::after{content:"";position:absolute;inset:0;z-index:0;background:color-mix(in srgb,var(--amb) 12%,transparent);pointer-events:none}
+/* header sky: puffy clouds you can actually see, like the sample */
+.b-cl{width:220px;height:110px;border-radius:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 110'%3E%3Cg fill='%23fff'%3E%3Ccircle cx='62' cy='66' r='30'/%3E%3Ccircle cx='100' cy='48' r='38'/%3E%3Ccircle cx='146' cy='60' r='32'/%3E%3Ccircle cx='178' cy='76' r='22'/%3E%3Crect x='34' y='66' width='160' height='32' rx='16'/%3E%3C/g%3E%3Cpath d='M40 92h150' stroke='%23dfe7ef' stroke-width='10' stroke-linecap='round' opacity='.7'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 6px 10px light-dark(rgba(90,110,140,.18),rgba(0,0,0,.35)))}
+.b-cl.c1{top:28px}.b-cl.c2{top:118px}.b-cl.c3{top:236px}
+.wxbg.s-rain .b-cl,.wxbg.s-thunder .b-cl{filter:drop-shadow(0 6px 10px rgba(60,80,110,.22)) brightness(.94)}
+.wxbg.s-cloudy .b-cl,.wxbg.s-rain .b-cl,.wxbg.s-thunder .b-cl{opacity:.95}
+@media (prefers-color-scheme:dark){.b-cl,.wxbg.s-rain .b-cl,.wxbg.s-thunder .b-cl{filter:brightness(.32) saturate(.6)}.wxbg.s-cloudy .b-cl,.wxbg.s-rain .b-cl,.wxbg.s-thunder .b-cl{opacity:.8}}
 </style>
 <div class="scrim" id="jamScrim" hidden>
   <div class="sheet chk jam-s" role="dialog" aria-modal="true" aria-labelledby="jamT">
@@ -1661,6 +1679,40 @@ Object.assign(T.ms,{bdgT:"Lencana & statistik saya",a15:"Tekan \"Lencana & stati
 Object.assign(V2.en,{stEmpty:"Your stats appear here after your first timed crossing. Tap \"I'm in the queue\" when you join the queue to start."});
 Object.assign(V2.zh,{stEmpty:"第一次计时过关后，你的统计会显示在这里。加入排队时点「我在排队」开始计时。"});
 Object.assign(V2.ms,{stEmpty:"Statistik anda akan muncul di sini selepas lintasan pertama yang anda rekod. Tekan \"Saya sedang beratur\" bila anda mula beratur."});
+// ===== Weather bar scene: a small live sky inside the weather bar (rain + splashes, clouds, sun, moon + stars, storm flashes, haze) =====
+const WXS=(()=>{let cv,cx,sc="",raf=0,last=0,W=0,H=0,drops=[],spl=[],cl=[],stars=[],flash=0,nextFl=0,bolt=null,vis=true,io=null;
+  const RM=matchMedia("(prefers-reduced-motion: reduce)"),DK=matchMedia("(prefers-color-scheme: dark)");
+  const SKY={fair:[["#ffe9a8","#fff6dc"],["#3a3220","#25231d"]],night:[["#dcd6f7","#efecfb"],["#1b2142","#181b2a"]],cloudy:[["#d8e8f5","#edf3f8"],["#26303b","#1e252d"]],
+    rain:[["#c4d3e4","#e2eaf2"],["#1b2634","#172029"]],thunder:[["#a9b8cc","#d2dbe6"],["#121925","#161c25"]],haze:[["#eedfc2","#f7efe0"],["#2f2a20","#24221d"]]};
+  function size(){if(!cv)return;const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;if(!W||!H)return;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)}
+  function cloud(x,y,s,c){cx.fillStyle=c;cx.beginPath();cx.arc(x,y,9*s,0,7);cx.arc(x+10*s,y-5*s,11*s,0,7);cx.arc(x+22*s,y,9*s,0,7);cx.ellipse(x+11*s,y+3*s,18*s,6*s,0,0,7);cx.fill()}
+  function seed(){const n=sc==="thunder"?70:sc==="rain"?46:0;drops=Array.from({length:n},()=>({x:Math.random()*(W+40),y:Math.random()*H,l:6+Math.random()*9,v:3.2+Math.random()*2.6,a:.28+Math.random()*.32}));spl=[];
+    cl=sc==="cloudy"?[{x:W*.55,y:H*.38,s:1.05,v:.10},{x:W*.82,y:H*.62,s:.8,v:.16},{x:W*.25,y:H*.7,s:.7,v:.13},{x:W*1.05,y:H*.3,s:.9,v:.11}]
+      :sc==="fair"?[{x:W*.62,y:H*.66,s:.7,v:.12}]:sc==="rain"||sc==="thunder"?[{x:W-92,y:10,s:1.15,v:0},{x:W-58,y:6,s:1.3,v:0},{x:W*.48,y:4,s:.95,v:0}]
+      :sc==="haze"?[{x:W*.3,y:H*.5,s:1.6,v:.08},{x:W*.75,y:H*.35,s:1.4,v:.06}]:[];
+    stars=sc==="night"?Array.from({length:14},()=>({x:W*.35+Math.random()*W*.6,y:4+Math.random()*(H-10),p:Math.random()*6,r:.6+Math.random()*.9})):[];nextFl=performance.now()+2500}
+  function draw(dt,t){if(!W)return;const dk=DK.matches,g=cx.createLinearGradient(0,0,0,H),c=(SKY[sc]||SKY.fair)[dk?1:0];g.addColorStop(0,c[0]);g.addColorStop(1,c[1]);cx.fillStyle=g;cx.fillRect(0,0,W,H);
+    if(sc==="fair"||sc==="haze"){const sx=W-58,sy=H*.45,a=sc==="haze"?.45:1,rg=cx.createRadialGradient(sx,sy,4,sx,sy,40);rg.addColorStop(0,`rgba(255,207,51,${.55*a})`);rg.addColorStop(1,"rgba(255,207,51,0)");cx.fillStyle=rg;cx.fillRect(sx-44,sy-44,88,88);
+      cx.save();cx.translate(sx,sy);cx.rotate(t/4000);cx.strokeStyle=`rgba(255,180,20,${.75*a})`;cx.lineWidth=2.2;cx.lineCap="round";for(let i=0;i<8;i++){cx.rotate(Math.PI/4);cx.beginPath();cx.moveTo(14,0);cx.lineTo(19,0);cx.stroke()}cx.restore();
+      cx.fillStyle=`rgba(255,204,40,${a})`;cx.beginPath();cx.arc(sx,sy,10,0,7);cx.fill()}
+    if(sc==="night"){for(const s of stars){cx.fillStyle=dk?`rgba(255,255,255,${.45+.45*Math.sin(t/700+s.p)})`:`rgba(120,105,210,${.35+.4*Math.sin(t/700+s.p)})`;cx.beginPath();cx.arc(s.x,s.y,s.r,0,7);cx.fill()}
+      const mx=W-56,my=H*.45;cx.fillStyle=dk?"#f3edcf":"#8f84d6";cx.beginPath();cx.arc(mx,my,10,0,7);cx.fill();cx.fillStyle=g;cx.beginPath();cx.arc(mx+5,my-4,9,0,7);cx.fill()}
+    const cc=sc==="rain"||sc==="thunder"?(dk?"rgba(120,132,150,.9)":"rgba(132,148,170,.85)"):sc==="haze"?(dk?"rgba(150,135,110,.18)":"rgba(230,205,160,.45)"):(dk?"rgba(170,180,195,.55)":"rgba(255,255,255,.95)");
+    for(const k of cl){k.x+=k.v*dt;if(k.x>W+10)k.x=-50*k.s;cloud(k.x,k.y,k.s,cc)}
+    if(drops.length){const rgb=dk?"190,210,240":"37,99,235",wind=sc==="thunder"?-.45:-.28;cx.lineCap="round";cx.lineWidth=1.3;
+      for(const d of drops){d.y+=d.v*dt;d.x+=d.v*dt*wind;if(d.y>H){if(!RM.matches&&Math.random()<.55)spl.push({x:d.x,t0:t});d.y=-d.l-Math.random()*8;d.x=Math.random()*(W+40)}
+        cx.strokeStyle=`rgba(${rgb},${d.a})`;cx.beginPath();cx.moveTo(d.x,d.y);cx.lineTo(d.x-wind*d.l,d.y-d.l);cx.stroke()}
+      spl=spl.filter(p=>t-p.t0<420);for(const p of spl){const a=(t-p.t0)/420,rx=1.5+a*7;cx.strokeStyle=`rgba(${rgb},${(1-a)*.6})`;cx.lineWidth=1.1;cx.beginPath();cx.ellipse(p.x,H-1.5,rx,rx*.35,0,Math.PI,2*Math.PI);cx.stroke()}}
+    if(sc==="thunder"&&!RM.matches){if(t>nextFl){flash=1;nextFl=t+5000+Math.random()*5000;let x=W-70+Math.random()*30,y=14;bolt=[[x,y]];while(y<H){y+=5+Math.random()*7;x+=(Math.random()-.5)*12;bolt.push([x,y])}}
+      if(flash>0){cx.fillStyle=`rgba(255,253,235,${flash*.55})`;cx.fillRect(0,0,W,H);if(bolt&&flash>.4){cx.strokeStyle=`rgba(255,255,255,${flash})`;cx.lineWidth=2;cx.beginPath();cx.moveTo(bolt[0][0],bolt[0][1]);for(const q of bolt)cx.lineTo(q[0],q[1]);cx.stroke()}
+        flash=Math.max(0,flash-.06*dt)}}}
+  function loop(){raf=requestAnimationFrame(loop);if(!vis||document.hidden)return;const t=performance.now();if(t-last<32)return;const dt=last?Math.min((t-last)/16.7,3):1;last=t;draw(dt,t)}
+  function attach(box,scene){const c=box&&box.querySelector(".wx-sc");if(!c)return;const fresh=c!==cv;cv=c;cx=cv.getContext("2d");
+    box.dataset.sc=scene||"";if(fresh||scene!==sc){sc=scene||"";cancelAnimationFrame(raf);raf=0;last=0;size();seed();
+      if(io)io.disconnect();if("IntersectionObserver" in window){io=new IntersectionObserver(e=>{vis=e[0].isIntersecting});io.observe(cv)}
+      if(!sc){cx.clearRect(0,0,W,H);return}if(RM.matches)draw(1,performance.now());else raf=requestAnimationFrame(loop)}}
+  addEventListener("resize",()=>{if(cv){size();seed();if(RM.matches&&sc)draw(1,performance.now())}});
+  return{attach}})();
 function cpMeta(s,cp){const L=lvlOf(cp,s.mins),lv=`<span class="lvp ${L}">${t("c"+L)}</span>`;
   if(s.est)return `${lv}<span class="est">${s.src==="lw"?t("lwTag"):t("est")}</span>${s.last?`<br>${t("lastRep")(s.last.mins,ago(s.last.at))}`:""}`;
   return `${lv}${t("reps")(s.n)}${s.v?" · "+t("ver")(s.v):""} · <span class="trend ${s.tr>0?"up":s.tr<0?"down":""}">${s.tr>0?t("up"):s.tr<0?t("down"):t("flat")}</span><br>${t("latest")(ago(s.lastAt))}`}
@@ -2415,11 +2467,11 @@ async function fxLoad(){
 function fxDate(d){try{return new Date(d+"T00:00:00").toLocaleDateString(S.lang==="zh"?"zh-CN":S.lang==="ms"?"ms-MY":"en-SG",{day:"numeric",month:"short"})}catch(e){return d}}
 
 /* Realistic rain + lightning, drawn on a canvas behind the cards. ~30 fps, pauses when the tab is hidden. */
-const RAIN=(()=>{let cv,cx,drops=[],mode="",raf=0,last=0,W=0,H=0,next=0,strike=null;
+const RAIN=(()=>{let cv,cx,drops=[],mode="",raf=0,last=0,W=0,H=0,next=0,strike=null,spl=[],card=null,cardAt=0;
   const RM=matchMedia("(prefers-reduced-motion: reduce)"),DK=matchMedia("(prefers-color-scheme: dark)");
   function size(){if(!cv)return;const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)}
   function drop(init){const z=Math.random()**1.6;return{x:Math.random()*(W+240)-40,y:init?Math.random()*H:-20-Math.random()*H*.4,z,
-    len:10+z*38,sp:13+z*20,a:(DK.matches?.08:.14)+z*(DK.matches?.32:.46),w:.6+z*1.3}}
+    len:10+z*38,sp:13+z*20,a:(DK.matches?.1:.2)+z*(DK.matches?.36:.5),w:.7+z*1.4}}
   function bolt(){const pts=[],br=[];let x=W*(.25+Math.random()*.55),y=-10;const end=H*(.32+Math.random()*.25);pts.push([x,y]);
     while(y<end){y+=8+Math.random()*16;x+=(Math.random()-.5)*26;pts.push([x,y]);
       if(Math.random()<.13&&y<end*.8){const b=[[x,y]];let bx=x,by=y,dir=Math.random()<.5?-1:1;for(let k=0;k<4+Math.random()*6;k++){by+=6+Math.random()*12;bx+=dir*(4+Math.random()*14);b.push([bx,by])}br.push(b)}}
@@ -2428,11 +2480,16 @@ const RAIN=(()=>{let cv,cx,drops=[],mode="",raf=0,last=0,W=0,H=0,next=0,strike=n
   function env(ms){return ms<70?1:ms<140?.25:ms<240?.85:ms<520?.85*(1-(ms-240)/280):0}
   function path(p){cx.beginPath();cx.moveTo(p[0][0],p[0][1]);for(const q of p)cx.lineTo(q[0],q[1]);cx.stroke()}
   function draw(dt,t){cx.clearRect(0,0,W,H);const storm=mode==="thunder",wind=storm?-.32:-.16,dk=DK.matches;
-    const rgb=dk?"205,218,238":"70,92,128";cx.lineCap="round";
+    const rgb=dk?"205,218,238":"37,99,235";cx.lineCap="round";
     for(const d of drops){if(dt){d.y+=d.sp*dt*(storm?1.3:1);d.x+=d.sp*dt*(storm?1.3:1)*wind;if(d.y-d.len>H||d.x<-60)Object.assign(d,drop(false))}
       const n=Math.hypot(wind,1),tx=d.x-wind/n*d.len,ty=d.y-1/n*d.len,g=cx.createLinearGradient(tx,ty,d.x,d.y);
       g.addColorStop(0,`rgba(${rgb},0)`);g.addColorStop(1,`rgba(${rgb},${d.a*(storm?1.15:1)})`);
       cx.strokeStyle=g;cx.lineWidth=d.w;cx.beginPath();cx.moveTo(tx,ty);cx.lineTo(d.x,d.y);cx.stroke()}
+    if(!RM.matches){if(t-cardAt>250){cardAt=t;const c=document.querySelector("#cps .cp")||document.querySelector(".cp"),r=c&&c.getBoundingClientRect();card=r&&r.width>120&&r.top>-4&&r.top<H?{l:r.left+30,w:r.width-60,y:r.top}:null}
+      if(card&&dt&&Math.random()<(storm?.5:.28)*dt)spl.push({x:card.l+Math.random()*card.w,t0:t,s:.7+Math.random()*.6});
+      spl=spl.filter(p=>t-p.t0<480);if(card)for(const p of spl){const a=(t-p.t0)/480,rx=(2+a*12)*p.s,o=(1-a)*(dk?.55:.7);
+        cx.strokeStyle=`rgba(${rgb},${o})`;cx.lineWidth=1.4;cx.beginPath();cx.ellipse(p.x,card.y,rx,rx*.32,0,Math.PI,2*Math.PI);cx.stroke();
+        const h=Math.sin(a*Math.PI)*6*p.s;cx.fillStyle=`rgba(${rgb},${o})`;cx.beginPath();cx.arc(p.x-rx*.7,card.y-h,1,0,7);cx.arc(p.x+rx*.7,card.y-h*.8,.9,0,7);cx.fill()}}
     const glow=document.querySelector(".b-glow"),fl=document.querySelector(".wxflash");let e=0;
     if(storm&&!RM.matches){if(!strike&&t>=next){strike=bolt();if(glow)glow.style.setProperty("--gx",strike.gx+"%")}
       if(strike){const ms=t-strike.t0;e=env(ms);if(ms>600){strike=null;next=t+12000+Math.random()*8000}
@@ -2468,7 +2525,8 @@ function renderWx(){
   const line=`<span class="wx-w">${(bike?t("wxRide"):"")+wtxt}</span>${typeof fxShortV2==="function"?fxShortV2(fx):""}`;
   const row=(k)=>w&&w[k]?`<li><span>${P[k]}</span><span>${WX_ICON[w[k].cat]} ${C[w[k].cat]}${w[k].prob!=null&&(k==="jb"||k==="gp")?` · ${t("wxProb")(w[k].prob)}`:""}</span></li>`:"";
   const open=box.querySelector("details")?.open;
-  box.innerHTML=`<details${open?" open":""}><summary aria-label="${t("wxMore")}">${line}<span class="wx-more">›</span></summary>${wxBody(w,fx,P,C)}</details>`;
+  box.innerHTML=`<details${open?" open":""}><summary aria-label="${t("wxMore")}"><canvas class="wx-sc" aria-hidden="true"></canvas>${line}<span class="wx-more">›</span></summary>${wxBody(w,fx,P,C)}</details>`;
+  if(typeof WXS!=="undefined")WXS.attach(box,w?wxScene(w):"");
 }
 setInterval(()=>{if(!document.hidden)wxLoad()},5*60e3);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){wxLoad();fxLoad()}});
