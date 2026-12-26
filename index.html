@@ -3,8 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>JalanLah</title>
-<meta name="claude:search" content="JalanLah is a live checkpoint clearance tracker for crossing between Singapore and Johor Bahru via Woodlands Causeway or Tuas Second Link. Travellers see at a glance which checkpoint is faster right now by car, motorbike or bus, and tap a sticky timer button when they join and clear the queue to share their real clearance time. Works in English, Chinese and Malay, like a crowdsourced Waze for border queues.">
+<title>JalanLah · Live Woodlands &amp; Tuas CIQ waiting times (SG ⇄ JB)</title>
+<meta name="description" content="Which checkpoint is faster right now? Live Woodlands &amp; Tuas CIQ queue times by car, bus or bike, timed by real commuters, plus live LTA cameras and JB money changer rates. Free, no ads, in English, 中文 and Bahasa Melayu.">
+<meta name="keywords" content="Woodlands CIQ jam, Tuas CIQ queue, Woodlands Causeway jam, Tuas Second Link traffic, Singapore JB checkpoint, causeway waiting time, CIQ queue, BSI, JB traffic now, 新柔长堤, 兀兰关卡, 大士第二通道, kesesakan tambak Johor">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="JalanLah">
+<meta property="og:url" content="https://jalanlah.my/">
+<meta property="og:title" content="JalanLah · Live Woodlands &amp; Tuas CIQ waiting times (SG ⇄ JB)">
+<meta property="og:description" content="Which checkpoint is faster right now? Live Woodlands &amp; Tuas CIQ queue times by car, bus or bike, timed by real commuters, plus live LTA cameras and JB money changer rates.">
+<meta property="og:image" content="https://jalanlah.my/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="JalanLah: live Woodlands and Tuas CIQ waiting times">
+<meta property="og:locale" content="en_SG">
+<meta property="og:locale:alternate" content="zh_SG">
+<meta property="og:locale:alternate" content="ms_MY">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="JalanLah · Live Woodlands &amp; Tuas CIQ waiting times (SG ⇄ JB)">
+<meta name="twitter:description" content="Which checkpoint is faster right now? Live Woodlands &amp; Tuas CIQ queue times by car, bus or bike, plus live LTA cameras and JB money changer rates.">
+<meta name="twitter:image" content="https://jalanlah.my/og-image.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"JalanLah","url":"https://jalanlah.my/","applicationCategory":"TravelApplication","operatingSystem":"Any (web browser)","inLanguage":["en","zh","ms"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"SGD"},"description":"Live Woodlands and Tuas CIQ queue times (Singapore ⇄ Johor Bahru) by car, bus or bike, timed by real commuters, plus live LTA cameras and JB money changer rates.","image":"https://jalanlah.my/og-image.jpg"}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2215%22%20fill%3D%22%23ffc400%22/%3E%3Crect%20x%3D%2220%22%20y%3D%225%22%20width%3D%2224%22%20height%3D%2254%22%20rx%3D%2212%22%20fill%3D%22%23141414%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2217%22%20r%3D%226.5%22%20fill%3D%22%235a2320%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%226.5%22%20fill%3D%22%235a4a1c%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2246%22%20r%3D%227.5%22%20fill%3D%22%2300e05a%22/%3E%3Ccircle%20cx%3D%2229.5%22%20cy%3D%2243.5%22%20r%3D%222.2%22%20fill%3D%22%23fff%22%20opacity%3D%22.55%22/%3E%3C/svg%3E">
 <link rel="canonical" href="https://jalanlah.my/">
 <link rel="manifest" href="manifest.webmanifest">
@@ -286,7 +305,7 @@ footer li{margin-bottom:6px}
 .toast{position:fixed;left:16px;right:16px;bottom:96px;max-width:560px;margin:0 auto;background:#161616;color:#fff;padding:12px 16px;border-radius:14px;font-size:15px;z-index:6;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 </style>
 <div class="dock">
-  <div class="in" id="dIdle"><button class="cta" id="openSheet" data-i="cta">⏱ I'm in the queue</button></div>
+  <div class="in" id="dIdle"><button class="cta" id="openSheet" data-i="cta">⏱ I'm in the queue</button><button class="cta2" id="qlOpen" type="button"><span aria-hidden="true">✅</span><span id="qlBtnT">Just crossed?</span></button></div>
   <div class="in" id="dRun" hidden>
     <div class="clock"><span id="clock">00:00</span><small id="runAt"></small></div>
     <button class="ok" id="boardBtn" data-i="board" hidden>🚌 On the bus</button>
@@ -430,7 +449,7 @@ const T={
 en:{sg2my:"SG → JB",my2sg:"JB → SG",car:"Car",bike:"Bike",bus:"Bus",wd:"Woodlands",tu:"Tuas",wdF:"Woodlands Causeway",tuF:"Tuas Second Link",
 go:n=>`Go ${n}`,same:"Both about the same",why:a=>`${a} min faster right now`,whySame:"Pick the nearer one",
 min:"min",est:"estimate",reps:n=>`${n} report${n==1?"":"s"}`,ver:n=>`${n} verified`,up:"▲ worse",down:"▼ easing",flat:"steady",best:"Best now",
-comm:n=>`Built by the community, for the community · <b>${n}</b> crossing${n==1?"":"s"} timed today`,
+comm0:"Built by the community, for the community",comm:n=>`Built by the community, for the community · <b>${n}</b> crossing${n==1?"":"s"} timed today`,
 tH:"Next 12 hours",tC:"Cameras",tR:"RTS Link",hLeg:"Woodlands · green calm · red peak · sample pattern for now",
 camFb:"Couldn't load the live cameras just now.",camLoading:"Loading live cameras…",retry:"Try again",camLink:"Open LTA cameras ↗",
 rts:"Woodlands North ⇄ Bukit Chagar, expected Feb 2027. JalanLah will compare it too.",
@@ -448,7 +467,7 @@ limit:"You've logged enough crossings today. Thanks!",cool:"You just logged one.
 zh:{sg2my:"新 → 柔",my2sg:"柔 → 新",car:"汽车",bike:"摩托",bus:"巴士",wd:"兀兰",tu:"大士",wdF:"兀兰长堤",tuF:"大士第二通道",
 go:n=>`走${n}`,same:"两边差不多",why:a=>`现在快 ${a} 分钟`,whySame:"走近的那个",
 min:"分钟",est:"估算",reps:n=>`${n} 条回报`,ver:n=>`${n} 条已验证`,up:"▲ 变塞",down:"▼ 缓解",flat:"稳定",best:"现在最快",
-comm:n=>`来自大家，服务大家 · 今天已有 <b>${n}</b> 次过关计时`,
+comm0:"来自大家，服务大家",comm:n=>`来自大家，服务大家 · 今天已有 <b>${n}</b> 次过关计时`,
 tH:"未来12小时",tC:"实时镜头",tR:"RTS 地铁",hLeg:"兀兰 · 绿色顺 · 红色高峰 · 目前为示例规律",
 camFb:"暂时无法加载实时镜头。",camLoading:"正在加载实时镜头…",retry:"再试一次",camLink:"打开 LTA 镜头 ↗",
 rts:"兀兰北 ⇄ 武吉查卡，预计 2027 年 2 月通车。JalanLah 届时也会比较。",
@@ -466,7 +485,7 @@ limit:"你今天已经记录够多了，谢谢！",cool:"你刚记录过，请�
 ms:{sg2my:"SG → JB",my2sg:"JB → SG",car:"Kereta",bike:"Motor",bus:"Bas",wd:"Woodlands",tu:"Tuas",wdF:"Tambak Johor (Woodlands)",tuF:"Laluan Kedua Tuas",
 go:n=>`Ikut ${n}`,same:"Lebih kurang sama",why:a=>`${a} min lebih cepat sekarang`,whySame:"Pilih yang lebih dekat",
 min:"min",est:"anggaran",reps:n=>`${n} laporan`,ver:n=>`${n} disahkan`,up:"▲ makin teruk",down:"▼ lega",flat:"stabil",best:"Terbaik",
-comm:n=>`Dibina oleh komuniti, untuk komuniti · <b>${n}</b> lintasan direkod hari ini`,
+comm0:"Dibina oleh komuniti, untuk komuniti",comm:n=>`Dibina oleh komuniti, untuk komuniti · <b>${n}</b> lintasan direkod hari ini`,
 tH:"12 jam lagi",tC:"Kamera",tR:"RTS Link",hLeg:"Woodlands · hijau lancar · merah puncak · corak contoh buat masa ini",
 camFb:"Kamera langsung tidak dapat dimuatkan sekarang.",camLoading:"Memuatkan kamera langsung…",retry:"Cuba lagi",camLink:"Buka kamera LTA ↗",
 rts:"Woodlands North ⇄ Bukit Chagar, dijangka Feb 2027. JalanLah akan bandingkan juga.",
@@ -603,7 +622,7 @@ function base(cp,dir,mode,h,dow){
 }
 const med=a=>{if(!a.length)return null;const s=[...a].sort((x,y)=>x-y),i=s.length>>1;return s.length%2?s[i]:Math.round((s[i-1]+s[i])/2)};
 // Trust weights: timed + location-checked = 1, timed only = 0.6, typed-in = 0.4
-const weight=x=>x.src==="timer"?(x.geo==="ok"?1:.6):.4;
+const weight=x=>x.src==="timer"?(x.geo==="ok"?1:.6):(x.geo==="ok"?.7:.4);
 function wmed(r){if(!r.length)return null;const s=[...r].sort((a,b)=>a.mins-b.mins),tot=s.reduce((a,x)=>a+weight(x),0);let c=0;for(const x of s){c+=weight(x);if(c>=tot/2)return x.mins}return s[s.length-1].mins}
 // One report per device, outliers dropped, verified-only once there are 3+
 function pool(r){
@@ -691,7 +710,7 @@ function holNote(d){const ht=HT[S.lang]||HT.en,li={en:1,zh:2,ms:3}[S.lang]||1;
 function renderNotes(){const el=$("notes");if(!el)return;const hid=store.get("cw_nd",{}),out=[];const n=holNote(sgDate());
   if(n&&!hid[n.id])out.push(`<div class="note n-day"><span class="n-ic n-lp" aria-hidden="true">${n.k?lampuFest(n.k,52):n.i}</span><div class="n-tx"><b>${n.t}</b><span>${n.x}</span></div><button class="n-x" data-nx="${n.id}" aria-label="${v2("close")}">✕</button></div>`);
   const app=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
-  if(!app&&!hid.hs)out.push(`<div class="note n-hs"><span class="n-ic" aria-hidden="true">${lampu("g",34)}</span><div class="n-tx"><b>${v2("hsT")}</b><span id="hsTx">${v2("hsS")}</span></div><button class="n-b" id="hsB">${v2("hsB")}</button><button class="n-x" data-nx="hs" aria-label="${v2("close")}">✕</button></div>`);
+  if(!app&&!hid.hs&&hsReady()&&!out.length)out.push(`<div class="note n-hs"><span class="n-ic" aria-hidden="true">${lampu("g",34)}</span><div class="n-tx"><b>${v2("hsT")}</b><span id="hsTx">${v2("hsS")}</span></div><button class="n-b" id="hsB">${v2("hsB")}</button><button class="n-x" data-nx="hs" aria-label="${v2("close")}">✕</button></div>`);
   el.innerHTML=out.join("")}
 document.addEventListener("click",e=>{const x=e.target.closest("[data-nx]");if(x){const h=store.get("cw_nd",{});h[x.dataset.nx]=1;store.set("cw_nd",h);renderNotes();return}
   if(e.target.closest("#hsB")){const t2=$("hsTx");if(t2)t2.textContent=v2("hsHow");e.target.closest("#hsB").remove()}});
@@ -716,18 +735,18 @@ function trail(cp){const now=Date.now(),r=S.reports.filter(x=>x.cp===cp&&x.dir==
   return `<div class="trail" aria-label="${r.length}"><div class="tr-line">${r.map(x=>`<i class="tr-d ${lvlOf(cp,x.mins)}" style="left:${(100-(now-x.at)/(90*60e3)*100).toFixed(1)}%" title="${x.mins} ${t("min")}"></i>`).join("")}</div><div class="tr-lab"><span>${v2("ago90")}</span><span>${v2("now")}</span></div></div>`}
 const NAVQ={sg2my:{woodlands:"Woodlands Checkpoint",tuas:"Tuas Checkpoint"},my2sg:{woodlands:"Bangunan Sultan Iskandar CIQ",tuas:"Kompleks Sultan Abu Bakar CIQ"}};
 function cardV2(id,name,s,isBest,bus){const L=s.src==="hol"?"r":s.src==="tt"?ttLvl(s):lvlOf(id,s.mins);
-  const meta=s.src==="hol"?`${bus?t("afterBoard")+" · ":""}${v2("hol")} <span class="tt-src">${v2("holSrc")}</span>`:s.src==="tt"?`${s.q?v2("rq")(s.road,s.q[0],s.q[1],s.qHol):v2("tt")} <span class="tt-src">${v2("ttSrc")}</span>`:
+  const meta=s.src==="hol"?`${bus?t("afterBoard")+" · ":""}${v2("hol")} <span class="tt-src">${v2("holSrc")}</span>`:s.src==="tt"?`${s.q?v2("rq")(s.road,s.q[0],s.q[1],s.qHol):v2("tt")}${s.incBuf?v2("incBuf")(s.incBuf,incName(s.incTy)):""} <span class="tt-src">${v2("ttSrc")}</span>`:
     s.est?`${bus?t("afterBoard")+" · ":""}${s.clr?`<b>${v2("clrBus")}</b> `:""}<span class="est">${s.src==="lw"?t("lwTag"):t("est")}</span>`:
     `${bus?t("afterBoard")+" · ":""}${t("reps")(s.n)}${s.v?`, ${v2("vfy")(s.v)}`:""} · ${t("latest")(ago(s.lastAt))}`;
   const tr=s.tr>0?`<span class="trend up">${t("up")}</span>`:s.tr<0?`<span class="trend down">${t("down")}</span>`:"";
   const nav=`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(NAVQ[S.dir][id])}&travelmode=driving`;
   const open=S.cpOpen===id&&!$("cpScrim").hidden;
   return `<div class="cp${isBest?" best":""}${open?" open":""}" data-cp="${id}" role="button" tabindex="0" aria-expanded="${open}">`+
-   `<div class="cp-top"><div class="chips"><span class="chip c-cp">${name}</span>${isBest?`<span class="chip c-best">${t("best")}</span>`:""}</div>`+
-   `<button type="button" class="ic-btn" data-cam="1" aria-label="${v2("cams")}">📷</button></div>`+
+   `<div class="cp-top"><div class="chips"><span class="chip c-cp">${name}</span>${isBest?`<span class="chip c-best">${fasterTx(id,s)}</span>`:""}</div>`+
+   `<button type="button" class="ic-btn" data-cam="1" aria-label="${v2("cams")}"><span aria-hidden="true">📷</span><span class="cam-l">${v2("camL")}</span></button></div>`+
    `<div class="cp-main"><div class="cp-n"><div class="num">${valHtml(s)}</div>`+
    `<div class="cp-lv"><span class="lvp ${L}">${t("c"+L)}</span>${tr}</div></div>${lampu(L,58)}</div>`+
-   `${s.est?"":trail(id)}<div class="meta">${meta}</div>`+
+   `${s.est?"":trail(id)}<div class="meta">${meta}</div>${incHtml(id)}`+
    `<div class="cp-foot"><span class="more-l">${v2("det")} <span class="chev" aria-hidden="true">▾</span></span>${bus?"":`<a class="nav-l" href="${nav}" target="_blank" rel="noopener">🧭 ${v2("nav")}</a>`}</div></div>`}
 function otherDirStrip(){const od=S.dir==="sg2my"?"my2sg":"sg2my",keep=S.dir;S.dir=od;const a=stat("woodlands"),b=stat("tuas");S.dir=keep;
   const one=(nm,x,cp)=>`<span class="od-i"><span class="od-n"><i class="od-d ${x.src==="hol"?"r":x.L||lvlOf(cp,x.mins)}"></i>${nm}</span><span><b>${valHtml(x,1).replace(/<small>/,"</b><small>")}</span></span>`;
@@ -735,13 +754,17 @@ function otherDirStrip(){const od=S.dir==="sg2my"?"my2sg":"sg2my",keep=S.dir;S.d
 // TomTom road times (saved every 10 min by the server, every 30 min overnight). Used only when a checkpoint has fewer than 2 live reports.
 S.road={};
 async function loadRoad(){if(!SUPA_ON)return;try{const since=new Date(Date.now()-40*60e3).toISOString();
-  const r=await fetch(SUPA.url+"/rest/v1/road_now?select=route,at,travel_s,delay_s&at=gte."+encodeURIComponent(since)+"&order=at.desc&limit=12",{headers:{apikey:SUPA.key}});
+  const H={headers:{apikey:SUPA.key}},[r,ri]=await Promise.all([fetch(SUPA.url+"/rest/v1/road_now?select=route,at,travel_s,delay_s&ok=eq.true&at=gte."+encodeURIComponent(since)+"&order=at.desc&limit=12",H),
+    fetch(SUPA.url+"/rest/v1/road_inc?select=cp,dir,type,msg,first_at,last_at&last_at=gte."+encodeURIComponent(new Date(Date.now()-25*60e3).toISOString())+"&order=first_at.desc&limit=20",H).catch(()=>null)]);
+  if(ri&&ri.ok){try{S.inc=(await ri.json()).map(x=>({...x,first:Date.parse(x.first_at)}))}catch(e){}}
   if(!r.ok)return;const j=await r.json(),g={},m={};for(const x of j)(g[x.route]=g[x.route]||[]).push(x);
   // TomTom readings jump around (one reading +18 min, the next +1 min), so use the middle of the last 3 readings
   for(const k in g){const a=g[k].slice(0,3),md=v=>{const s=[...v].sort((p,q)=>p-q);return s[s.length>>1]};
-    m[k]={mins:Math.max(1,Math.round(md(a.map(x=>x.travel_s))/60)),delay:Math.round(md(a.map(x=>x.delay_s||0))/60),dMax:Math.round(Math.max(...a.map(x=>x.delay_s||0))/60),nR:a.length,at:Date.parse(a[0].at)}}
+    m[k]={mins:Math.max(1,Math.round(md(a.map(x=>x.travel_s))/60)),delay:Math.round(md(a.map(x=>x.delay_s||0))/60),dMax:Math.round(Math.max(...a.map(x=>x.delay_s||0))/60),nR:a.length,at:Date.parse(a[0].at),
+      lMins:Math.max(1,Math.round(a[0].travel_s/60)),lDelay:Math.round((a[0].delay_s||0)/60)}}
   S.road=m;render()}catch(e){}}
-function roadFor(cp){const x=S.road[cp+":"+S.dir];if(!(x&&Date.now()-x.at<35*60e3&&S.mode!=="bus"))return null;
+function roadFor(cp){let x=S.road[cp+":"+S.dir];if(!(x&&Date.now()-x.at<35*60e3&&S.mode!=="bus"))return null;
+  if(incFor(cp).length&&x.lMins)x={...x,mins:x.lMins,delay:x.lDelay,latest:true};
   if(S.mode!=="bike")return x;
   // TomTom measures car traffic. Motorcycles have their own lanes, so scale the bike estimate by how congested the road is versus normal.
   const d=new Date(),bc=base(cp,S.dir,"car",d.getHours(),d.getDay()),bb=base(cp,S.dir,"bike",d.getHours(),d.getDay()),r=Math.min(4,Math.max(.6,x.mins/Math.max(1,bc)));
@@ -784,14 +807,14 @@ function fxjBlock(fx){const e=fxEst(fx);
   return `<div class="wx-g fxj-box"><b>💱 ${v2("fxT")}</b>${rows}
    <div class="fxj-form"><p class="fxj-ask"><b>${v2("fxAsk")}</b><br><small>${v2("fxHint")}</small></p>
    <div class="fxj-row"><label><span>${v2("fxMall")}</span><select id="fxjMall">${opts}</select></label>
-   <label><span>${v2("fxRate")}</span><input id="fxjRate" type="number" inputmode="decimal" step="0.001" min="2.5" max="4.5" placeholder="${e?((+e[0]+ +e[1])/2).toFixed(3):"3.150"}"></label></div>
+   <label><span>${v2("fxRate")}</span><input id="fxjRate" type="number" inputmode="decimal" step="0.001" min="2.9" max="3.8" placeholder="${e?((+e[0]+ +e[1])/2).toFixed(3):"3.150"}"></label></div>
    <button type="button" class="act fxj-send" id="fxjSend">${v2("fxSend")}</button>${S.fxjMsg?`<p class="fxj-msg">${S.fxjMsg}</p>`:""}</div></div>`}
 document.addEventListener("click",async e=>{if(!e.target.closest("#fxjSend"))return;const fx=WX.fx;
   const mall=$("fxjMall").value,rate=parseFloat(String($("fxjRate").value).replace(",","."));
-  const lo=fx?fx.r*.94:2.8,hi=fx?fx.r*1.03:3.8;
+  const lo=Math.max(2.9,fx?fx.r*.94:2.9),hi=Math.min(3.8,fx?fx.r*1.03:3.8);
   if(!(rate>=lo&&rate<=hi)){S.fxjMsg=v2("fxBad");renderWx(true);return}
   try{const r=await fetch(SUPA.url+"/rest/v1/rpc/fx_report",{method:"POST",headers:{apikey:SUPA.key,"Content-Type":"application/json"},body:JSON.stringify({p_dev:DEV,p_mall:mall,p_rate:rate})});
-    const res=r.ok?await r.json():"err";S.fxjMsg=res==="ok"?v2("fxOk"):res==="too_soon"?v2("fxSoon"):res==="invalid"?v2("fxBad"):v2("fxErr");if(res==="ok")await loadFxJ()}
+    const res=r.ok?await r.json():"err";S.fxjMsg=res==="ok"?v2("fxOk"):res==="too_soon"?v2("fxSoon"):res==="invalid"||res==="outlier"?v2("fxBad"):v2("fxErr");if(res==="ok")await loadFxJ()}
   catch(_){S.fxjMsg=v2("fxErr")}renderWx(true)});
 
 // ===== Road time + customs queue =====
@@ -802,9 +825,11 @@ const QT={car:{woodlands:[[0,10],[5,20],[20,45],[30,75]],tuas:[[0,5],[0,10],[10,
 function queueFor(cp,rd){const d=new Date(),h=d.getHours(),hol=typeof holPeak==="function"&&holPeak(S.dir);
   let lv=hol?3:h<=4?0:(base("woodlands",S.dir,"car",h,d.getDay())/NORM.car>=1.9?2:1);
   if(!hol&&lv<2&&rd&&(rd.carDelay??rd.delay??0)>=15)lv++; // heavy road traffic usually means a longer queue too
-  const t=(QT[S.mode]||QT.car)[cp]||QT.car.woodlands;return {q:t[lv],hol}}
-function roadQueue(cp,rd,hf){const {q,hol}=queueFor(cp,rd),lo=rd.mins+q[0],hi=rd.mins+q[1],mid=Math.round((lo+hi)/2);
-  return {mins:mid,lo,hi,road:rd.mins,q,qHol:hol,n:0,v:0,est:true,src:"tt",tr:0,delay:rd.delay,L:lvlOf(cp,mid),last:hf&&hf.last}}
+  const t=(QT[S.mode]||QT.car)[cp]||QT.car.woodlands;return {q:t[lv],hol,lv}}
+// Colour for road + queue estimates: from the queue level and the measured road delay (not the old short "normal" times)
+function rqLvl(lv,cd,inc){let k=lv>=3?2:lv===2?(cd>=15?2:1):lv===1?(cd>=10?1:0):(cd>=15?1:0);if(inc)k=Math.min(2,k+1);return ["g","a","r"][k]}
+function roadQueue(cp,rd,hf){const {q,hol,lv}=queueFor(cp,rd),ib=incBuf(cp,rd),bf=ib?ib.buf:0,lo=rd.mins+q[0],hi=rd.mins+q[1]+bf,mid=Math.round((lo+hi)/2);
+  return {mins:mid,lo,hi,road:rd.mins,q,qHol:hol,n:0,v:0,est:true,src:"tt",tr:0,delay:rd.delay,L:rqLvl(lv,rd.carDelay??rd.delay??0,!!bf),last:hf&&hf.last,incBuf:bf,incTy:ib&&ib.x.type}}
 // One way to write any estimate: hours range, minutes range, or a single number
 function valHtml(s,small){const sm=x=>small?`<small> ${x}</small>`:`<small>${x}</small>`;
   if(s.src==="hol")return `~${hrsTx(s)}${sm(v2("hrs"))}`;
@@ -813,6 +838,36 @@ function valHtml(s,small){const sm=x=>small?`<small> ${x}</small>`:`<small>${x}<
 Object.assign(V2.en,{rq:(r,a,b,h)=>`Road ~${r} min (live traffic) + ${h?"holiday ":""}customs queue ~${a}–${b} min (estimate). No live reports yet.`});
 Object.assign(V2.zh,{rq:(r,a,b,h)=>`路上约 ${r} 分钟（实时交通）+ ${h?"假期":""}关卡排队约 ${a}–${b} 分钟（估算）。还没有现场回报。`});
 Object.assign(V2.ms,{rq:(r,a,b,h)=>`Jalan ~${r} min (trafik langsung) + barisan kastam${h?" cuti":""} ~${a}–${b} min (anggaran). Belum ada laporan langsung.`});
+
+// ===== LTA road incidents =====
+// Measured first: TomTom's live road time already includes an incident's slowdown once drivers hit it.
+// Until it shows up (TomTom can lag 10-20 min), widen only the upper end of the range by a buffer for the incident type.
+// The buffer shrinks as TomTom's measured delay grows, so the same jam is never counted twice.
+S.inc=[];
+const INC_B={"Accident":15,"Vehicle breakdown":10,"Roadwork":10,"Obstacle":10,"Heavy Traffic":10,"Road Block":15,"Diversion":10,"Unattended Vehicle":5};
+const INC_T={en:{"Accident":"Accident","Vehicle breakdown":"Breakdown","Roadwork":"Road works","Obstacle":"Obstacle","Heavy Traffic":"Heavy traffic","Road Block":"Road block","Diversion":"Diversion","Unattended Vehicle":"Stalled vehicle","x":"Incident"},
+  zh:{"Accident":"交通事故","Vehicle breakdown":"车辆抛锚","Roadwork":"道路工程","Obstacle":"路上障碍物","Heavy Traffic":"交通拥堵","Road Block":"封路","Diversion":"改道","Unattended Vehicle":"停放车辆","x":"交通事故"},
+  ms:{"Accident":"Kemalangan","Vehicle breakdown":"Kenderaan rosak","Roadwork":"Kerja jalan","Obstacle":"Halangan","Heavy Traffic":"Trafik sesak","Road Block":"Sekatan jalan","Diversion":"Lencongan","Unattended Vehicle":"Kenderaan ditinggal","x":"Insiden"}};
+const incName=ty=>{const T=INC_T[S.lang]||INC_T.en;return T[ty]||T.x};
+function incFor(cp,dir){dir=dir||S.dir;return (S.inc||[]).filter(x=>x.cp===cp&&(!x.dir||x.dir===dir))}
+function incBuf(cp,rd){const I=incFor(cp);if(!I.length)return null;const top=I.reduce((a,x)=>(INC_B[x.type]||10)>(INC_B[a.type]||10)?x:a,I[0]);
+  let b=INC_B[top.type]||10;if(S.mode==="bike")b=Math.round(b*.6);const seen=rd?(rd.carDelay??rd.delay??0):0;const left=b-seen;return {x:top,buf:left>=3?left:0}}
+// LTA's message, without its "(26/12)12:05 " prefix, plus the time it started
+function incLine(x){const m=String(x.msg||"").match(/^\((\d+\/\d+)\)(\d{1,2}:\d{2})\s*(.*)$/),txt=m?m[3]:x.msg,tm=m?m[2]:"";
+  return `<div class="inc" title="${esc(x.msg)}"><span class="inc-i" aria-hidden="true">🚧</span><span><b>${esc(incName(x.type))}</b>${tm?` · ${esc(tm)}`:""}<br><span class="inc-m">${esc(txt.replace(/\.$/,""))}</span></span></div>`}
+function incHtml(cp){const I=incFor(cp);if(!I.length)return "";return incLine(I[0])+(I.length>1?`<div class="inc-more">${v2("incMore")(I.length-1)}</div>`:"")}
+Object.assign(V2.en,{incBuf:(n,ty)=>` Up to +${n} min more for the ${ty.toLowerCase()} until live traffic shows it.`,incMore:n=>`+${n} more incident${n>1?"s":""} on this route`,incSrc:"Incidents: LTA"});
+Object.assign(V2.zh,{incBuf:(n,ty)=>` 因${ty}，实时交通反映之前可能多 ${n} 分钟。`,incMore:n=>`这条路线还有 ${n} 起事故`,incSrc:"事故资料：陆路交通管理局（LTA）"});
+Object.assign(V2.ms,{incBuf:(n,ty)=>` Mungkin +${n} min lagi kerana ${ty.toLowerCase()} sehingga trafik langsung menunjukkannya.`,incMore:n=>`+${n} lagi insiden di laluan ini`,incSrc:"Insiden: LTA"});
+
+Object.assign(V2.en,{camL:"Cam"});Object.assign(V2.zh,{camL:"镜头"});Object.assign(V2.ms,{camL:"Kamera"});
+
+// "Faster by ~X min" on the faster checkpoint (same numbers as the cards: middle of a range, or the single estimate)
+function fasterTx(id,s){try{const o=stat(id==="woodlands"?"tuas":"woodlands"),d=Math.round((o.mins||0)-(s.mins||0));
+  return d>=5?v2("fasterBy")(d):t("best")}catch(e){return t("best")}}
+Object.assign(V2.en,{fasterBy:n=>`Faster by ~${n} min`});Object.assign(V2.zh,{fasterBy:n=>`快约 ${n} 分钟`});Object.assign(V2.ms,{fasterBy:n=>`Lebih cepat ~${n} min`});
+// Faster card from live traffic (both checkpoints measured by TomTom), not from the usual pattern alone
+function fastEst(w,u,bus){if(bus||!w||!u||w.src!=="tt"||u.src!=="tt")return null;const d=Math.abs(w.mins-u.mins);return d>=5?(w.mins<u.mins?"woodlands":"tuas"):null}
 
 // Holiday peaks: when there are no live reports, show the ICA-style holiday range instead of the everyday pattern.
 // ICA advisories (2023-2026) put peak car waits at "up to about 3 hours" on long weekends and holidays.
@@ -961,17 +1016,17 @@ function bdgRender(){const el=$("bdgBox");if(!el)return;const b=bdgGet(),next=BD
 Object.assign(V2.en,{b1:"First Crossing",b2:"Queue Helper",b3:"JalanLah Hero",b1T:"Thanks for timing your first crossing. Someone will get home earlier because of you.",
   b2T:"10 timed crossings! You're helping a lot of people plan their trip.",b3T:"50 timed crossings! You're one of the people who keep JalanLah going.",
   bdgUp:"🎉 Badge unlocked!",bdgOk:"Yay!",bdgNext:(n,m,b)=>`${n} of ${m} to <b>${b}</b>`,bdgAll:"You've unlocked every badge. Thank you!",
-  bdgHint:"🎁 JalanLah Heroes get a small thank-you gift from us.",bdgGift:"🎁 Claim your thank-you gift: send this code to @JalanLah_Bot.",bdgClaim:"Open @JalanLah_Bot",
+  bdgHint:"🎁 JalanLah Heroes get a Touch 'n Go reload PIN from us as a thank-you. Amount to be announced, and may change without prior notice.",bdgGift:"🎁 Claim your Touch 'n Go reload PIN: send this code to @JalanLah_Bot. Amount may change without prior notice.",bdgClaim:"Open @JalanLah_Bot",
   bdgSaved:"Badges count timed crossings checked at the checkpoint, and are saved on this phone."});
 Object.assign(V2.zh,{b1:"第一次过关",b2:"排队小帮手",b3:"JalanLah 英雄",b1T:"谢谢你第一次计时过关。因为你，有人可以更早到家。",
   b2T:"计时过关10次！你帮了很多人安排行程。",b3T:"计时过关50次！你是让 JalanLah 一直运作的人之一。",
   bdgUp:"🎉 获得新徽章！",bdgOk:"耶！",bdgNext:(n,m,b)=>`${n} / ${m}，就能获得<b>${b}</b>`,bdgAll:"你已经获得所有徽章，谢谢你！",
-  bdgHint:"🎁 JalanLah 英雄会收到我们送的小谢礼。",bdgGift:"🎁 领取谢礼：把这个代码发给 @JalanLah_Bot。",bdgClaim:"打开 @JalanLah_Bot",
+  bdgHint:"🎁 JalanLah 英雄会收到我们送的 Touch 'n Go 充值码作为谢礼。金额稍后公布，如有更改恕不另行通知。",bdgGift:"🎁 领取 Touch 'n Go 充值码：把这个代码发给 @JalanLah_Bot。金额如有更改，恕不另行通知。",bdgClaim:"打开 @JalanLah_Bot",
   bdgSaved:"徽章只计算在关卡验证过位置的计时，并保存在这部手机上。"});
 Object.assign(V2.ms,{b1:"Lintasan Pertama",b2:"Pembantu Barisan",b3:"Wira JalanLah",b1T:"Terima kasih kerana merekod lintasan pertama anda. Ada orang akan sampai rumah lebih awal kerana anda.",
   b2T:"10 lintasan direkod! Anda membantu ramai orang merancang perjalanan.",b3T:"50 lintasan direkod! Anda antara orang yang memastikan JalanLah terus berjalan.",
   bdgUp:"🎉 Lencana baharu!",bdgOk:"Yay!",bdgNext:(n,m,b)=>`${n} daripada ${m} untuk <b>${b}</b>`,bdgAll:"Anda telah membuka semua lencana. Terima kasih!",
-  bdgHint:"🎁 Wira JalanLah akan menerima hadiah terima kasih kecil daripada kami.",bdgGift:"🎁 Tuntut hadiah anda: hantar kod ini kepada @JalanLah_Bot.",bdgClaim:"Buka @JalanLah_Bot",
+  bdgHint:"🎁 Wira JalanLah akan menerima PIN tambah nilai Touch 'n Go daripada kami sebagai tanda terima kasih. Jumlah akan diumumkan kemudian dan boleh berubah tanpa notis awal.",bdgGift:"🎁 Tuntut PIN tambah nilai Touch 'n Go anda: hantar kod ini kepada @JalanLah_Bot. Jumlah boleh berubah tanpa notis awal.",bdgClaim:"Buka @JalanLah_Bot",
   bdgSaved:"Lencana mengira lintasan yang disemak di pusat pemeriksaan, dan disimpan dalam telefon ini."});
 // Next 12 hrs: colour every bar like the cards, with a clear key and an honest source line.
 function hLegHtml(real){return `<span class="hk"><i class="hk-g"></i>${v2("hkG")}</span><span class="hk"><i class="hk-a"></i>${v2("hkA")}</span><span class="hk"><i class="hk-r"></i>${v2("hkR")}</span><span class="hk"><i class="hk-s"></i>${v2("hkSolid")}</span><span class="hk"><i class="hk-e"></i>${v2("hkEst")}</span><span class="hk-src">${S.hcp==="tuas"?t("tu"):t("wd")} · ${real?v2("hkReal"):v2("hkPat")}</span>`}
@@ -1032,8 +1087,11 @@ Object.assign(V2.ms,{rtsSoon:"Feb 2027",rtsT:"RTS Link: kereta api antara JB dan
  rtsNext:"Akan datang ke JalanLah",rtsCS:"Akan datang",rts1:"Rekod lintasan RTS anda, dari barisan ke kereta api",rts2:"Barisan stesen di kedua-dua belah, daripada laporan pengguna",rts3:"RTS, bas dan kereta dibandingkan bersebelahan",rts4:"Tambang dan jadual kereta api, bila diumumkan",
  rtsSrc:"Sumber: LTA dan Kementerian Hal Ehwal Dalam Negeri Singapura. Tarikh pembukaan ialah sasaran pengendali dan mungkin berubah.",rtsTg:"Dapatkan berita pelancaran di saluran Telegram kami",rtsOk:"Faham",rtsTag:"Feb 2027"});
 // My recent crossings (this phone): saved when the server accepts a report.
-function mineAdd(rec){if(!rec||rec.dev!==DEV)return;const L=store.get("cw_mine",[]);L.unshift({cp:rec.cp,dir:rec.dir,mode:rec.mode,mins:rec.mins,at:rec.at||Date.now(),ok:rec.src==="timer"&&rec.geo==="ok"});store.set("cw_mine",L.slice(0,10));if(typeof bdgRender==="function")bdgRender()}
-function mineHtml(){const L=store.get("cw_mine",[]);if(!L.length)return `<p class="mine-e">${v2("mineE")}</p>`;
+// The list lives in "cw_myx". ("cw_mine" is the share sheet's counter; older versions stored the list there too, so move it.)
+(()=>{const old=store.get("cw_mine",0);if(Array.isArray(old)){if(!store.get("cw_myx",null))store.set("cw_myx",old);store.set("cw_mine",old.length)}else if(typeof old==="string")store.set("cw_mine",(store.get("cw_myx",[])||[]).length||1)})();
+function myList(){const L=store.get("cw_myx",[]);return Array.isArray(L)?L:[]}
+function mineAdd(rec){if(!rec||rec.dev!==DEV)return;const L=myList();L.unshift({cp:rec.cp,dir:rec.dir,mode:rec.mode,mins:rec.mins,at:rec.at||Date.now(),ok:rec.geo==="ok"});store.set("cw_myx",L.slice(0,10));if(typeof bdgRender==="function")bdgRender()}
+function mineHtml(){const L=myList();if(!L.length)return `<p class="mine-e">${v2("mineE")}</p>`;
   return `<ul class="mine-l">${L.slice(0,5).map(x=>`<li><span><b>${x.cp==="tuas"?t("tu"):t("wd")}</b> ${t(x.dir)} · ${t(x.mode)}</span><span><b>${x.mins} ${t("min")}</b> · ${ago(x.at)}${x.ok?` <i class="mine-ok" title="${v2("mineOk")}">✓</i>`:""}</span></li>`).join("")}</ul>`}
 // Next 12 hrs: Woodlands/Tuas switch (remembered), tap a bar for details, real vs estimate.
 S.hcp=store.get("cw_hcp","woodlands");if(S.hcp!=="tuas")S.hcp="woodlands";
@@ -1046,7 +1104,7 @@ function hDetail(){const el=$("hDet");if(!el)return;const b=S.hsel!=null&&docume
 document.addEventListener("click",e=>{const b=e.target.closest("#hrs [data-hh]");if(b){S.hsel=S.hsel===+b.dataset.hh?null:+b.dataset.hh;hDetail();return}
   const sw=e.target.closest("#hSw [data-h]");if(sw){S.hcp=sw.dataset.h;store.set("cw_hcp",S.hcp);S.hsel=null;render()}});
 document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.closest&&e.target.closest("#hrs [data-hh]")){e.preventDefault();e.target.click()}});
-function hSwRender(){const sw=$("hSw");if(!sw)return;sw.innerHTML=["woodlands","tuas"].map(c=>`<button type="button" data-h="${c}" aria-pressed="${S.hcp===c}">${c==="tuas"?t("tu"):t("wd")}</button>`).join("");hDetail()}
+function hSwRender(){drvRender();const sw=$("hSw");if(!sw)return;hBestRender();hAlertRender();sw.innerHTML=["woodlands","tuas"].map(c=>`<button type="button" data-h="${c}" aria-pressed="${S.hcp===c}">${c==="tuas"?t("tu"):t("wd")}</button>`).join("");hDetail()}
 function hBarAttrs(cp,h,m,real){let hol=false;if(!real){const now=new Date(Date.now()+8*3600e3);let add=(h-now.getUTCHours()+24)%24;const ts=Date.now()+add*3600e3;hol=!!holPeak(S.dir,ts)}
   return `role="button" tabindex="0" data-hh="${h}" data-hm="${m}" data-hr="${real?1:0}" data-hl="${lvlOf(cp,m)}" data-hol="${hol?1:0}" aria-label="${String(h).padStart(2,"0")}:00, ${m} min"`}
 // Compare by transport right now (faster checkpoint for each mode, this direction).
@@ -1069,11 +1127,12 @@ S.feedMore=false;
 function feedRows(){const seen=new Set(),out=[];
   const all=[...(S.reports||[]),...(typeof HIST==="function"?HIST():[])];
   for(const x of all){if(!x||!x.at||!x.cp)continue;const k=x.at+"|"+(x.dev||"")+"|"+x.mins;if(seen.has(k))continue;seen.add(k);
-    out.push({kind:"x",at:x.at,cp:x.cp,dir:x.dir,mode:x.mode,mins:x.mins,ok:x.src==="timer"&&x.geo==="ok"})}
+    out.push({kind:"x",at:x.at,cp:x.cp,dir:x.dir,mode:x.mode,mins:x.mins,ok:x.geo==="ok"})}
   for(const q of (S.queue||[]))if(BPS[q.bp])out.push({kind:"q",at:q.at,bp:q.bp,level:q.level});
   return out.filter(x=>Date.now()-x.at<7*864e5).sort((a,b)=>b.at-a.at)}
 function feedRender(){const el=$("feedBox");if(!el)return;const rows=feedRows(),n=S.feedMore?10:3;
-  if(!rows.length){el.innerHTML=`<div class="fd-h"><b>${v2("fdT")}</b></div><p class="fd-e">${v2("fdNone")}</p>`;return}
+  // Empty feed is hidden: a card full of zeros makes the page look dead. It appears with the first real report.
+  el.hidden=!rows.length;if(!rows.length){el.innerHTML="";return}
   el.innerHTML=`<div class="fd-h"><b>${v2("fdT")}</b><small>${v2("fdReal")}</small></div><ul class="fd-l">${rows.slice(0,n).map(x=>{
     if(x.kind==="q")return `<li><span class="fd-a"><b>${esc(bpName(x.bp))}</b><small>${v2("fdBusQ")} · ${ago(x.at)}</small></span><span class="fd-p ql-${x.level}">${t("b"+x.level)}</span></li>`;
     const l=lvlOf(x.cp,x.mins);
@@ -1087,6 +1146,171 @@ Object.assign(V2.zh,{fdT:"最近的用户回报",fdReal:"真实回报，过去7�
 Object.assign(V2.ms,{fdT:"Laporan komuniti terkini",fdReal:"Laporan sebenar, 7 hari lepas",fdBusQ:"Barisan hentian bas",fdMore:n=>`Lihat ${n} terkini`,fdLess:"Tunjuk kurang",
   fdNone:"Belum ada laporan minggu ini. Rekod lintasan anda nanti dan jadi yang pertama di sini!"});
 Object.assign(V2.en,{busClr:c=>`Holiday rush: ${c} looks clearer now`});Object.assign(V2.zh,{busClr:c=>`假期人潮：现在${c}看起来比较顺`});Object.assign(V2.ms,{busClr:c=>`Sesak cuti: ${c} nampak lebih lancar sekarang`});
+
+// ===== "Just crossed?" quick log: two taps for people who already cleared =====
+// Typed-in times are easier to fake, so they count less (0.4). If the phone is at the checkpoint when logging, they count 0.7.
+const QLT={en:{b:"Just crossed?",t:"Just crossed? Log your time",s:"From joining the queue to clearing both checkpoints, how long did it take?",sBus:"From boarding the bus to clearing both checkpoints, how long did it take?",o:"Other",save:"Save",
+    note:"Only log a crossing you finished in the last 30 minutes. If you allow location, your report counts more. It's never saved.",saving:"Saving…"},
+  zh:{b:"刚过关？",t:"刚过关？记录时间",s:"从开始排队到两边关卡都过完，一共花了多久？",sBus:"从上巴士到两边关卡都过完，一共花了多久？",o:"其他",save:"保存",
+    note:"只记录30分钟内刚完成的过关。允许定位能让你的回报更有分量，位置不会保存。",saving:"保存中…"},
+  ms:{b:"Baru lepas?",t:"Baru lepas? Rekod masa anda",s:"Dari mula beratur hingga selesai kedua-dua pusat pemeriksaan, berapa lama?",sBus:"Dari naik bas hingga selesai kedua-dua pusat pemeriksaan, berapa lama?",o:"Lain",save:"Simpan",
+    note:"Rekod lintasan yang selesai dalam 30 minit lepas sahaja. Jika anda benarkan lokasi, laporan anda lebih dipercayai. Lokasi tidak disimpan.",saving:"Menyimpan…"}};
+const qt=k=>(QLT[S.lang]||QLT.en)[k];
+function qlLabel(){const b=$("qlBtnT");if(b)b.textContent=qt("b")}
+(()=>{const d=document.createElement("div");d.className="scrim";d.id="qlScrim";d.hidden=true;
+  d.innerHTML=`<div class="sheet ql" role="dialog" aria-modal="true" aria-labelledby="qlT"><h2 id="qlT"></h2><p class="mut" id="qlCtx"></p>
+    <div class="ql-cp" id="qlCp" role="group"><button type="button" data-v="woodlands"></button><button type="button" data-v="tuas"></button></div>
+    <p class="ql-s" id="qlS"></p><div class="ql-chips" id="qlChips">${[15,30,45,60,90,120].map(m=>`<button type="button" data-m="${m}">${m}</button>`).join("")}</div>
+    <div class="man ql-o"><input type="number" id="qlMin" min="3" max="360" inputmode="numeric" placeholder="75"><button type="button" id="qlSave"></button></div>
+    <p class="mut ql-n" id="qlN"></p></div>`;
+  document.body.appendChild(d);
+  d.addEventListener("click",e=>{if(e.target===d){d.hidden=true;return}
+    const c=e.target.closest("#qlCp button");if(c){S.qlCp=c.dataset.v;qlPaint();return}
+    const m=e.target.closest("#qlChips button");if(m){qlSubmit(Number(m.dataset.m));return}
+    if(e.target.closest("#qlSave"))qlSubmit(Number($("qlMin").value))});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!d.hidden)d.hidden=true});
+  $("qlOpen").addEventListener("click",()=>{const lim=limited();if(lim){toast(lim);return}
+    const w=stat("woodlands"),u=stat("tuas");S.qlCp=S.qlCp||(w.mins<=u.mins?"woodlands":"tuas");qlPaint();$("qlMin").value="";d.hidden=false;$("qlChips").querySelector("button").focus()});
+  qlLabel()})();
+function qlPaint(){$("qlT").textContent=qt("t");$("qlCtx").textContent=`${t(S.dir)} · ${t(S.mode)}`;$("qlS").textContent=qt(S.mode==="bus"?"sBus":"s");
+  $("qlSave").textContent=qt("save");$("qlMin").setAttribute("aria-label",t("min"));$("qlN").textContent=qt("note");
+  for(const b of $("qlCp").children){b.textContent=b.dataset.v==="woodlands"?t("wd"):t("tu");b.setAttribute("aria-pressed",b.dataset.v===S.qlCp)}}
+let qlBusy=false;
+async function qlSubmit(m){if(qlBusy)return;if(!(m>=3&&m<=360)){toast(t("bad"));return}
+  qlBusy=true;const cp=S.qlCp||"woodlands";$("qlScrim").hidden=true;toast(qt("saving"));
+  try{const p=await getPos(),g=p&&dist(p,ZONES[cp])<=5?"ok":"na";let msg=await save(cp,m,"manual",g,null,null,{pos:p});
+    if(msg===t("bad")&&g==="ok")msg=await save(cp,m,"manual","na",null,null,{pos:p}); // in case the old way only accepts the older combination
+    done(msg)}finally{qlBusy=false}}
+
+// ===== Server-checked crossings =====
+// The server keeps the start time, works out the minutes itself and checks the location (coordinates are checked, then thrown away).
+async function rpcJ(fn,body){const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),10000);
+  try{const r=await fetch(SUPA.url+"/rest/v1/rpc/"+fn,{method:"POST",signal:ctl.signal,headers:{apikey:SUPA.key,"Content-Type":"application/json"},body:JSON.stringify(body)});
+    const txt=await r.text();let j=null;try{j=JSON.parse(txt)}catch(e){}return {status:r.status,ok:r.ok,j,txt}}finally{clearTimeout(tm)}}
+// Ask the server for a start ticket. Runs in the background; the timer on screen has already started.
+async function startTicket(start,p){if(!SUPA_ON)return;const run=store.get("cw_run",null);if(!run||run.start!==start)return;
+  try{const r=await rpcJ("crossing_start",{p_dev:DEV,p_cp:run.cp,p_dir:run.dir,p_mode:run.mode,p_bp:run.bp||null,p_lat:p?p[0]:null,p_lon:p?p[1]:null});
+    const cur=store.get("cw_run",null);if(!cur||cur.start!==start)return;
+    if(r.ok&&r.j&&r.j.id){cur.sid=r.j.id;cur.g0=r.j.g0||cur.g0;store.set("cw_run",cur);
+      if(cur.boardAt)rpcJ("crossing_board",{p_id:cur.sid,p_dev:DEV}).catch(()=>{})}}catch(e){}}
+// Returns ok | limit | cool | busy | bad | net | far | left | old (server functions not installed yet: use the old way)
+async function sendChecked(rec){if(!SUPA_ON)return "old";
+  const P=rec.pos||[null,null];let r;
+  try{r=rec.sid?await rpcJ("crossing_finish",{p_id:rec.sid,p_dev:rec.dev,p_lat:P[0],p_lon:P[1],p_end_ms:rec.late?rec.at:null,p_back:rec.back||0})
+         :await rpcJ("crossing_log",{p_dev:rec.dev,p_cp:rec.cp,p_dir:rec.dir,p_mode:rec.mode,p_mins:rec.mins,p_lat:P[0],p_lon:P[1],p_at_ms:rec.late?rec.at:null})}
+  catch(e){return "net"}
+  if(r.status===404)return "old";
+  if(!r.ok){const m=(r.j&&r.j.message)||r.txt||"";if(/daily limit/.test(m))return"limit";if(/too soon/.test(m))return"cool";if(/busy|network limit/.test(m))return"busy";return r.status>=500?"net":"bad"}
+  const j=r.j||{};
+  if(j.err){const e=j.err;if(e==="daily limit")return"limit";if(e==="too soon")return"cool";if(e==="network limit")return"busy";if(e==="far"||e==="left")return e;
+    if(e==="gone"&&rec.sid&&!rec.late){const v=await sendChecked({...rec,sid:null,src:"manual"});return v}   // ticket expired: keep the time as typed-in
+    return "bad"}
+  // the server's numbers are the truth
+  rec.mins=j.mins??rec.mins;rec.geo=j.geo||"na";rec.src=j.src||rec.src;if(j.at)rec.at=Date.parse(j.at)||rec.at;delete rec.pos;
+  try{mineAdd(rec);bdgAdd(rec)}catch(e){}return "ok"}
+
+// ===== First visit: numbers first, no stacked prompts =====
+// Visits are counted by day on this phone only (last 10 days kept), to decide when the home-screen tip is worth showing.
+(()=>{const d=new Date(Date.now()+8*3600e3).toISOString().slice(0,10),v=store.get("cw_visd",[]);if(Array.isArray(v)&&!v.includes(d))store.set("cw_visd",[...v,d].slice(-10))})();
+function hsReady(){const v=store.get("cw_visd",[]),n=Array.isArray(v)?v.length:0,mine=Number(store.get("cw_mine",0))||0;return n>=3||mine>=1}
+const MHT={en:"Tap how you usually cross",zh:"选择你平常的过关方式",ms:"Pilih cara anda biasa melintas"};
+function modeHint(){const seg=$("modeSeg");if(!seg||seg.classList.contains("hint"))return;seg.classList.add("hint");
+  const tip=document.createElement("div");tip.className="mhint";tip.id="modeHint";tip.setAttribute("role","note");tip.textContent=MHT[S.lang]||MHT.en;seg.after(tip);
+  const off=()=>{seg.classList.remove("hint");tip.remove();store.set("cw_onb",true);seg.removeEventListener("click",off,true)};
+  seg.addEventListener("click",off,true);
+  // language buttons change the hint's language too
+  $("langs").addEventListener("click",()=>{const t2=$("modeHint");if(t2)t2.textContent=MHT[S.lang]||MHT.en});
+  // a second visit without choosing: stop hinting
+  store.set("cw_onb",true)}
+
+// ===== "Best time to leave": one line above the 12-hour chart =====
+// Uses the same numbers as the bars (last week's real reports where there are any, otherwise the usual pattern), so it always says "usually".
+function hBestRender(){let el=$("hBest");const sw=$("hSw");if(!sw)return;
+  if(!el){el=document.createElement("p");el.className="hbest";el.id="hBest";el.setAttribute("aria-live","polite");sw.after(el)}
+  const cp=S.hcp||"woodlands",hrs=hours(cp),calm=x=>lvlOf(cp,x[1])==="g",nm=cp==="tuas"?t("tu"):t("wd"),hh=h=>String(h).padStart(2,"0")+":00";
+  const real=hrs.some(x=>x[2]),B=v2("best");let txt;
+  if(calm(hrs[0])){let n=1;while(n<hrs.length&&calm(hrs[n]))n++;const back=hrs.findIndex((x,k)=>k>n&&calm(x));txt=n>=12?B.allDay(nm):B.now(nm,hh(hrs[n][0]),back>0?hh(hrs[back][0]):null)}
+  else{const i=hrs.findIndex(calm);
+    if(i>0)txt=B.from(nm,hh(hrs[i][0]),hrs[i][1]);
+    else{const lo=hrs.slice(1).reduce((a,x)=>x[1]<a[1]?x:a,hrs[1]);txt=lo[1]<hrs[0][1]*.85?B.low(nm,hh(lo[0]),lo[1]):B.none(nm)}}
+  el.innerHTML=`<span aria-hidden="true">🕒</span><span>${txt} <small>${real?B.srcR:B.srcP}</small></span>`}
+Object.assign(V2.en,{best:{now:(c,h,b)=>`<b>${c} is usually calm now</b>, until about ${h}.${b?` After that, next calm from ${b}.`:""}`,allDay:c=>`<b>${c} is usually calm</b> for the next 12 hours.`,
+  from:(c,h,m)=>`<b>Best time to leave: from ${h}</b>, usually ~${m} min at ${c}.`,low:(c,h,m)=>`<b>Quietest in the next 12 hours: around ${h}</b>, usually ~${m} min at ${c}.`,
+  none:c=>`<b>${c} usually stays busy</b> for the next 12 hours.`,srcR:"From last week's real reports.",srcP:"Typical pattern, until real reports build up."}});
+Object.assign(V2.zh,{best:{now:(c,h,b)=>`<b>${c}现在通常顺畅</b>，大约到 ${h}。${b?`之后要等到 ${b} 才再顺畅。`:""}`,allDay:c=>`<b>${c}未来12小时通常顺畅</b>。`,
+  from:(c,h,m)=>`<b>最佳出发时间：${h} 之后</b>，${c}通常约 ${m} 分钟。`,low:(c,h,m)=>`<b>未来12小时最不塞：约 ${h}</b>，${c}通常约 ${m} 分钟。`,
+  none:c=>`<b>${c}未来12小时通常都比较塞</b>。`,srcR:"根据上周的真实回报。",srcP:"一般规律，等真实回报多了会更准。"}});
+Object.assign(V2.ms,{best:{now:(c,h,b)=>`<b>${c} biasanya lancar sekarang</b>, hingga kira-kira ${h}.${b?` Selepas itu, lancar semula dari ${b}.`:""}`,allDay:c=>`<b>${c} biasanya lancar</b> untuk 12 jam akan datang.`,
+  from:(c,h,m)=>`<b>Masa terbaik bertolak: dari ${h}</b>, biasanya ~${m} min di ${c}.`,low:(c,h,m)=>`<b>Paling lengang dalam 12 jam: sekitar ${h}</b>, biasanya ~${m} min di ${c}.`,
+  none:c=>`<b>${c} biasanya sibuk</b> untuk 12 jam akan datang.`,srcR:"Daripada laporan sebenar minggu lepas.",srcP:"Corak biasa, sehingga cukup laporan sebenar."}});
+
+// ===== "Alert me" on Telegram: opens the bot with the alert filled in (the bot does the rest) =====
+const AL_OPTS={car:[20,30,45,60,90],bike:[15,20,30,45,60],bus:[30,45,60,90,120]};
+function hAlertRender(){const card=$("pH");if(!card)return;let el=$("hAlert");
+  if(!el){el=document.createElement("div");el.className="halert";el.id="hAlert";card.appendChild(el);
+    el.addEventListener("change",e=>{if(e.target.id==="alMin")S.alMin=Number(e.target.value)});
+    el.addEventListener("click",e=>{if(!e.target.closest("#alGo"))return;const cp=S.hcp||"woodlands",m=Number($("alMin").value)||30;
+      const code=`al_${cp==="tuas"?"t":"w"}_${S.dir==="sg2my"?"s":"j"}_${{car:"c",bike:"k",bus:"b"}[S.mode]||"c"}_${m}`;
+      window.open("https://t.me/JalanLah_Bot?start="+code,"_blank","noopener")})}
+  const opts=AL_OPTS[S.mode]||AL_OPTS.car,cur=opts.includes(S.alMin)?S.alMin:opts[1],cp=S.hcp==="tuas"?t("tu"):t("wd"),A=v2("al");
+  const html=`<span class="al-i" aria-hidden="true">🔔</span><label class="al-t" for="alMin">${A.t(cp,t(S.dir),t(S.mode))}</label>`+
+    `<span class="al-r"><select id="alMin">${opts.map(m=>`<option value="${m}"${m===cur?" selected":""}>${A.u(m)}</option>`).join("")}</select>`+
+    `<button type="button" id="alGo">${A.go}</button></span><small class="al-n">${A.n}</small>`;if(el._h!==html){el._h=html;el.innerHTML=html}}
+Object.assign(V2.en,{al:{t:(c,d,m)=>`Alert me on Telegram when <b>${c}</b> (${d}, ${m}) drops under`,u:m=>`${m} min`,go:"Alert me",n:"Opens our Telegram bot. One message when it happens, within 12 hours."}});
+Object.assign(V2.zh,{al:{t:(c,d,m)=>`当<b>${c}</b>（${d}，${m}）低于以下时间时，用 Telegram 通知我`,u:m=>`${m} 分钟`,go:"通知我",n:"会打开我们的 Telegram 机器人。12小时内达到时通知你一次。"}});
+Object.assign(V2.ms,{al:{t:(c,d,m)=>`Beritahu saya di Telegram bila <b>${c}</b> (${d}, ${m}) turun bawah`,u:m=>`${m} min`,go:"Beritahu saya",n:"Membuka bot Telegram kami. Satu mesej bila berlaku, dalam 12 jam."}});
+
+// ===== Driver checklist: rules that get people fined or turned back (car mode only) =====
+// Checked against official sources on 26 Dec 2026. Singapore's VEP fee for Malaysian cars changes on 1 Jan 2027, so that line switches by date.
+const DRV_NEW=Date.parse("2027-01-01T00:00:00+08:00");
+const DRV={en:{t:d=>d==="sg2my"?"Driving into JB? Quick checklist":"Driving into Singapore? Quick checklist",
+    sgCar:"Singapore-registered car",myCar:"Malaysia-registered car",
+    tank:"Fuel tank at least <b>¾ full</b> when you leave Singapore. Fine up to S$500, and you may be turned back.",
+    vep:"Malaysia's <b>VEP tag</b> must be activated. Without it: RM300 fine, and you can't leave Malaysia until it's paid.",
+    rc:"<b>RM20 Road Charge</b> each time you enter, paid by Touch 'n Go (linked to your VEP tag) or card.",
+    jpj:"Unpaid Malaysian (JPJ) traffic summonses? From <b>4 Jan 2027</b> you can enter, but can't drive out of Malaysia until they're paid.",
+    ron:"In Malaysia, pump <b>RON97 only</b>. Foreign cars buying RON95 can be fined (since 1 Apr 2026).",
+    home:"Going home with a Singapore car? Top up <b>RON97</b> in JB, not RON95.",
+    auto:"<b>Autopass card</b> and a valid Singapore VEP. Your SG Arrival Card needs the VEP to go through.",
+    feeOld:"VEP fee <b>S$35 a day</b>, free on weekends, or if you enter after 5pm (12 noon in school holidays) and leave by 2am. <b>From 1 Jan 2027: S$50 every weekday</b>, no free hours.",
+    feeNew:"VEP fee <b>S$50 a day on weekdays</b>. Free on Saturdays, Sundays and Singapore public holidays. No free evening hours any more.",
+    erp:"No OBU? From 2027 a <b>flat ERP charge</b> applies on ERP days, taken from your Autopass.",
+    src:"Checked 26 Dec 2026 · Sources: Singapore Customs, LTA, JPJ, KPDN. Rules change, check before long trips."},
+  zh:{t:d=>d==="sg2my"?"开车进新山？出发前看一看":"开车进新加坡？出发前看一看",
+    sgCar:"新加坡注册车辆",myCar:"马来西亚注册车辆",
+    tank:"离开新加坡时油箱至少要有 <b>¾</b>。否则最高罚款 S$500，也可能被要求掉头。",
+    vep:"马来西亚 <b>VEP 标签</b>必须已启用。没有的话罚款 RM300，付清前不能离开马来西亚。",
+    rc:"每次入境收 <b>RM20 道路费</b>，用 Touch 'n Go（绑定 VEP 标签）或银行卡付。",
+    jpj:"有未缴的马来西亚陆路交通局（JPJ）罚单？<b>2027年1月4日起</b>可以入境，但要付清才能开车离开马来西亚。",
+    ron:"在马来西亚只能加 <b>RON97</b>。外国车买 RON95 会被罚（2026年4月1日起）。",
+    home:"开新加坡车回家？在新山加 <b>RON97</b>，不要加 RON95。",
+    auto:"需要 <b>Autopass 卡</b>和有效的新加坡 VEP。入境卡（SG Arrival Card）要有 VEP 才能提交。",
+    feeOld:"VEP 费用<b>每天 S$35</b>，周末免费，或傍晚5点后（学校假期中午12点后）进、凌晨2点前出也免费。<b>2027年1月1日起：平日每天 S$50</b>，取消免费时段。",
+    feeNew:"VEP 费用<b>平日每天 S$50</b>。星期六、星期日和新加坡公共假期免费，不再有傍晚免费时段。",
+    erp:"没有装 OBU？2027年起在 ERP 收费日会扣<b>固定 ERP 费</b>，从 Autopass 扣除。",
+    src:"2026年12月26日核对 · 来源：新加坡关税局、陆交局、马来西亚陆路交通局、国内贸易部。规定会变，长途前请再确认。"},
+  ms:{t:d=>d==="sg2my"?"Memandu ke JB? Senarai semak ringkas":"Memandu ke Singapura? Senarai semak ringkas",
+    sgCar:"Kereta berdaftar Singapura",myCar:"Kereta berdaftar Malaysia",
+    tank:"Tangki minyak sekurang-kurangnya <b>¾ penuh</b> semasa keluar Singapura. Denda sehingga S$500, dan mungkin disuruh berpatah balik.",
+    vep:"<b>Tag VEP</b> Malaysia mesti diaktifkan. Tanpanya: kompaun RM300, dan tidak boleh keluar Malaysia sehingga dibayar.",
+    rc:"<b>Caj Jalan RM20</b> setiap kali masuk, dibayar dengan Touch 'n Go (dipautkan ke tag VEP) atau kad.",
+    jpj:"Ada saman JPJ belum dibayar? Mulai <b>4 Jan 2027</b> anda boleh masuk, tetapi tidak boleh memandu keluar dari Malaysia sehingga dibayar.",
+    ron:"Di Malaysia, isi <b>RON97 sahaja</b>. Kenderaan asing yang membeli RON95 boleh dikenakan tindakan (sejak 1 Apr 2026).",
+    home:"Pulang dengan kereta Singapura? Isi <b>RON97</b> di JB, bukan RON95.",
+    auto:"<b>Kad Autopass</b> dan VEP Singapura yang sah. SG Arrival Card memerlukan VEP untuk dihantar.",
+    feeOld:"Fi VEP <b>S$35 sehari</b>, percuma pada hujung minggu, atau jika masuk selepas 5 petang (12 tengah hari semasa cuti sekolah) dan keluar sebelum 2 pagi. <b>Mulai 1 Jan 2027: S$50 setiap hari bekerja</b>, tiada waktu percuma.",
+    feeNew:"Fi VEP <b>S$50 sehari pada hari bekerja</b>. Percuma pada Sabtu, Ahad dan cuti umum Singapura. Tiada lagi waktu petang percuma.",
+    erp:"Tiada OBU? Mulai 2027 <b>caj ERP kadar rata</b> dikenakan pada hari ERP, ditolak daripada Autopass.",
+    src:"Disemak 26 Dis 2026 · Sumber: Kastam Singapura, LTA, JPJ, KPDN. Peraturan boleh berubah, semak sebelum perjalanan jauh."}};
+function drvRender(){let el=$("drvBox");const cps=$("cps");if(!cps)return;
+  if(!el){el=document.createElement("details");el.className="drv";el.id="drvBox";cps.after(el);el.addEventListener("toggle",()=>{S.drvOpen=el.open})}
+  el.hidden=S.mode!=="car";if(el.hidden)return;
+  const D=DRV[S.lang]||DRV.en,now=Date.now(),li=x=>`<li>${x}</li>`;
+  const body=S.dir==="sg2my"
+    ?`<p class="drv-h">${D.sgCar}</p><ul>${li(D.tank)+li(D.vep)+li(D.jpj)+li(D.rc)+li(D.ron)}</ul>`
+    :`<p class="drv-h">${D.myCar}</p><ul>${li(D.auto)+li(now>=DRV_NEW?D.feeNew:D.feeOld)+li(D.erp)}</ul><p class="drv-h">${D.sgCar}</p><ul>${li(D.home)}</ul>`;
+  const html=`<summary><span aria-hidden="true">🚗</span><span>${D.t(S.dir)}</span><span class="drv-c" aria-hidden="true">▾</span></summary><div class="drv-b">${body}<p class="drv-s">${D.src}</p></div>`;
+  if(el._h!==html){el._h=html;el.innerHTML=html;el.open=!!S.drvOpen}}
 function cpMeta(s,cp){const L=lvlOf(cp,s.mins),lv=`<span class="lvp ${L}">${t("c"+L)}</span>`;
   if(s.est)return `${lv}<span class="est">${s.src==="lw"?t("lwTag"):t("est")}</span>${s.last?`<br>${t("lastRep")(s.last.mins,ago(s.last.at))}`:""}`;
   return `${lv}${t("reps")(s.n)}${s.v?" · "+t("ver")(s.v):""} · <span class="trend ${s.tr>0?"up":s.tr<0?"down":""}">${s.tr>0?t("up"):s.tr<0?t("down"):t("flat")}</span><br>${t("latest")(ago(s.lastAt))}`}
@@ -1123,12 +1347,12 @@ function render(){
    $("vLamp").innerHTML=heroLampu(L);$("hero").dataset.l=L;$("verdict").classList.toggle("long",h.length>16);renderNotes();bdgRender()}
   const cards=[["woodlands",t("wd"),w],["tuas",t("tu"),u]];
   $("cps").className="cps";
-  {const nh=cards.map(([id,name,s])=>cardV2(id,name,s,best===id,bus)).join("")+(bus?stopsCard():otherDirStrip()),key=nh.replace(/ open"/g,'"').replace(/aria-expanded="true"/g,'aria-expanded="false"').replace(/lp[0-9a-z]{5,}/g,"lp");if(key!==S._cpsKey){S._cpsKey=key;$("cps").innerHTML=nh;cpPlace();cpMark()}}
+  {const nh=cards.map(([id,name,s])=>cardV2(id,name,s,best===id||fastEst(w,u,bus)===id,bus)).join("")+(bus?stopsCard():otherDirStrip()),key=nh.replace(/ open"/g,'"').replace(/aria-expanded="true"/g,'aria-expanded="false"').replace(/lp[0-9a-z]{5,}/g,"lp");if(key!==S._cpsKey){S._cpsKey=key;$("cps").innerHTML=nh;cpPlace();cpMark()}}
   cpPlace();document.querySelector("section.more").hidden=bus;   // bus riders get the queue view instead of these tabs
   const today=(S.supa||S.cached)&&Number.isFinite(S.todayCount)?S.todayCount:S.reports.filter(x=>x.at>=midnight()).length;
   const lastAny=[...S.reports,...(S.hist||[])].filter(x=>x.dir===S.dir).reduce((a,x)=>Math.max(a,x.at),0);
   const stale=SUPA_ON&&!S.fresh?(navigator.onLine===false?t("offline"):t("updating")):"";
-  $("comm").innerHTML=t("comm")(today)+(lastAny?`<br>${t("lastAny")(ago(lastAny))}`:"")+(stale?`<br><b>${stale}</b>`:"");
+  $("comm").innerHTML=(qlLabel(),today>=10?t("comm")(today):t("comm0"))+(lastAny?`<br>${t("lastAny")(ago(lastAny))}`:"")+(stale?`<br><b>${stale}</b>`:"");
   $("tHow").innerHTML=t(S.mode==="bus"?"howBus":"howCar");
   $("tgJT").textContent=t("tgJT");$("tgJS").textContent=t("tgJS");
   $("tCtx").textContent=`${t(S.dir)} · ${t(S.mode)}`;
@@ -1185,6 +1409,7 @@ function where(cp){return new Promise(res=>{try{if(!navigator.geolocation)return
 const SUPA_ON=(()=>{try{return /^https?:$/.test(location.protocol)&&!/claude/.test(location.hostname)}catch(e){return false}})();
 // Send one report. Returns ok | limit | cool | busy | bad (rejected, don't retry) | net (no connection, retry later)
 async function sendRec(rec){
+  const v=await sendChecked(rec);if(v!=="old")return v;
   try{
     const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),10000);
     const r=await fetch(SUPA.url+"/rest/v1/crossings",{method:"POST",signal:ctl.signal,headers:{apikey:SUPA.key,"Content-Type":"application/json",Prefer:"return=minimal"},
@@ -1202,21 +1427,22 @@ async function flushQueue(){
   if(!SUPA_ON||flushing)return;flushing=true;
   try{
     let q=store.get("cw_queue",[]).filter(x=>Date.now()-x.at<12*3600e3);let sent=false;
-    while(q.length){const res=await sendRec(q[0]);if(res==="net"||res==="busy")break;if(res==="ok")sent=true;q.shift()}
+    while(q.length){const res=await sendRec({...q[0],late:true});if(res==="net"||res==="busy")break;if(res==="ok")sent=true;q.shift()}
     store.set("cw_queue",q);if(sent)supaLoad().catch(()=>{});
   }finally{flushing=false}
 }
 window.addEventListener("online",()=>flushQueue());
 async function save(cp,mins,src,geo,dir,mode,extra){
   const lim=limited();if(lim)return lim;
-  const rec={cp,dir:dir||S.dir,mode:mode||S.mode,mins:Math.round(mins),at:Date.now(),src,geo,dev:DEV,bp:extra&&extra.bp||null,board:extra&&Number.isFinite(extra.board)?Math.round(extra.board):null};
+  const rec={cp,dir:dir||S.dir,mode:mode||S.mode,mins:Math.round(mins),at:Date.now(),src,geo,dev:DEV,bp:extra&&extra.bp||null,board:extra&&Number.isFinite(extra.board)?Math.round(extra.board):null,sid:extra&&extra.sid||null,back:extra&&extra.back||0,pos:extra&&Array.isArray(extra.pos)?extra.pos.map(x=>Math.round(x*1e4)/1e4):null};
   S.last=rec;
   const mine=()=>store.set("cw_mine",(store.get("cw_mine",0)||0)+1);
   if(SUPA_ON){
     const res=await sendRec(rec);
     if(res==="ok"){mine();store.set("cw_sent",[...store.get("cw_sent",[]).filter(x=>Date.now()-x<864e5),rec.at]);supaLoad().catch(()=>{});return t("thanks")(rec.mins)}
-    if(res==="net"){mine();store.set("cw_sent",[...store.get("cw_sent",[]).filter(x=>Date.now()-x<864e5),rec.at]);store.set("cw_queue",[...store.get("cw_queue",[]),rec]);return t("queued")(rec.mins)}
-    S.last=null;return res==="limit"?t("limit"):res==="cool"?t("cool"):res==="busy"?t("busy"):t("bad");
+    if(res==="net"){mine();store.set("cw_sent",[...store.get("cw_sent",[]).filter(x=>Date.now()-x<864e5),rec.at]);store.set("cw_queue",[...store.get("cw_queue",[]),{...rec,late:true}]);return t("queued")(rec.mins)}
+    if(res==="left"&&extra&&extra.run){S.last=null;store.set("cw_run",extra.run);showRun();askEnd(extra.run,true);return ""}
+    S.last=null;return res==="far"?t("far"):res==="limit"?t("limit"):res==="cool"?t("cool"):res==="busy"?t("busy"):t("bad");
   }
   mine();store.set("cw_sent",[...store.get("cw_sent",[]).filter(x=>Date.now()-x<864e5),rec.at]);
   if(S.db){try{await S.db.doc("crossings/"+rec.at+"-"+Math.random().toString(36).slice(2,8)).set(rec);return t("thanks")(rec.mins)}catch(e){}}
@@ -1434,17 +1660,17 @@ $("startBtn").addEventListener("click",async()=>{
   const run0={start,cp,dir:S.dir,mode:S.mode,bp,stage:bus&&bp&&bp!=="other"?"queue":"go",g0:"na"};
   store.set("cw_run",run0);closeSheet();showRun();
   const p=lastFix&&Date.now()-lastFix.at<120e3?lastFix.p:await getPos();
-  const run=store.get("cw_run",null);if(run&&run.start===start){run.g0=startCheck(run,p);store.set("cw_run",run)}});
-$("boardBtn").addEventListener("click",()=>{const run=store.get("cw_run",null);if(!run)return;run.boardAt=Date.now();run.stage="onbus";store.set("cw_run",run);showRun()});
+  const run=store.get("cw_run",null);if(run&&run.start===start){run.g0=startCheck(run,p);store.set("cw_run",run);startTicket(start,p)}});
+$("boardBtn").addEventListener("click",()=>{const run=store.get("cw_run",null);if(!run)return;run.boardAt=Date.now();run.stage="onbus";store.set("cw_run",run);showRun();if(run.sid)rpcJ("crossing_board",{p_id:run.sid,p_dev:DEV}).catch(()=>{})});
 $("cancelBtn").addEventListener("click",()=>{store.set("cw_run",null);showRun()});
 $("doneBtn").addEventListener("click",async()=>{const run=store.get("cw_run",null);if(!run)return;QS.cleared=Date.now();const m=(Date.now()-(run.boardAt||run.start))/60e3;
   const extra=run.mode==="bus"?{bp:run.bp,board:run.boardAt?(run.boardAt-run.start)/60e3:null}:null;
   store.set("cw_run",null);showRun();if(m<3||m>360){toast(t("bad"));return}
-  const g1=await where(run.cp);if(run.g0==="far"){toast(t("far"));return}
+  const p1=await getPos(),g1=p1?(dist(p1,ZONES[run.cp])<=5?"ok":"far"):"na";if(run.g0==="far"){toast(t("far"));return}
   if(g1==="far"){store.set("cw_run",run);showRun();askEnd(run,true);return}
-  done(await save(run.cp,m,"timer",run.g0==="ok"&&g1==="ok"?"ok":"na",run.dir,run.mode,extra))});
+  done(await save(run.cp,m,"timer",run.g0==="ok"&&g1==="ok"?"ok":"na",run.dir,run.mode,{...(extra||{}),sid:run.sid,pos:p1,run}))});
 $("mBtn").addEventListener("click",async()=>{const m=Number($("mMin").value);if(!(m>=3&&m<=360)){toast(t("bad"));return}
-  closeSheet();done(await save($("tCp").value,m,"manual","na"));$("mMin").value=""});
+  closeSheet();const cp=$("tCp").value,p=await getPos();done(await save(cp,m,"manual","na",null,null,{pos:p}));$("mMin").value=""});
 
 $("langs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.lang=b.dataset.l;store.set("cw_lang",S.lang);render();showRun()});
 $("dirSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.dir=b.dataset.v;store.set("cw_dir",S.dir);render()});
@@ -1455,7 +1681,7 @@ $("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)
 // Share after a crossing
 function siteUrl(){if(SITE_URL)return SITE_URL;try{if(location.protocol==="https:"&&!/claude/.test(location.hostname))return location.origin+location.pathname}catch(e){}return ""}
 let shareText="";
-function done(msg){toast(msg);const r=S.last;S.last=null;if(r)openShare(r)}
+function done(msg){if(msg)toast(msg);const r=S.last;S.last=null;if(r)openShare(r)}
 function openShare(r){
   const u=siteUrl(),tm=new Date(r.at).toLocaleString(t("loc"),{weekday:"short",hour:"numeric",minute:"2-digit"});
   shareText=t("shMsg")(r.cp==="woodlands"?t("wd"):t("tu"),t(r.dir),t(r.mode),r.mins,tm,u);
@@ -1492,7 +1718,7 @@ $("chkOpts").addEventListener("click",async e=>{const b=e.target.closest("button
   store.set("cw_run",null);showRun();
   if(v==="del"){toast(t("discarded"));return}
   const m=elapsedMin(run)-Number(v);if(m<3||m>360){toast(t("bad"));return}
-  done(await save(run.cp,m,"manual","na",run.dir,run.mode))});
+  done(await save(run.cp,m,"manual","na",run.dir,run.mode,{sid:run.sid,back:Number(v)}))});
 function checkRun(){const run=store.get("cw_run",null);if(!run||!$("chkScrim").hidden)return;const el=elapsedMin(run);
   if(el>STALE){store.set("cw_run",null);showRun();toast(t("expired"));return}
   if(run.snooze&&Date.now()<run.snooze)return;
@@ -1507,21 +1733,21 @@ Object.assign(T.en,{noLive:"No live reports yet",noLiveWhy:"These are rough esti
   busLive:m=>`~${m} min after boarding`,noLiveBus:"No live bus reports yet",busWhy:"Check the bus stop queues below",busQone:(n,l)=>`Latest queue report: ${n} (${l})`,busBoth:(a,b)=>`Woodlands ~${a} · Tuas ~${b} min`,busLiveCp:(n,m)=>`${n} buses: ~${m} min`,
   busQnow:(n,l)=>`Shortest queue now: ${n} (${l})`,tuasBus:"Tuas bus routes aren't covered yet.",
   tap:"Tap for details ›",dLatest:"Latest reports",dNone:"No reports in the last 90 minutes. Be the first!",dAgo:m=>`${m} min ago`,
-  dChk:"✓ checked",dTimed:"timed",dTyped:"typed in",dHrs:"Next 12 hrs (sample pattern)",dCams:"Live cameras",dCamWait:"Loading cameras…",
+  dChk:"✓ checked",dTimed:"timed",dTyped:"typed in",dHrs:"Next 12 hrs (sample pattern)",dCams:"Live cameras",dCamWait:"Loading cameras…",camLoad:"loading…",camRetry:"didn't load, tap to retry",camTap:"Tap to reload this photo",
   dStops:"Bus stop queues",dTime:"Time my crossing here",close:"Close"});
 Object.assign(T.zh,{noLive:"暂时没有实时数据",noLiveWhy:"下面只是大概估计。来当今天第一个计时的人吧！",
   liveOne:(n,m)=>`${n}：约 ${m} 分钟`,liveOneWhy:o=>`来自真实回报 · ${o}只是估计`,
   busLive:m=>`上车后约 ${m} 分钟过关`,noLiveBus:"暂时没有巴士实时数据",busWhy:"看看下面各车站排队情况",busQone:(n,l)=>`最新排队回报：${n}（${l}）`,busBoth:(a,b)=>`兀兰 ~${a} · 大士 ~${b} 分钟`,busLiveCp:(n,m)=>`${n}巴士：约 ${m} 分钟`,
   busQnow:(n,l)=>`目前排队最少：${n}（${l}）`,tuasBus:"大士的巴士路线暂未收录。",
   tap:"查看详情 ›",dLatest:"最新回报",dNone:"过去90分钟没有回报。来当第一个吧！",dAgo:m=>`${m} 分钟前`,
-  dChk:"✓ 已核实",dTimed:"计时",dTyped:"手动输入",dHrs:"未来12小时（参考规律）",dCams:"实时摄像头",dCamWait:"摄像头加载中…",
+  dChk:"✓ 已核实",dTimed:"计时",dTyped:"手动输入",dHrs:"未来12小时（参考规律）",dCams:"实时摄像头",dCamWait:"摄像头加载中…",camLoad:"加载中…",camRetry:"加载失败，点一下重试",camTap:"点一下重新加载这张照片",
   dStops:"巴士站排队情况",dTime:"我要在这里计时",close:"关闭"});
 Object.assign(T.ms,{noLive:"Belum ada laporan langsung",noLiveWhy:"Ini anggaran kasar sahaja. Jadilah yang pertama merekod lintasan anda!",
   liveOne:(n,m)=>`${n}: ~${m} min`,liveOneWhy:o=>`Daripada laporan sebenar · ${o} hanya anggaran`,
   busLive:m=>`~${m} min selepas naik bas`,noLiveBus:"Belum ada laporan bas langsung",busWhy:"Semak barisan di hentian bas di bawah",busQone:(n,l)=>`Laporan barisan terkini: ${n} (${l})`,busBoth:(a,b)=>`Woodlands ~${a} · Tuas ~${b} min`,busLiveCp:(n,m)=>`Bas ${n}: ~${m} min`,
   busQnow:(n,l)=>`Barisan paling pendek: ${n} (${l})`,tuasBus:"Laluan bas Tuas belum dimasukkan.",
   tap:"Lihat butiran ›",dLatest:"Laporan terkini",dNone:"Tiada laporan dalam 90 minit lepas. Jadilah yang pertama!",dAgo:m=>`${m} min lalu`,
-  dChk:"✓ disemak",dTimed:"dipemasa",dTyped:"ditaip",dHrs:"12 jam akan datang (corak contoh)",dCams:"Kamera langsung",dCamWait:"Memuatkan kamera…",
+  dChk:"✓ disemak",dTimed:"dipemasa",dTyped:"ditaip",dHrs:"12 jam akan datang (corak contoh)",dCams:"Kamera langsung",dCamWait:"Memuatkan kamera…",camLoad:"memuatkan…",camRetry:"gagal dimuat, ketik untuk cuba lagi",camTap:"Ketik untuk muat semula foto ini",
   dStops:"Barisan di hentian bas",dTime:"Rekod lintasan saya di sini",close:"Tutup"});
 Object.assign(T.en,{cg:"Normal",ca:"Busy",cr:"Very busy",lwTag:"last week, this hour",lastRep:(m,a)=>`Last report: ${m} min, ${a}`,latest:a=>`Latest ${a}`,
   agoM:m=>`${m} min ago`,agoH:h=>`${h} hr${h==1?"":"s"} ago`,agoD:d=>`${d} day${d==1?"":"s"} ago`,
@@ -1568,14 +1794,23 @@ function openCp(cp){
   if(was)P.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"nearest"});
   if(!cams.length&&!camBusy)loadCams(true);
 }
-// Camera photos: build once, then swap each photo only after the newer one has finished loading (no blank flash)
+// Camera photos: each photo is downloaded once, in the background, retried if it fails,
+// and only then put on screen. Until then the previous good photo (or a grey placeholder) stays.
+function camImg(url,tries=3){return new Promise((ok,no)=>{const go=n=>{const im=new Image();im.referrerPolicy="no-referrer";im.decoding="async";
+  im.onload=()=>{if(!im.naturalWidth)return fail();(im.decode?im.decode():Promise.resolve()).then(()=>ok(im),()=>fail())};
+  const fail=()=>n>1?setTimeout(()=>go(n-1),1500*(tries-n+1)):no();im.onerror=fail;im.src=url};go(tries)})}
+function camPut(f,c,cap){f.dataset.want=c.image;f.classList.remove("camfail");
+  camImg(c.image).then(im=>{if(f.dataset.want!==c.image)return;im.alt=CAMS[c.camera_id]||"";const old=f.querySelector("img");old?old.replaceWith(im):f.querySelector(".camph").replaceWith(im);
+    f.querySelector("figcaption").textContent=cap(c);f.classList.add("camok")},
+   ()=>{if(f.dataset.want!==c.image)return;f.classList.add("camfail");if(!f.querySelector("img"))f.querySelector("figcaption").textContent=`${CAMS[c.camera_id]} · ${t("camRetry")}`})}
 function camFill(body,cams){const box=$("cpCam"),sig=cams.map(c=>c.camera_id+"@"+c.timestamp).join("|");if(body._c===sig)return;
   const cap=c=>`${CAMS[c.camera_id]} · ${new Date(c.timestamp).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}`;
   const figs=[...box.querySelectorAll("figure")],same=cams.length&&figs.length===cams.length&&figs.every((f,i)=>f.dataset.id===cams[i].camera_id);
   body._c=sig;
-  if(same){cams.forEach((c,i)=>{const f=figs[i],img=f.querySelector("img"),fc=f.querySelector("figcaption");if(img.getAttribute("src")===c.image){fc.textContent=cap(c);return}
-    const n=new Image();n.referrerPolicy="no-referrer";n.onload=()=>{img.src=c.image;fc.textContent=cap(c)};n.src=c.image});return}
-  box.innerHTML=`<h3>${t("dCams")}</h3>`+(cams.length?`<div class="grid">${cams.map(c=>`<figure data-id="${esc(c.camera_id)}"><img src="${esc(c.image)}" alt="${esc(CAMS[c.camera_id])}" referrerpolicy="no-referrer"><figcaption>${esc(cap(c))}</figcaption></figure>`).join("")}</div>`:`<p class="mut" style="margin:0">${t("dCamWait")}</p>`)}
+  if(!same){box.innerHTML=`<h3>${t("dCams")}</h3>`+(cams.length?`<div class="grid">${cams.map(c=>`<figure data-id="${esc(c.camera_id)}" title="${esc(t("camTap"))}"><div class="camph"></div><figcaption>${esc(CAMS[c.camera_id])} · ${esc(t("camLoad"))}</figcaption></figure>`).join("")}</div>`:`<p class="mut" style="margin:0">${t("dCamWait")}</p>`);
+    box.onclick=e=>{const f=e.target.closest("figure");if(!f)return;const c=(box._cams||[]).find(x=>x.camera_id===f.dataset.id);if(c){f.dataset.want="";camPut(f,c,cap)}}}
+  box._cams=cams;
+  const F=[...box.querySelectorAll("figure")];cams.forEach((c,i)=>{const f=F[i];if(f&&f.dataset.want!==c.image&&f.querySelector("img")?.src!==c.image)camPut(f,c,cap)})}
 function closeCp(){$("cpScrim").hidden=true;S.cpOpen=null;cpMark()}
 function cpMark(){for(const c of $("cps").querySelectorAll(".cp[data-cp]")){const o=!$("cpScrim").hidden&&c.dataset.cp===S.cpOpen;c.classList.toggle("open",o);c.setAttribute("aria-expanded",o)}}
 // keep the details panel inside the card grid, straight under the two big cards
@@ -1990,7 +2225,7 @@ Object.assign(T.en,{bdgT:"My badges"});Object.assign(T.zh,{bdgT:"我的徽章"})
 render();
 $("rcBoard").onclick=()=>$("boardBtn").click();$("rcDone").onclick=()=>$("doneBtn").click();if(SUPA_ON&&"serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{})})}
 setInterval(render,60e3);
-if(firstVisit&&!store.get("cw_run",null)){onbLang();$("onbScrim").hidden=false}
+if(firstVisit&&!store.get("cw_run",null))modeHint();
 }
 </script>
 <!-- Cloudflare Web Analytics: counts visits, no cookies, no personal data --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "5a3ea19486d849af8e224f572217dab7"}'></script><!-- End Cloudflare Web Analytics -->
@@ -2273,5 +2508,71 @@ body.timing .dock .clock::before{content:"";position:absolute;left:2px;top:50%;w
 <style id="cmpgap">.cmp{margin-top:14px!important}.feed{margin-top:14px!important}</style>
 <style id="cardedge">.cmp,.feed{border:2px solid var(--line)!important;box-shadow:0 5px 0 var(--edge);border-radius:24px}.stopbox{box-shadow:0 5px 0 var(--edge)}</style>
 <style id="hcard">.panel.hcard{background:var(--card);border:2px solid var(--line);border-radius:24px;box-shadow:0 5px 0 var(--edge);padding:12px 14px!important;margin-top:4px}.more{padding-top:10px!important}</style>
+<style id="camload">#cpCam figure{cursor:pointer}#cpCam .camph,#cpCam figure img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:14px;background:light-dark(#e6ece9,#2a3230)}#cpCam .camph{animation:camph 1.4s ease-in-out infinite}@keyframes camph{50%{opacity:.55}}@media (prefers-reduced-motion:reduce){#cpCam .camph{animation:none}}#cpCam figure.camfail figcaption{color:var(--warn,#b45309)}</style>
+<style id="inc">.cp .inc{display:flex;gap:8px;align-items:flex-start;margin-top:10px;padding:9px 12px;border-radius:14px;background:light-dark(#fff4d6,#3a3018);border:1.5px solid light-dark(#f2c94c,#8a6d1f);color:light-dark(#6b4e00,#f5d98a);font-size:.86rem;line-height:1.35}.cp .inc b{font-weight:700}.cp .inc .inc-m{opacity:.9}.cp .inc-i{font-size:1rem;line-height:1.2}.cp .inc-more{margin-top:4px;font-size:.78rem;color:var(--mut,#6b7280);padding-left:4px}</style>
+<style id="inc2">.cp .inc-i{flex:0 0 1.4em;text-align:center}</style>
+<style id="quicklog">.dock .in .cta{flex:1 1 auto}.dock .cta2{flex:0 0 auto;min-height:56px;padding:0 16px;border-radius:999px;background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:0 4px 0 var(--edge);font-weight:800;font-size:15px;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.dock .cta2:active{transform:translateY(2px);box-shadow:0 2px 0 var(--edge)}
+@media (max-width:380px){.dock .cta{font-size:17px!important}.dock .cta2{padding:0 12px;font-size:14px}}
+.ql h2{margin:0 0 4px}.ql-cp{display:flex;gap:6px;margin:12px 0 4px;background:var(--seg);padding:4px;border-radius:999px}.ql-cp button{flex:1;min-height:42px;border-radius:999px;font-weight:700}
+.ql-cp button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}.ql-s{margin:12px 0 8px;font-weight:600}
+.ql-chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ql-chips button{min-height:56px;border-radius:16px;background:var(--y);color:#161616;font-weight:800;font-size:20px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.12)}
+.ql-chips button::after{content:" min";font-size:13px;font-weight:700}.ql-o{display:flex;gap:8px;margin-top:10px}.ql-o input{flex:1;min-height:48px}.ql-n{font-size:13px;margin:10px 0 0}</style>
+<style id="quicklog2">.dock #dIdle .cta{white-space:nowrap;font-size:18px!important;padding:0 14px;min-width:0}.dock .cta2{padding:0 14px;font-size:14px}
+@media (max-width:370px){.dock #dIdle .cta{font-size:16px!important;padding:0 10px}.dock .cta2{padding:0 10px;font-size:13px}.dock .cta2 span[aria-hidden]{display:none}}
+.ql-o button{min-height:48px;padding:0 20px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:800}</style>
+<style id="quicklog3">@media (max-width:340px){.dock #dIdle .cta{font-size:14px!important;padding:0 8px}.dock .cta2{font-size:12px;padding:0 8px}}</style>
+<style id="mhint">#modeSeg.hint{box-shadow:0 0 0 3px var(--y),0 0 0 7px rgba(255,196,0,.28);animation:mhp 1.6s ease-in-out 3}@keyframes mhp{50%{box-shadow:0 0 0 3px var(--y),0 0 0 11px rgba(255,196,0,.12)}}
+.mhint{margin:8px 4px 0;font-weight:700;font-size:14px;color:light-dark(#7a5a00,#f5d98a);display:flex;align-items:center;gap:6px}.mhint::before{content:"👆";font-size:16px}
+@media (prefers-reduced-motion:reduce){#modeSeg.hint{animation:none}}</style>
+<style id="hbest">.hbest{display:flex;gap:8px;align-items:flex-start;margin:6px 0 10px;padding:10px 12px;border-radius:14px;background:light-dark(#eaf7ef,#1d2b24);font-size:15px;line-height:1.4}.hbest small{display:block;color:var(--mut);font-size:12.5px;margin-top:2px}.hbest b{font-weight:700}</style>
+<style id="hbest2">.hbest>span:first-child{flex:0 0 1.4em;text-align:center}.hbest{margin:10px 0 12px}</style>
+<style id="halert">.halert{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center;margin-top:14px;padding:12px;border-radius:16px;background:light-dark(#eef6fd,#1b2733);border:1.5px solid light-dark(#cfe4f7,#2c4459)}
+.halert .al-i{grid-row:span 2;font-size:20px}.halert .al-t{font-size:14.5px;line-height:1.35}.halert .al-r{grid-column:2;display:flex;gap:8px}
+.halert select{flex:1;min-height:44px;border-radius:12px;padding:0 10px;font-weight:700;background:var(--card);border:1.5px solid var(--line);color:var(--ink)}
+.halert button{min-height:44px;padding:0 16px;border-radius:999px;background:#229ed9;color:#fff;font-weight:800;white-space:nowrap}
+.halert .al-n{grid-column:2;color:var(--mut);font-size:12.5px}</style>
+<style id="drv">.drv{margin-top:14px;background:var(--card);border:2px solid var(--line);border-radius:24px;box-shadow:0 5px 0 var(--edge);overflow:hidden}
+.drv summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:54px;padding:0 16px;font-weight:700;cursor:pointer}.drv summary::-webkit-details-marker{display:none}
+.drv summary span:first-child{flex:0 0 1.4em;text-align:center}.drv .drv-c{margin-left:auto;color:var(--mut);transition:transform .2s}.drv[open] .drv-c{transform:rotate(180deg)}
+.drv-b{padding:0 16px 14px}.drv-h{margin:6px 0 4px;font-size:13px;font-weight:700;color:var(--mut)}.drv ul{margin:0 0 6px;padding-left:18px}.drv li{margin:6px 0;line-height:1.4;font-size:14.5px}
+.drv-s{margin:10px 0 0;font-size:12px;color:var(--mut)}@media (prefers-reduced-motion:reduce){.drv .drv-c{transition:none}}</style>
+<style id="polish">
+/* one active style everywhere: JalanLah green */
+.langs button[aria-pressed=true],.hsw button[aria-pressed=true],.ql-cp button[aria-pressed="true"]{background:var(--go)!important;color:#fff!important;box-shadow:inset 0 -3px 0 rgba(0,0,0,.16)}
+.cmp-i.on{border-color:var(--go)!important;background:light-dark(#eef9f2,#1a2a21)}
+/* compare: numbers in ink, a small coloured dot shows calm / busy / peak */
+.cmp-v.lv-g,.cmp-v.lv-a,.cmp-v.lv-r{color:var(--ink)}
+.cmp-v.lv-g::before,.cmp-v.lv-a::before,.cmp-v.lv-r::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin:0 5px 2px 0;vertical-align:middle}
+.cmp-v.lv-g::before{background:var(--go)}.cmp-v.lv-a::before{background:#f0a020}.cmp-v.lv-r::before{background:var(--red)}
+/* RTS: "coming soon", not an empty drop zone */
+#modeSeg .rts-b{border:0!important;background:light-dark(#eef2f0,#26302b)}
+#modeSeg .rts-b small{background:light-dark(#fde8e8,#3a1f20);color:#d23c40;border-radius:999px;padding:1px 6px;margin-top:2px}
+.cmp-rts{border:2px solid transparent!important;background:light-dark(#f1f5f3,#222b27)!important}
+.cmp-rts .cmp-c{background:light-dark(#fde8e8,#3a1f20);border-radius:999px;padding:1px 8px}
+/* home-screen tip: quiet button, so the yellow belongs to the main actions */
+.note.n-hs .n-b{background:var(--card)!important;color:var(--ink)!important;border:2px solid var(--line);box-shadow:none!important}
+/* camera button with a label */
+.cp .ic-btn[data-cam]{width:auto!important;padding:0 11px;border-radius:999px!important;display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;color:var(--ink)}
+.cp .ic-btn[data-cam] .cam-l{font-size:12.5px}
+/* no orphan words */
+.comm,.mhint,.verdict p,.meta{text-wrap:pretty}.comm{text-wrap:balance}
+</style>
+<style id="fold">
+/* fit the first checkpoint card above the bottom buttons on a standard iPhone */
+.note.n-hs{padding:6px 6px 6px 12px;gap:10px;border-radius:999px;box-shadow:none}
+.note.n-hs .n-ic{display:none}.note.n-hs #hsTx{display:none}.note.n-hs .n-tx b{font-size:14.5px}
+.note.n-hs .n-b{min-height:32px;padding:0 12px;font-size:14px}.note.n-hs .n-x{min-height:32px}
+.notes{margin-bottom:8px}
+.bubble{padding:12px 16px;margin-bottom:10px}
+.hero-lp svg{width:86px;height:auto}
+.pick{margin-top:10px}
+</style>
+<style id="fold2">header{padding:10px 0 4px}.pick{gap:6px}.cp-main .lampu{margin:-8px 0 -10px}</style>
+<style id="cmpwrap">.cmp-v{white-space:nowrap;font-size:clamp(15px,4.3vw,18px)!important;letter-spacing:-.2px}.cmp-v small{display:block;margin-top:1px}.cmp-v.lv-g::before,.cmp-v.lv-a::before,.cmp-v.lv-r::before{width:7px;height:7px;margin-right:3px}</style>
+<style id="cmpdot">.cmp-v.lv-g::before,.cmp-v.lv-a::before,.cmp-v.lv-r::before{content:none!important}
+.cmp-v small::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin:0 4px 1px 0;vertical-align:middle;background:var(--mut)}
+.cmp-v.lv-g small::before{background:var(--go)}.cmp-v.lv-a small::before{background:#f0a020}.cmp-v.lv-r small::before{background:var(--red)}</style>
+<style id="cmp320">@media (max-width:340px){.cmp-v{font-size:13.5px!important;letter-spacing:-.4px}}</style>
 </body>
 </html>
