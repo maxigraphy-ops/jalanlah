@@ -450,6 +450,7 @@ header.sky .langs{box-shadow:0 2px 8px light-dark(rgba(60,80,110,.12),rgba(0,0,0
 @media (max-width:360px){header.sky .top{padding-bottom:38px}}
 .one-rep{margin-top:6px;font-size:13.5px;color:var(--ink);background:light-dark(#eef8f1,#1d2b23);border:1px solid light-dark(#cfe8d8,#2c4436);border-radius:10px;padding:6px 10px;line-height:1.35}
 .n-rule a{color:var(--go);font-weight:700;text-decoration:none;white-space:nowrap}
+.n-mini{align-items:flex-start;padding-top:8px;padding-bottom:8px}.n-mini details{flex:1;min-width:0}.n-mini summary{display:flex;align-items:center;gap:8px;list-style:none;cursor:pointer;min-height:34px}.n-mini summary::-webkit-details-marker{display:none}.n-mini summary b{flex:1;min-width:0}.n-mini .n-ic{font-size:16px;width:26px;height:26px;min-width:26px;flex:0 0 26px;background:none;box-shadow:none;border:0;padding:0}.n-mini summary b{font-size:.92rem;line-height:1.3}.n-mini .n-dt{flex:none;color:var(--go);font-weight:700;font-size:.85rem;white-space:nowrap}.n-mini details[open] .n-dt{display:none}.n-mini p{margin:4px 0 2px;font-size:.88rem;line-height:1.4}.n-mini summary:focus-visible{outline:3px solid var(--go);outline-offset:2px;border-radius:6px}
 </style>
 <div class="scrim" id="jamScrim" hidden>
   <div class="sheet chk jam-s" role="dialog" aria-modal="true" aria-labelledby="jamT">
@@ -805,7 +806,7 @@ function holNote(d){const ht=HT[S.lang]||HT.en,li={en:1,zh:2,ms:3}[S.lang]||1;
   return null}
 function renderNotes(){const el=$("notes");if(!el)return;const hid=store.get("cw_nd",{}),out=[];const n=holNote(sgDate());
   if(n&&!hid[n.id])out.push(`<div class="note n-day"><span class="n-ic n-lp" aria-hidden="true">${n.k?lampuFest(n.k,52):n.i}</span><div class="n-tx"><b>${n.t}</b><span>${n.x}</span></div><button class="n-x" data-nx="${n.id}" aria-label="${v2("close")}">✕</button></div>`);
-  const rn=typeof rulesNote==="function"&&rulesNote();if(rn&&!hid[rn.id])out.push(`<div class="note n-rule"><span class="n-ic" aria-hidden="true">📋</span><div class="n-tx"><b>${rn.t}</b><span>${rn.x} <a href="${rn.href}">${v2("rnMore")}</a></span></div><button class="n-x" data-nx="${rn.id}" aria-label="${v2("close")}">✕</button></div>`);
+  const rn=typeof rulesNote==="function"&&rulesNote();if(rn&&!hid[rn.id])out.push(rulesHtml(rn,out.length>0));
   const app=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
   if(!app&&!hid.hs&&hsReady()&&!out.length)out.push(`<div class="note n-hs"><span class="n-ic" aria-hidden="true">${lampu("g",34)}</span><div class="n-tx"><b>${v2("hsT")}</b><span id="hsTx">${v2("hsS")}</span></div><button class="n-b" id="hsB">${v2("hsB")}</button><button class="n-x" data-nx="hs" aria-label="${v2("close")}">✕</button></div>`);
   el.innerHTML=out.join("")}
@@ -1736,18 +1737,23 @@ const HDS=(()=>{let cv,cx,hd,sc="",raf=0,last=0,W=0,H=0,gy=60,drops=[],cl=[],sta
 Object.assign(V2.en,{oneRep:(m,a)=>`🟢 1 live report: <b>${m} min</b> · ${a}. One more makes it live.`});
 Object.assign(V2.zh,{oneRep:(m,a)=>`🟢 1 个现场回报：<b>${m} 分钟</b> · ${a}。再多一个就会显示实时时间。`});
 Object.assign(V2.ms,{oneRep:(m,a)=>`🟢 1 laporan langsung: <b>${m} min</b> · ${a}. Satu lagi untuk paparan langsung.`});
+// Full card on its own; a one-line card that opens on tap when another notice (like a holiday) is already showing
+function rulesHtml(rn,mini){const x=`<button class="n-x" data-nx="${rn.id}" aria-label="${v2("close")}">✕</button>`;
+  if(!mini)return `<div class="note n-rule"><span class="n-ic" aria-hidden="true">📋</span><div class="n-tx"><b>${rn.t}</b><span>${rn.x} <a href="${rn.href}">${v2("rnMore")}</a></span></div>${x}</div>`;
+  return `<div class="note n-rule n-mini"><details><summary><span class="n-ic" aria-hidden="true">📋</span><b>${rn.t}</b><span class="n-dt">${v2("rnMore")} <span aria-hidden="true">▾</span></span></summary>`+
+    `<p>${rn.x} <a href="${rn.href}">${v2("rnGuide")}</a></p></details>${x}</div>`}
 function rulesNote(){const d=sgDate();if(d>"2027-01-11")return null;const L=S.lang==="zh"?"/zh":S.lang==="ms"?"/ms":"",car=S.mode!=="bus";
   if(S.dir==="sg2my")return{id:"rA"+(car?"c":"b"),t:v2("rnT1"),x:car?v2("rnSgCar"):v2("rnSgBus"),href:L+(car?"/driving-checklist":"/sg-jb-bus-guide")};
   if(!car)return null;return{id:"rB",t:v2("rnT2"),x:v2("rnMyCar"),href:L+"/driving-checklist"}}
-Object.assign(V2.en,{rnMore:"Details",rnT1:"New rules for entering Malaysia",rnT2:"New from 1 Jan for Malaysian vehicles",
+Object.assign(V2.en,{rnMore:"Details",rnGuide:"Read the guide",rnT1:"New rules for entering Malaysia",rnT2:"New from 1 Jan for Malaysian vehicles",
   rnSgCar:"From 1 Jan, Singapore passport holders must submit the free MDAC arrival card online before entering. From 4 Jan, Singapore cars with unpaid JPJ summonses can't leave Malaysia.",
   rnSgBus:"From 1 Jan, Singapore passport holders must submit the free MDAC arrival card online, on the day or up to 2 days before entering.",
   rnMyCar:"Singapore's VEP is S$50 a day for cars (S$7 motorcycles) on weekdays, with no more free days. Any unpaid Singapore fine blocks your VEP."});
-Object.assign(V2.zh,{rnMore:"详情",rnT1:"入境马来西亚的新规定",rnT2:"1月1日起，马来西亚车辆的新规定",
+Object.assign(V2.zh,{rnMore:"详情",rnGuide:"查看指南",rnT1:"入境马来西亚的新规定",rnT2:"1月1日起，马来西亚车辆的新规定",
   rnSgCar:"1月1日起，持新加坡护照者入境前必须上网提交免费的 MDAC 入境卡。1月4日起，有未缴 JPJ 罚单的新加坡车辆不能离开马来西亚。",
   rnSgBus:"1月1日起，持新加坡护照者必须在入境当天或之前2天内，上网提交免费的 MDAC 入境卡。",
   rnMyCar:"新加坡 VEP 平日每天 S$50（摩托车 S$7），不再有免费天数。有任何未缴的新加坡罚款，就不能取得 VEP。"});
-Object.assign(V2.ms,{rnMore:"Butiran",rnT1:"Peraturan baharu masuk ke Malaysia",rnT2:"Baharu mulai 1 Jan untuk kenderaan Malaysia",
+Object.assign(V2.ms,{rnMore:"Butiran",rnGuide:"Baca panduan",rnT1:"Peraturan baharu masuk ke Malaysia",rnT2:"Baharu mulai 1 Jan untuk kenderaan Malaysia",
   rnSgCar:"Mulai 1 Jan, pemegang pasport Singapura mesti menghantar kad ketibaan MDAC percuma dalam talian sebelum masuk. Mulai 4 Jan, kereta Singapura dengan saman JPJ tertunggak tidak boleh keluar dari Malaysia.",
   rnSgBus:"Mulai 1 Jan, pemegang pasport Singapura mesti menghantar kad ketibaan MDAC percuma dalam talian, pada hari itu atau sehingga 2 hari sebelum masuk.",
   rnMyCar:"VEP Singapura S$50 sehari untuk kereta (S$7 motosikal) pada hari bekerja, tanpa hari percuma lagi. Apa-apa denda Singapura yang belum dibayar menyekat VEP anda."});
@@ -2607,7 +2613,7 @@ window.addEventListener("offline",()=>render());
     for(const [k,v] of R){if(h.includes(k)){src=v;break}}
     if(!src)src=h.replace(/^www\./,"").slice(0,24)||"";
   }
-  const rn=typeof rulesNote==="function"&&rulesNote();if(rn&&!hid[rn.id])out.push(`<div class="note n-rule"><span class="n-ic" aria-hidden="true">📋</span><div class="n-tx"><b>${rn.t}</b><span>${rn.x} <a href="${rn.href}">${v2("rnMore")}</a></span></div><button class="n-x" data-nx="${rn.id}" aria-label="${v2("close")}">✕</button></div>`);
+  const rn=typeof rulesNote==="function"&&rulesNote();if(rn&&!hid[rn.id])out.push(rulesHtml(rn,out.length>0));
   const app=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
   if(!src)src=app?"home-screen":"direct";
   // remember the first platform this person ever came from
