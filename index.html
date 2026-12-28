@@ -51,7 +51,7 @@ button{cursor:pointer;min-height:44px;border-radius:12px;border:0;background:non
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<style id="inc3">.cp button.inc-more{display:inline-flex;align-items:center;gap:4px;margin:4px 0 0;padding:8px 6px;min-height:36px;background:none;border:0;color:var(--go,#139a52);font:600 .82rem/1.3 Inter,system-ui,sans-serif;cursor:pointer;border-radius:8px}.cp button.inc-more:focus-visible{outline:3px solid var(--go,#139a52);outline-offset:1px}.cp .inc-rest .inc{margin-top:6px}</style></head>
+<style id="inc3">.cp button.inc-more{display:inline-flex;align-items:center;gap:4px;margin:4px 0 0;padding:8px 6px;min-height:36px;background:none;border:0;color:var(--go,#139a52);font:600 .82rem/1.3 Inter,system-ui,sans-serif;cursor:pointer;border-radius:8px}.cp button.inc-more:focus-visible{outline:3px solid var(--go,#139a52);outline-offset:1px}.cp .inc-rest .inc{margin-top:6px}</style><style>.ql-tot{display:flex;gap:10px;align-items:center;margin:10px 0 4px;font-size:.95rem;cursor:pointer}.ql-tot input{width:20px;height:20px;accent-color:var(--go,#139a52)}</style></head>
 <body>
 <div class="wxbg" id="wxBg" aria-hidden="true"><div class="b-sky"></div><div class="b-stars"></div><div class="b-sun"></div><div class="b-moon"></div><div class="b-cl c1"></div><div class="b-cl c2"></div><div class="b-cl c3"></div><div class="b-glow"></div><canvas class="b-rainc" id="wxRain"></canvas></div><div class="wxflash" aria-hidden="true"></div>
 
@@ -834,17 +834,44 @@ function trail(cp){const now=Date.now(),r=S.reports.filter(x=>x.cp===cp&&x.dir==
   if(!r.length)return "";
   return `<div class="trail" aria-label="${r.length}"><div class="tr-line">${r.map(x=>`<i class="tr-d ${lvlOf(cp,x.mins)}" style="left:${(100-(now-x.at)/(90*60e3)*100).toFixed(1)}%" title="${x.mins} ${t("min")}"></i>`).join("")}</div><div class="tr-lab"><span>${v2("ago90")}</span><span>${v2("now")}</span></div></div>`}
 const NAVQ={sg2my:{woodlands:"Woodlands Checkpoint",tuas:"Tuas Checkpoint"},my2sg:{woodlands:"Bangunan Sultan Iskandar CIQ",tuas:"Kompleks Sultan Abu Bakar CIQ"}};
-function cardV2(id,name,s,isBest,bus){const L=s.src==="hol"?"a":s.src==="tt"?ttLvl(s):lvlOf(id,s.mins);
-  const meta=s.src==="hol"?`${bus?t("afterBoard")+" · ":""}${v2("hol")} <span class="tt-src">${v2("holSrc")}</span>`:s.src==="tt"?`${s.q?v2("rq")(s.road,s.q[0],s.q[1],s.qHol):v2("tt")}${s.incBuf?v2("incBuf")(s.incBuf,incName(s.incTy)):""} <span class="tt-src">${v2("ttSrc")}</span>`:
-    s.est?`${bus?t("afterBoard")+" · ":""}${s.clr?`<b>${v2("clrBus")}</b> `:""}<span class="est">${s.src==="lw"?t("lwTag"):t("est")}</span>`:
-    `${bus?t("afterBoard")+" · ":""}${t("reps")(s.n)}${s.v?`, ${v2("vfy")(s.v)}`:""} · ${t("latest")(ago(s.lastAt))}`;
+// Waits at bus stops, from everyone who tapped "On the bus" in the last 90 min (finished or not)
+S.stopW=null;
+async function loadStopW(){if(!SUPA_ON)return;try{const r=await fetch(SUPA.url+"/rest/v1/rpc/stop_waits",{method:"POST",headers:{apikey:SUPA.key,"Content-Type":"application/json"},body:"{}"});
+  if(!r.ok)return;const j=await r.json();if(Array.isArray(j)){S.stopW=j.map(x=>({bp:x.bp,mins:Number(x.mins),at:Date.parse(x.at),ok:!!x.ok})).filter(x=>x.mins>=0);if(S.mode==="bus")render()}}catch(e){}}
+setTimeout(loadStopW,1500);setInterval(()=>{if(!document.hidden&&S.mode==="bus")loadStopW()},2*60e3);
+// Timed waits for one stop in the last 45 min: newer ones count more (same fade as live reports)
+function stopLive(bp){const now=Date.now();let w=(S.stopW||[]).filter(x=>x.bp===bp&&now-x.at<45*60e3);
+  if(!S.stopW)w=S.reports.filter(x=>x.mode==="bus"&&x.bp===bp&&Number.isFinite(x.board)&&now-x.at<45*60e3).map(x=>({mins:x.board,at:x.at,ok:x.geo==="ok"}));
+  if(!w.length)return null;const wt=x=>(x.ok?1:.6)*Math.exp(-0.025*Math.max(0,(now-x.at)/60e3)),a=[...w].sort((p,q)=>p.mins-q.mins),tot=a.reduce((t,x)=>t+wt(x),0);
+  let c=0,m=a[a.length-1].mins;for(const x of a){c+=wt(x);if(c>=tot/2){m=x.mins;break}}return {m:Math.max(1,Math.round(m)),n:w.length}}
+// Stop wait range: timed waits > queue taps (Short / Long / Very long) > a default
+function stopEst(bp){const lv=stopLive(bp);if(lv)return {lo:lv.m,hi:lv.m,src:"live",n:lv.n};
+  const q=busLevel(bp);if(q>=1)return {lo:[0,0,10,25][q],hi:[0,10,25,45][q],src:"tap"};return {lo:5,hi:15,src:"def"}}
+const BUS_DEF={"woodlands:sg2my":"kranji","woodlands:my2sg":"jbs","tuas:sg2my":"jth","tuas:my2sg":"perling"};
+function busStopFor(cp){const o=S.stopOpen;return o&&BPS[o]&&BPS[o].cp===cp&&BPS[o].dir===S.dir?o:BUS_DEF[cp+":"+S.dir]}
+// Bus card: total = stop wait + crossing (boarding to cleared)
+function busTot(cp,x){if(!x)return x;const bp=busStopFor(cp);if(!bp)return x;const sw=stopEst(bp);
+  const cr=x.src==="hol"&&x.lo!=null?[Math.round(x.lo*60),Math.round(x.hi*60)]:x.lo!=null&&x.hi!=null?[x.lo,x.hi]:[x.mins,x.mins];
+  return {...x,tot:{lo:sw.lo+cr[0],hi:sw.hi+cr[1],sw,bp,cr}}}
+const rangeTx=(a,b)=>a===b?`~${a} ${t("min")}`:`~${a}–${b} ${t("min")}`;
+// Colour: a stop wait longer than a normal ~10 min makes the card busier
+function busLvl(id,s,L0){const o=s.tot,extra=Math.max(0,(o.sw.lo+o.sw.hi)/2-10),c=(o.cr[0]+o.cr[1])/2,k="gar",l=lvlOf(id,c+extra);return k.indexOf(l)>k.indexOf(L0)?l:L0}
+function busNum(s){const o=s.tot;return o.hi-o.lo>=3?`${o.lo}–${o.hi}<small>${t("min")}</small>`:`~${Math.round((o.lo+o.hi)/2)}<small>${t("min")}</small>`}
+function busLeg(s){return s.tot?v2("busLegs")(rangeTx(s.tot.sw.lo,s.tot.sw.hi),esc(bpName(s.tot.bp)),rangeTx(s.tot.cr[0],s.tot.cr[1])):t("afterBoard")}
+Object.assign(V2.en,{busLegs:(w,b,c)=>`${w} at ${b} + ${c} crossing`});
+Object.assign(V2.zh,{busLegs:(w,b,c)=>`在${b}等车 ${w} + 过关 ${c}`});
+Object.assign(V2.ms,{busLegs:(w,b,c)=>`${w} di ${b} + ${c} melintas`});
+function cardV2(id,name,s,isBest,bus){const L0=s.src==="hol"?"a":s.src==="tt"?ttLvl(s):lvlOf(id,s.mins),L=bus&&s.tot?busLvl(id,s,L0):L0;
+  const meta=s.src==="hol"?`${bus?busLeg(s)+" · ":""}${v2("hol")} <span class="tt-src">${v2("holSrc")}</span>`:s.src==="tt"?`${s.q?v2("rq")(s.road,s.q[0],s.q[1],s.qHol):v2("tt")}${s.incBuf?v2("incBuf")(s.incBuf,incName(s.incTy)):""} <span class="tt-src">${v2("ttSrc")}</span>`:
+    s.est?`${bus?busLeg(s)+" · ":""}${s.clr?`<b>${v2("clrBus")}</b> `:""}<span class="est">${s.src==="lw"?t("lwTag"):t("est")}</span>`:
+    `${bus?busLeg(s)+" · ":""}${t("reps")(s.n)}${s.v?`, ${v2("vfy")(s.v)}`:""} · ${t("latest")(ago(s.lastAt))}`;
   const tr=s.tr>0?`<span class="trend up">${t("up")}</span>`:s.tr<0?`<span class="trend down">${t("down")}</span>`:"";
   const nav=`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(NAVQ[S.dir][id])}&travelmode=driving`;
   const open=S.cpOpen===id&&!$("cpScrim").hidden;
   return `<div class="cp${isBest?" best":""}${open?" open":""}" data-cp="${id}" role="button" tabindex="0" aria-expanded="${open}">`+
    `<div class="cp-top"><div class="chips"><span class="chip c-cp">${name}</span>${isBest?`<span class="chip c-best">${fasterTx(id,s)}</span>`:""}</div>`+
    `<button type="button" class="ic-btn" data-cam="1" aria-label="${v2("cams")}"><span aria-hidden="true">📷</span><span class="cam-l">${v2("camL")}</span></button></div>`+
-   `<div class="cp-main"><div class="cp-n"><div class="num">${valHtml(s)}</div>`+
+   `<div class="cp-main"><div class="cp-n"><div class="num">${bus&&s.tot?busNum(s):valHtml(s)}</div>`+
    `<div class="cp-lv"><span class="lvp ${L}">${t("c"+L)}</span>${tr}</div></div>${lampu(L,58)}</div>`+
    `${s.est?"":trail(id)}<div class="meta">${meta}</div>${s.one?`<div class="one-rep">${v2(s.one.in?"oneRepIn":"oneRep")(s.one.mins,ago(s.one.at))}</div>`:""}${incHtml(id)}${typeof jamHtml==="function"?jamHtml(id):""}`+
    `<div class="cp-foot"><span class="more-l">${v2("det")} <span class="chev" aria-hidden="true">▾</span></span>${typeof jamBtn==="function"?jamBtn():""}${bus?"":`<a class="nav-l" href="${nav}" target="_blank" rel="noopener">🧭 ${v2("nav")}</a>`}</div></div>`}
@@ -1272,7 +1299,7 @@ function qlLabel(){const b=$("qlBtnT");if(b)b.textContent=qt("b")}
 (()=>{const d=document.createElement("div");d.className="scrim";d.id="qlScrim";d.hidden=true;
   d.innerHTML=`<div class="sheet ql" role="dialog" aria-modal="true" aria-labelledby="qlT"><h2 id="qlT"></h2><p class="mut" id="qlCtx"></p>
     <div class="ql-cp" id="qlCp" role="group"><button type="button" data-v="woodlands"></button><button type="button" data-v="tuas"></button></div>
-    <p class="ql-s" id="qlS"></p><div class="ql-chips" id="qlChips">${[15,30,45,60,90,120].map(m=>`<button type="button" data-m="${m}">${m}</button>`).join("")}</div>
+    <p class="ql-s" id="qlS"></p><label class="ql-tot" id="qlTotL" hidden><input type="checkbox" id="qlTot"> <span id="qlTotT"></span></label><div class="ql-chips" id="qlChips">${[15,30,45,60,90,120].map(m=>`<button type="button" data-m="${m}">${m}</button>`).join("")}</div>
     <div class="man ql-o"><input type="number" id="qlMin" min="3" max="360" inputmode="numeric" placeholder="75"><button type="button" id="qlSave"></button></div>
     <p class="mut ql-n" id="qlN"></p></div>`;
   document.body.appendChild(d);
@@ -1282,13 +1309,21 @@ function qlLabel(){const b=$("qlBtnT");if(b)b.textContent=qt("b")}
     if(e.target.closest("#qlSave"))qlSubmit(Number($("qlMin").value))});
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!d.hidden)d.hidden=true});
   $("qlOpen").addEventListener("click",()=>{const lim=limited();if(lim){toast(lim);return}
-    const w=stat("woodlands"),u=stat("tuas");S.qlCp=S.qlCp||(w.mins<=u.mins?"woodlands":"tuas");qlPaint();$("qlMin").value="";d.hidden=false;$("qlChips").querySelector("button").focus()});
+    const w=stat("woodlands"),u=stat("tuas");S.qlCp=S.qlCp||(w.mins<=u.mins?"woodlands":"tuas");qlPaint();$("qlMin").value="";$("qlTot").checked=false;d.hidden=false;$("qlChips").querySelector("button").focus()});
   qlLabel()})();
-function qlPaint(){$("qlT").textContent=qt("t");$("qlCtx").textContent=`${t(S.dir)} · ${t(S.mode)}`;$("qlS").textContent=qt(S.mode==="bus"?"sBus":"s");
+// A whole bus trip typed in (stop wait + crossing): saved for the accuracy log only, never mixed into crossing times
+async function qlTotal(m){qlBusy=true;const cp=S.qlCp||"woodlands";$("qlScrim").hidden=true;toast(qt("saving"));
+  try{const p=await getPos(),r=await rpcJ("bus_total_log",{p_dev:DEV,p_cp:cp,p_dir:S.dir,p_mins:Math.round(m),p_lat:p?p[0]:null,p_lon:p?p[1]:null});
+    toast(r.ok&&r.j&&r.j.ok?v2("qlTotOk"):r.j&&r.j.err==="too soon"?t("cool")||v2("qlTotErr"):v2("qlTotErr"))}catch(e){toast(v2("qlTotErr"))}finally{qlBusy=false}}
+Object.assign(V2.en,{qlTot:"This time includes waiting at the bus stop",qlTotOk:"Thanks! Saved as a whole bus trip.",qlTotErr:"Couldn't save that. Please try again."});
+Object.assign(V2.zh,{qlTot:"这个时间包括在巴士站排队",qlTotOk:"谢谢！已记录为整趟巴士行程。",qlTotErr:"保存失败，请再试一次。"});
+Object.assign(V2.ms,{qlTot:"Masa ini termasuk menunggu di hentian bas",qlTotOk:"Terima kasih! Disimpan sebagai perjalanan bas penuh.",qlTotErr:"Tidak dapat disimpan. Sila cuba lagi."});
+function qlPaint(){$("qlT").textContent=qt("t");$("qlCtx").textContent=`${t(S.dir)} · ${t(S.mode)}`;$("qlS").textContent=qt(S.mode==="bus"?"sBus":"s");$("qlTotL").hidden=S.mode!=="bus";$("qlTotT").textContent=v2("qlTot");
   $("qlSave").textContent=qt("save");$("qlMin").setAttribute("aria-label",t("min"));$("qlN").textContent=qt("note");
   for(const b of $("qlCp").children){b.textContent=b.dataset.v==="woodlands"?t("wd"):t("tu");b.setAttribute("aria-pressed",b.dataset.v===S.qlCp)}}
 let qlBusy=false;
 async function qlSubmit(m){if(qlBusy)return;if(!(m>=3&&m<=360)){toast(t("bad"));return}
+  if(S.mode==="bus"&&$("qlTot").checked)return qlTotal(m);
   qlBusy=true;const cp=S.qlCp||"woodlands";$("qlScrim").hidden=true;toast(qt("saving"));
   try{const p=await getPos(),g=p&&dist(p,ZONES[cp])<=5?"ok":"na";let msg=await save(cp,m,"manual",g,null,null,{pos:p});
     if(msg===t("bad")&&g==="ok")msg=await save(cp,m,"manual","na",null,null,{pos:p}); // in case the old way only accepts the older combination
@@ -1300,14 +1335,18 @@ async function rpcJ(fn,body){const ctl=new AbortController(),tm=setTimeout(()=>c
   try{const r=await fetch(SUPA.url+"/rest/v1/rpc/"+fn,{method:"POST",signal:ctl.signal,headers:{apikey:SUPA.key,"Content-Type":"application/json"},body:JSON.stringify(body)});
     const txt=await r.text();let j=null;try{j=JSON.parse(txt)}catch(e){}return {status:r.status,ok:r.ok,j,txt}}finally{clearTimeout(tm)}}
 // Ask the server for a start ticket. Runs in the background; the timer on screen has already started.
-function estLog(run){try{const k=[S.dir,S.mode];S.dir=run.dir;S.mode=run.mode;let x;try{x=stat(run.cp)}finally{[S.dir,S.mode]=k}
-  if(!x||!(x.mins>0))return;const src=!x.est?"live":x.blend?"blend":(x.src||"pat"),u=x.src==="hol"?60:1;
-  rpcJ("crossing_estimate",{p_id:run.sid,p_dev:DEV,p_mins:Math.round(x.mins),p_lo:x.lo!=null?Math.round(x.lo*u):null,p_hi:x.hi!=null?Math.round(x.hi*u):null,p_src:src}).catch(()=>{})}catch(e){}}
+function estLog(run,stage){try{const k=[S.dir,S.mode];S.dir=run.dir;S.mode=run.mode;let x;try{x=stat(run.cp)}finally{[S.dir,S.mode]=k}
+  if(!x||!(x.mins>0))return;const src=!x.est?"live":x.blend?"blend":(x.src||"pat"),u=x.src==="hol"?60:1,cr={p_mins:Math.round(x.mins),p_lo:x.lo!=null?Math.round(x.lo*u):null,p_hi:x.hi!=null?Math.round(x.hi*u):null,p_src:src};
+  if(run.mode!=="bus"){rpcJ("crossing_estimate",{p_id:run.sid,p_dev:DEV,...cr}).catch(()=>{});return}
+  // bus: the stop-wait leg (only when the timer started at a stop) and the crossing leg, saved separately
+  const sw=stage!=="board"&&run.stage!=="onbus"&&BPS[run.bp]&&typeof stopEst==="function"?stopEst(run.bp):null;
+  const body={p_id:run.sid,p_dev:DEV,p_stage:stage==="board"?"board":"start",...cr,p_stop_mins:sw?Math.round((sw.lo+sw.hi)/2):null,p_stop_lo:sw?sw.lo:null,p_stop_hi:sw?sw.hi:null,p_stop_src:sw?sw.src:null};
+  rpcJ("crossing_estimate2",body).then(r=>{if(r.status===404&&stage!=="board")rpcJ("crossing_estimate",{p_id:run.sid,p_dev:DEV,...cr}).catch(()=>{})}).catch(()=>{})}catch(e){}}
 async function startTicket(start,p){if(!SUPA_ON)return;const run=store.get("cw_run",null);if(!run||run.start!==start)return;
-  try{const r=await rpcJ("crossing_start",{p_dev:DEV,p_cp:run.cp,p_dir:run.dir,p_mode:run.mode,p_bp:run.bp||null,p_lat:p?p[0]:null,p_lon:p?p[1]:null});
+  try{const r=await rpcJ("crossing_start",{p_dev:DEV,p_cp:run.cp,p_dir:run.dir,p_mode:run.mode,p_bp:run.bp&&run.bp!=="onbus"?run.bp:null,p_lat:p?p[0]:null,p_lon:p?p[1]:null});
     const cur=store.get("cw_run",null);if(!cur||cur.start!==start)return;
     if(r.ok&&r.j&&r.j.id){cur.sid=r.j.id;cur.g0=r.j.g0||cur.g0;store.set("cw_run",cur);estLog(cur);
-      if(cur.boardAt)rpcJ("crossing_board",{p_id:cur.sid,p_dev:DEV}).catch(()=>{})}}catch(e){}}
+      if(cur.boardAt)rpcJ("crossing_board",{p_id:cur.sid,p_dev:DEV}).then(()=>estLog(cur,"board")).catch(()=>{})}}catch(e){}}
 // Returns ok | limit | cool | busy | bad | net | far | left | old (server functions not installed yet: use the old way)
 async function sendChecked(rec){if(!SUPA_ON)return "old";
   const P=rec.pos||[null,null];let r;
@@ -1803,7 +1842,7 @@ function render(){
   $("verdict").textContent=h;$("why").textContent=why;
   {const pid=best||(!w.est?"woodlands":"tuas"),ps=pid==="woodlands"?w:u,L=bus||(w.est&&u.est)?"a":best?"g":lvlOf(pid,ps.mins);
    $("vLamp").innerHTML=heroLampu(L);$("hero").dataset.l=L;$("verdict").classList.toggle("long",h.length>16);renderNotes();bdgRender()}
-  const cards=[["woodlands",t("wd"),w],["tuas",t("tu"),u]];
+  const cards=[["woodlands",t("wd"),bus?busTot("woodlands",w):w],["tuas",t("tu"),bus?busTot("tuas",u):u]];
   $("cps").className="cps";
   {const nh=cards.map(([id,name,s])=>cardV2(id,name,s,best===id||fastEst(w,u,bus)===id,bus)).join("")+(bus?stopsCard():otherDirStrip()),key=nh.replace(/ open"/g,'"').replace(/aria-expanded="true"/g,'aria-expanded="false"').replace(/lp[0-9a-z]{5,}/g,"lp");if(key!==S._cpsKey){S._cpsKey=key;$("cps").innerHTML=nh;cpPlace();cpMark()}}
   cpPlace();document.querySelector("section.more").hidden=bus;   // bus riders get the queue view instead of these tabs
@@ -1855,7 +1894,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.cpOpen&
 // Reports
 function clean(o){const m=Number(o.mins),at=Number(o.at);if(!(m>=3&&m<=360&&at>0))return null;
   if(!["woodlands","tuas"].includes(o.cp)||!["sg2my","my2sg"].includes(o.dir)||!["car","bike","bus"].includes(o.mode))return null;
-  return{cp:o.cp,dir:o.dir,mode:o.mode,mins:Math.round(m),at,src:o.src==="timer"?"timer":"manual",geo:o.geo==="ok"?"ok":"na",dev:/^[a-z0-9]{6,24}$/.test(o.dev||"")?o.dev:"",bp:["kranji","queen","wdlint","jbs","larkin","other"].includes(o.bp)?o.bp:null,board:Number.isFinite(Number(o.board_mins??o.board))&&(o.board_mins??o.board)!==null?Math.round(Number(o.board_mins??o.board)):null}}
+  return{cp:o.cp,dir:o.dir,mode:o.mode,mins:Math.round(m),at,src:o.src==="timer"?"timer":"manual",geo:o.geo==="ok"?"ok":"na",dev:/^[a-z0-9]{6,24}$/.test(o.dev||"")?o.dev:"",bp:["kranji","queen","wdlint","jbs","larkin","jth","boonlay","tuaslink","perling","ciq2","other"].includes(o.bp)?o.bp:null,board:Number.isFinite(Number(o.board_mins??o.board))&&(o.board_mins??o.board)!==null?Math.round(Number(o.board_mins??o.board)):null}}
 function loadLocal(){if(!S.shared)S.reports=store.get("cw_reports",[]).map(clean).filter(Boolean)}
 let DEV=store.get("cw_dev","");if(!/^[a-z0-9]{6,24}$/.test(DEV)){DEV=(Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)).slice(0,16);store.set("cw_dev",DEV)}
 function limited(){const s=store.get("cw_sent",[]).filter(x=>Date.now()-x<864e5);if(s.length>=4)return t("limit");if(s.length&&Date.now()-Math.max(...s)<15*60e3)return t("cool");return""}
@@ -1965,6 +2004,7 @@ const BPN={
   zh:{kranji:"克兰芝地铁站",queen:"皇后街车站（武吉士）",wdlint:"兀兰转换站",jbs:"新山中央车站 JB Sentral",larkin:"拉庆车站 Larkin",jth:"裕廊镇大会堂转换站",boonlay:"文礼地铁站",tuaslink:"大士连路地铁站",perling:"百令广场 Perling Mall",ciq2:"第二通道关卡（柔佛）",other:"其他 / 已在关卡"},
   ms:{kranji:"MRT Kranji",queen:"Queen Street (Bugis)",wdlint:"Pertukaran Woodlands",jbs:"JB Sentral",larkin:"Larkin Sentral",jth:"Pertukaran Jurong Town Hall",boonlay:"MRT Boon Lay",tuaslink:"MRT Tuas Link",perling:"Perling Mall",ciq2:"CIQ Laluan Kedua (Johor)",other:"Lain-lain / sudah di pusat pemeriksaan"}
 };
+Object.assign(BPN.en,{onbus:"I'm already on the bus"});Object.assign(BPN.zh,{onbus:"我已经在巴士上"});Object.assign(BPN.ms,{onbus:"Saya sudah dalam bas"});
 const bpName=id=>(BPN[S.lang]||BPN.en)[id]||id;
 // Route info (checked 18 Dec 2026 against landtransportguru.net cross-border listings)
 const ROUTES={
@@ -2029,7 +2069,7 @@ function detectFrom(p){
 function startCheck(run,p){if(!p)return"na";
   if(run.bp&&run.bp!=="other"&&BPS[run.bp])return dist(p,BPS[run.bp].ll)<=1?"ok":"far";
   return dist(p,ZONES[run.cp])<=5?"ok":"far"}
-function fillBp(sel){const ids=Object.keys(BPS).filter(k=>BPS[k].dir===S.dir).concat("other");
+function fillBp(sel){const ids=Object.keys(BPS).filter(k=>BPS[k].dir===S.dir).concat("onbus","other");
   $("tBp").innerHTML=ids.map(k=>`<option value="${k}">${bpName(k)}</option>`).join("");
   $("tBp").value=ids.includes(sel)?sel:ids[0];
   const bus=S.mode==="bus";$("tBp").hidden=!bus;$("bpLab").hidden=!bus;
@@ -2071,10 +2111,10 @@ function renderBus(){const box=$("busBox");if(box)box.hidden=true}
 // Queue status, one-tap report and bus routes for the stop chosen in the scene
 function qsInfo(){
   const id=QS.stop,box=$("qsInfo");if(!id||!box)return;const now=Date.now();
-  const waits=pool(S.reports.filter(x=>x.mode==="bus"&&x.bp===id&&Number.isFinite(x.board)&&now-x.at<90*60e3).map(x=>({...x,mins:Math.max(x.board,1)})));
+  const sl=stopLive(id),waits=sl?{length:sl.n,m:sl.m}:[];
   const q=S.queue.filter(x=>x.bp===id&&now-x.at<45*60e3);
   let status=t("noInfo"),lvl=0;
-  if(waits.length)status=t("waitBoard")(wmed(waits),waits.length);
+  if(waits.length)status=t("waitBoard")(waits.m,waits.length);
   if(q.length){const recent=q.slice(0,5);lvl=Math.round(recent.reduce((a,x)=>a+x.level,0)/recent.length);
     const qs=`${t("lv"+lvl)} (${t("m"+lvl)}) · ${t("qAgo")(q.length,Math.max(1,Math.round((now-q[0].at)/60e3)))}`;status=waits.length?status+" · "+qs:qs}
   const r=(ROUTES[id]||{})[S.lang]||(ROUTES[id]||{}).en||[];
@@ -2115,11 +2155,11 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("scrim").hidden)
 $("startBtn").addEventListener("click",async()=>{
   const bus=S.mode==="bus",bp=bus?$("tBp").value:null,start=Date.now(),cp=bus&&BPS[bp]?BPS[bp].cp:$("tCp").value;
   if(bp)store.set("cw_bp",bp);
-  const run0={start,cp,dir:S.dir,mode:S.mode,bp,stage:bus&&bp&&bp!=="other"?"queue":"go",g0:"na"};
+  const run0={start,cp,dir:S.dir,mode:S.mode,bp,stage:bus&&bp&&bp!=="other"?(bp==="onbus"?"onbus":"queue"):"go",g0:"na"};
   store.set("cw_run",run0);closeSheet();showRun();
   const p=lastFix&&Date.now()-lastFix.at<120e3?lastFix.p:await getPos();
   const run=store.get("cw_run",null);if(run&&run.start===start){run.g0=startCheck(run,p);store.set("cw_run",run);startTicket(start,p)}});
-$("boardBtn").addEventListener("click",()=>{const run=store.get("cw_run",null);if(!run)return;run.boardAt=Date.now();run.stage="onbus";store.set("cw_run",run);showRun();if(run.sid)rpcJ("crossing_board",{p_id:run.sid,p_dev:DEV}).catch(()=>{})});
+$("boardBtn").addEventListener("click",()=>{const run=store.get("cw_run",null);if(!run)return;run.boardAt=Date.now();run.stage="onbus";store.set("cw_run",run);showRun();if(run.sid)rpcJ("crossing_board",{p_id:run.sid,p_dev:DEV}).then(()=>estLog(run,"board")).catch(()=>{})});
 $("cancelBtn").addEventListener("click",()=>{store.set("cw_run",null);showRun()});
 $("doneBtn").addEventListener("click",async()=>{const run=store.get("cw_run",null);if(!run)return;QS.cleared=Date.now();const m=(Date.now()-(run.boardAt||run.start))/60e3;
   const extra=run.mode==="bus"?{bp:run.bp,board:run.boardAt?(run.boardAt-run.start)/60e3:null}:null;
@@ -2391,7 +2431,7 @@ function qsPerson(L,you,parent,x,y,scale,inBus,pop){
   if(you&&!inBus)qsYouTag(b,-66);return outer}
 // The phone's own state, from the running timer
 function qsMine(){const run=store.get("cw_run",null);
-  if(run&&run.mode==="bus"&&run.bp&&run.bp!=="other"&&(run.stage==="queue"||run.stage==="onbus"))return{bp:run.bp,stage:run.stage==="queue"?"queue":"bus"};return null}
+  if(run&&run.mode==="bus"&&run.bp&&run.bp!=="other"&&run.bp!=="onbus"&&(run.stage==="queue"||run.stage==="onbus"))return{bp:run.bp,stage:run.stage==="queue"?"queue":"bus"};return null}
 async function qsLoad(){if(!SUPA_ON)return;
   try{const r=await fetch(SUPA.url+"/rest/v1/rpc/rider_counts",{method:"POST",headers:{apikey:SUPA.key,"Content-Type":"application/json"},body:"{}"});
     if(!r.ok)return;const c={};for(const x of await r.json()){c[x.bp]=c[x.bp]||{queue:0,bus:0};c[x.bp][x.stage]=x.n}QS.counts=c;store.set("cw_rc",{at:Date.now(),c});render()}catch(e){}}
