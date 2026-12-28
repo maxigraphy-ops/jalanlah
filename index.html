@@ -841,7 +841,11 @@ const NAVQ={sg2my:{woodlands:"Woodlands Checkpoint",tuas:"Tuas Checkpoint"},my2s
 S.stopW=null;
 async function loadStopW(){if(!SUPA_ON)return;try{const r=await fetch(SUPA.url+"/rest/v1/rpc/stop_waits",{method:"POST",headers:{apikey:SUPA.key,"Content-Type":"application/json"},body:"{}"});
   if(!r.ok)return;const j=await r.json();if(Array.isArray(j)){S.stopW=j.map(x=>({bp:x.bp,mins:Number(x.mins),at:Date.parse(x.at),ok:!!x.ok})).filter(x=>x.mins>=0);if(S.mode==="bus")render()}}catch(e){}}
-setTimeout(loadStopW,1500);setInterval(()=>{if(!document.hidden&&S.mode==="bus")loadStopW()},2*60e3);
+setTimeout(loadStopW,1500);
+async function loadBusNow(){if(!SUPA_ON)return;try{const r=await fetch(SUPA.url+"/rest/v1/bus_now?select=bp,at,buses,lsd,n",{headers:{apikey:SUPA.key}});
+  if(!r.ok)return;const j=await r.json();if(Array.isArray(j)){S.busNow={};for(const x of j)S.busNow[x.bp]={at:Date.parse(x.at),lsd:Number(x.lsd)||0,n:Number(x.n)||0,buses:Array.isArray(x.buses)?x.buses:[]};if(S.mode==="bus")render()}}catch(e){}}
+setTimeout(loadBusNow,1800);setInterval(()=>{if(!document.hidden&&S.mode==="bus")loadBusNow()},3*60e3);
+function busFull(bp){const b=S.busNow&&S.busNow[bp];return !!(b&&Date.now()-b.at<20*60e3&&b.lsd>=2)}setInterval(()=>{if(!document.hidden&&S.mode==="bus")loadStopW()},2*60e3);
 // Timed waits for one stop in the last 45 min: newer ones count more (same fade as live reports)
 function stopLive(bp){const now=Date.now();let w=(S.stopW||[]).filter(x=>x.bp===bp&&now-x.at<45*60e3);
   if(!S.stopW)w=S.reports.filter(x=>x.mode==="bus"&&x.bp===bp&&Number.isFinite(x.board)&&now-x.at<45*60e3).map(x=>({mins:x.board,at:x.at,ok:x.geo==="ok"}));
@@ -849,7 +853,7 @@ function stopLive(bp){const now=Date.now();let w=(S.stopW||[]).filter(x=>x.bp===
   let c=0,m=a[a.length-1].mins;for(const x of a){c+=wt(x);if(c>=tot/2){m=x.mins;break}}return {m:Math.max(1,Math.round(m)),n:w.length}}
 // Stop wait range: timed waits > queue taps (Short / Long / Very long) > a default
 function stopEst(bp){const lv=stopLive(bp);if(lv)return {lo:lv.m,hi:lv.m,src:"live",n:lv.n};
-  const q=busLevel(bp);if(q>=1)return {lo:[0,0,10,25][q],hi:[0,10,25,45][q],src:"tap"};return {lo:5,hi:15,src:"def"}}
+  const q=busLevel(bp);if(q>=1)return {lo:[0,0,10,25][q],hi:[0,10,25,45][q],src:"tap"};if(busFull(bp))return {lo:10,hi:25,src:"lta"};return {lo:5,hi:15,src:"def"}}
 const BUS_DEF={"woodlands:sg2my":"kranji","woodlands:my2sg":"jbs","tuas:sg2my":"jth","tuas:my2sg":"perling"};
 function busStopFor(cp){const o=S.stopOpen;return o&&BPS[o]&&BPS[o].cp===cp&&BPS[o].dir===S.dir?o:BUS_DEF[cp+":"+S.dir]}
 // Bus card: total = stop wait + crossing (boarding to cleared)
@@ -860,8 +864,9 @@ const rangeTx=(a,b)=>a===b?`~${a} ${t("min")}`:`~${a}–${b} ${t("min")}`;
 // Colour: a stop wait longer than a normal ~10 min makes the card busier
 function busLvl(id,s,L0){const o=s.tot,extra=Math.max(0,(o.sw.lo+o.sw.hi)/2-10),c=(o.cr[0]+o.cr[1])/2,k="gar",l=lvlOf(id,c+extra);return k.indexOf(l)>k.indexOf(L0)?l:L0}
 Object.assign(V2.en,{pickBp:"Choose your bus stop",pickBpT:"Pick your bus stop first"});Object.assign(V2.zh,{pickBp:"选择你的巴士站",pickBpT:"请先选择巴士站"});Object.assign(V2.ms,{pickBp:"Pilih hentian bas anda",pickBpT:"Pilih hentian bas dahulu"});
+Object.assign(V2.en,{ltaFull:"buses arriving full (LTA)"});Object.assign(V2.zh,{ltaFull:"来车已满（LTA）"});Object.assign(V2.ms,{ltaFull:"bas tiba penuh (LTA)"});
 function busNum(s){const o=s.tot;return o.hi-o.lo>=3?`${o.lo}–${o.hi}<small>${t("min")}</small>`:`~${Math.round((o.lo+o.hi)/2)}<small>${t("min")}</small>`}
-function busLeg(s){return s.tot?v2("busLegs")(rangeTx(s.tot.sw.lo,s.tot.sw.hi),esc(bpName(s.tot.bp)),rangeTx(s.tot.cr[0],s.tot.cr[1])):t("afterBoard")}
+function busLeg(s){return s.tot?v2("busLegs")(rangeTx(s.tot.sw.lo,s.tot.sw.hi),esc(bpName(s.tot.bp)),rangeTx(s.tot.cr[0],s.tot.cr[1]))+(s.tot.sw.src==="lta"?" · "+v2("ltaFull"):""):t("afterBoard")}
 Object.assign(V2.en,{busLegs:(w,b,c)=>`${w} at ${b} + ${c} crossing`});
 Object.assign(V2.zh,{busLegs:(w,b,c)=>`在${b}等车 ${w} + 过关 ${c}`});
 Object.assign(V2.ms,{busLegs:(w,b,c)=>`${w} di ${b} + ${c} melintas`});
@@ -1933,6 +1938,11 @@ async function flushQueue(){
   }finally{flushing=false}
 }
 window.addEventListener("online",()=>flushQueue());
+function liveLine(rec){try{const k=[S.dir,S.mode];S.dir=rec.dir;S.mode=rec.mode;let x;try{x=stat(rec.cp)}finally{[S.dir,S.mode]=k}
+  if(!x)return"";const n=(rec.cp==="woodlands"?t("wd"):t("tu"))+" "+t(rec.dir);return " "+(x.est?v2("oneMore"):v2("nowLive")(n))}catch(e){return""}}
+Object.assign(V2.en,{nowLive:n=>`${n} is now Live from your report.`,oneMore:"1 more report makes it Live."});
+Object.assign(V2.zh,{nowLive:n=>`你的记录让 ${n} 变成实时了。`,oneMore:"再多1份记录就变成实时。"});
+Object.assign(V2.ms,{nowLive:n=>`${n} kini Langsung hasil laporan anda.`,oneMore:"1 laporan lagi untuk jadi Langsung."});
 async function save(cp,mins,src,geo,dir,mode,extra){
   const lim=limited();if(lim)return lim;
   const rec={cp,dir:dir||S.dir,mode:mode||S.mode,mins:Math.round(mins),at:Date.now(),src,geo,dev:DEV,bp:extra&&extra.bp||null,board:extra&&Number.isFinite(extra.board)?Math.round(extra.board):null,sid:extra&&extra.sid||null,back:extra&&extra.back||0,pos:extra&&Array.isArray(extra.pos)?extra.pos.map(x=>Math.round(x*1e4)/1e4):null};
@@ -1940,7 +1950,7 @@ async function save(cp,mins,src,geo,dir,mode,extra){
   const mine=()=>store.set("cw_mine",(store.get("cw_mine",0)||0)+1);
   if(SUPA_ON){
     const res=await sendRec(rec);
-    if(res==="ok"){mine();store.set("cw_sent",[...store.get("cw_sent",[]).filter(x=>Date.now()-x<864e5),rec.at]);supaLoad().catch(()=>{});return t("thanks")(rec.mins)}
+    if(res==="ok"){mine();store.set("cw_sent",[...store.get("cw_sent",[]).filter(x=>Date.now()-x<864e5),rec.at]);await supaLoad().catch(()=>{});return t("thanks")(rec.mins)+liveLine(rec)}
     if(res==="net"){mine();store.set("cw_sent",[...store.get("cw_sent",[]).filter(x=>Date.now()-x<864e5),rec.at]);store.set("cw_queue",[...store.get("cw_queue",[]),{...rec,late:true}]);return t("queued")(rec.mins)}
     if(res==="left"&&extra&&extra.run){S.last=null;store.set("cw_run",extra.run);showRun();askEnd(extra.run,true);return ""}
     S.last=null;return res==="far"?t("far"):res==="limit"?t("limit"):res==="cool"?t("cool"):res==="busy"?t("busy"):t("bad");
@@ -2175,6 +2185,13 @@ $("doneBtn").addEventListener("click",async()=>{const run=store.get("cw_run",nul
 $("mBtn").addEventListener("click",async()=>{const m=Number($("mMin").value);if(!(m>=3&&m<=360)){toast(t("bad"));return}
   closeSheet();const cp=$("tCp").value,p=await getPos();done(await save(cp,m,"manual","na",null,null,{pos:p}));$("mMin").value=""});
 
+(function(){try{const q=new URLSearchParams(location.search);if(q.get("report")!=="1")return;
+  store.set("cw_tour",1);store.set("cw_onb",true);
+  const D={s:"sg2my",j:"my2sg"},M={c:"car",k:"bike",b:"bus"},C={w:"woodlands",t:"tuas"};
+  if(D[q.get("d")]){S.dir=D[q.get("d")];store.set("cw_dir",S.dir)}if(M[q.get("m")]){S.mode=M[q.get("m")];store.set("cw_mode",S.mode)}
+  const cp=C[q.get("c")];try{history.replaceState(null,"",location.pathname)}catch(e){}
+  if(q.get("tg")==="1"){const sc=document.createElement("script");sc.src="https://telegram.org/js/telegram-web-app.js";sc.onload=()=>{try{Telegram.WebApp.ready();Telegram.WebApp.expand()}catch(e){}};document.head.appendChild(sc)}
+  setTimeout(()=>{try{render()}catch(e){}if(store.get("cw_run",null)){showRun();const r=$("dRun");if(r)r.scrollIntoView({block:"center"})}else{openSheet();if(cp&&S.mode!=="bus")$("tCp").value=cp}},700)}catch(e){}})();
 $("langs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.lang=b.dataset.l;store.set("cw_lang",S.lang);render();showRun()});
 $("dirSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.dir=b.dataset.v;store.set("cw_dir",S.dir);render()});
 $("modeSeg").addEventListener("click",e=>{if(e.target.closest('[data-v="rts"]')){e.stopImmediatePropagation();openRts()}},true);
