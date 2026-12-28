@@ -51,7 +51,7 @@ button{cursor:pointer;min-height:44px;border-radius:12px;border:0;background:non
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-</head>
+<style id="inc3">.cp button.inc-more{display:inline-flex;align-items:center;gap:4px;margin:4px 0 0;padding:8px 6px;min-height:36px;background:none;border:0;color:var(--go,#139a52);font:600 .82rem/1.3 Inter,system-ui,sans-serif;cursor:pointer;border-radius:8px}.cp button.inc-more:focus-visible{outline:3px solid var(--go,#139a52);outline-offset:1px}.cp .inc-rest .inc{margin-top:6px}</style></head>
 <body>
 <div class="wxbg" id="wxBg" aria-hidden="true"><div class="b-sky"></div><div class="b-stars"></div><div class="b-sun"></div><div class="b-moon"></div><div class="b-cl c1"></div><div class="b-cl c2"></div><div class="b-cl c3"></div><div class="b-glow"></div><canvas class="b-rainc" id="wxRain"></canvas></div><div class="wxflash" aria-hidden="true"></div>
 
@@ -952,10 +952,18 @@ function incBuf(cp,rd){const I=incFor(cp);if(!I.length)return null;const top=I.r
 // LTA's message, without its "(26/12)12:05 " prefix, plus the time it started
 function incLine(x){const m=String(x.msg||"").match(/^\((\d+\/\d+)\)(\d{1,2}:\d{2})\s*(.*)$/),txt=m?m[3]:String(x.msg||""),tm=m?m[2]:"";
   return `<div class="inc" title="${esc(x.msg)}"><span class="inc-i" aria-hidden="true">🚧</span><span><b>${esc(incName(x.type))}</b>${tm?` · ${esc(tm)}`:""}<br><span class="inc-m">${esc(txt.replace(/\.$/,""))}</span></span></div>`}
-function incHtml(cp){const I=incFor(cp).filter(x=>x&&x.msg);if(!I.length)return "";return incLine(I[0])+(I.length>1?`<div class="inc-more">${v2("incMore")(I.length-1)}</div>`:"")}
-Object.assign(V2.en,{incBuf:(n,ty)=>` Up to +${n} min more for the ${ty.toLowerCase()} until live traffic shows it.`,incMore:n=>`+${n} more incident${n>1?"s":""} on this route`,incSrc:"Incidents: LTA"});
-Object.assign(V2.zh,{incBuf:(n,ty)=>` 因${ty}，实时交通反映之前可能多 ${n} 分钟。`,incMore:n=>`这条路线还有 ${n} 起事故`,incSrc:"事故资料：陆路交通管理局（LTA）"});
-Object.assign(V2.ms,{incBuf:(n,ty)=>` Mungkin +${n} min lagi kerana ${ty.toLowerCase()} sehingga trafik langsung menunjukkannya.`,incMore:n=>`+${n} lagi insiden di laluan ini`,incSrc:"Insiden: LTA"});
+// First incident on the card; the rest open with "+N more incidents" (stays open while the card redraws)
+const INC_OPEN={};
+function incHtml(cp){const I=incFor(cp).filter(x=>x&&x.msg);if(!I.length)return "";if(I.length<2)return incLine(I[0]);const o=!!INC_OPEN[cp+S.dir];
+  return incLine(I[0])+`<div class="inc-rest" id="incRest-${cp}"${o?"":" hidden"}>${I.slice(1).map(incLine).join("")}</div>`+
+  `<button type="button" class="inc-more" data-incmore="${cp}" aria-expanded="${o}" aria-controls="incRest-${cp}">${o?v2("incLess"):v2("incMore")(I.length-1)} <span aria-hidden="true">${o?"▴":"▾"}</span></button>`}
+// Tapping "+N more" opens the list without opening the card
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-incmore]");if(!b)return;e.preventDefault();e.stopPropagation();
+  const cp=b.dataset.incmore,k=cp+S.dir;INC_OPEN[k]=!INC_OPEN[k];const card=b.closest(".cp");if(!card)return;const tmp=document.createElement("div");tmp.innerHTML=incHtml(cp);
+  const r=card.querySelector(".inc-rest");if(r)r.hidden=!INC_OPEN[k];const nb=tmp.querySelector("[data-incmore]");if(nb){b.innerHTML=nb.innerHTML;b.setAttribute("aria-expanded",INC_OPEN[k])}},true);
+Object.assign(V2.en,{incBuf:(n,ty)=>` Up to +${n} min more for the ${ty.toLowerCase()} until live traffic shows it.`,incMore:n=>`+${n} more incident${n>1?"s":""} on this route`,incLess:"Show fewer incidents",incSrc:"Incidents: LTA"});
+Object.assign(V2.zh,{incBuf:(n,ty)=>` 因${ty}，实时交通反映之前可能多 ${n} 分钟。`,incMore:n=>`这条路线还有 ${n} 起事故`,incLess:"收起",incSrc:"事故资料：陆路交通管理局（LTA）"});
+Object.assign(V2.ms,{incBuf:(n,ty)=>` Mungkin +${n} min lagi kerana ${ty.toLowerCase()} sehingga trafik langsung menunjukkannya.`,incMore:n=>`+${n} lagi insiden di laluan ini`,incLess:"Tunjuk kurang insiden",incSrc:"Insiden: LTA"});
 
 Object.assign(V2.en,{camL:"Cam"});Object.assign(V2.zh,{camL:"镜头"});Object.assign(V2.ms,{camL:"Kamera"});
 
