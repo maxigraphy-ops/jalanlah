@@ -744,10 +744,12 @@ function hours(cp){const now=Date.now(),H=HIST().filter(x=>x.cp===cp&&x.dir===S.
 function hoursHtml(cp){const hrs=hours(cp),hm=Math.max(...hrs.map(x=>x[1])),nm=normFor(cp),any=hrs.some(x=>x[2]);
   return [hrs.map(([h,m,real])=>`<div title="${m} min" ${hBarAttrs(cp,h,m,real)}><i class="${"hl-"+lvlOf(cp,m)}${real?"":" est"}" style="height:${Math.round(m/hm*100)}%"></i><span>${String(h).padStart(2,"0")}</span></div>`).join(""),any]}
 // Normal (calm) time for this checkpoint and mode, used for colours
-const normFor=cp=>NORM[S.mode]*(cp==="tuas"?(S.mode==="bus"?.9:.6):1);
+const normFor=cp=>NORM[S.mode]*(cp==="tuas"?(S.mode==="bus"?1.4:.6):1);
 const lvlOf=(cp,m)=>{const r=m/normFor(cp);return r<=1.3?"g":r<=2?"a":"r"};
 function ago(at){const m=Math.max(1,Math.round((Date.now()-at)/60e3));return m<60?t("agoM")(m):m<48*60?t("agoH")(Math.round(m/60)):t("agoD")(Math.round(m/1440))}
-function stat(cp){const _s=stat0(cp);if(_s&&_s.est){const _n=Date.now(),_r=pool(S.reports.filter(x=>x.cp===cp&&x.dir===S.dir&&x.mode===S.mode&&_n-x.at<90*60e3));if(_r.length===1)_s.one={mins:_r[0].mins,at:_r[0].at}}return _s}
+function stat(cp){const _s=stat0(cp);if(_s&&_s.est){const _n=Date.now(),_r=pool(S.reports.filter(x=>x.cp===cp&&x.dir===S.dir&&x.mode===S.mode&&_n-x.at<90*60e3));if(_r.length===1){const o=_r[0];_s.one={mins:o.mins,at:o.at};if(o.src==="timer"&&o.geo==="ok"&&_n-o.at<30*60e3){const m=o.mins,u=_s.src==="hol"?60:1,bl=v=>u>1?Math.max(.5,Math.round((v*u+m)/2/15)*15/u):Math.round((v*u+m)/2);_s.mins=Math.round((_s.mins+m)/2);if(_s.lo!=null)_s.lo=bl(_s.lo);if(_s.hi!=null)_s.hi=bl(_s.hi);_s.blend=true;_s.one.in=true;_s.L=lvlOf(cp,_s.mins)}}}return _s}
+function wmedD(r){if(!r.length)return null;const now=Date.now(),w=x=>weight(x)*Math.exp(-0.025*Math.max(0,(now-x.at)/60e3)),
+  s=[...r].sort((a,b)=>a.mins-b.mins),tot=s.reduce((a,x)=>a+w(x),0);if(!(tot>0))return wmed(r);let c=0;for(const x of s){c+=w(x);if(c>=tot/2)return x.mins}return s[s.length-1].mins}
 function stat0(cp){
   const now=Date.now(),d=new Date();
   const r=pool(S.reports.filter(x=>x.cp===cp&&x.dir===S.dir&&x.mode===S.mode&&now-x.at<90*60e3));
@@ -755,7 +757,7 @@ function stat0(cp){
     if(hf.lw)return{mins:hf.lw,n:r.length,v:0,est:true,src:"lw",tr:0,last:hf.last};
     return{mins:base(cp,S.dir,S.mode,d.getHours(),d.getDay()),n:r.length,v:0,est:true,src:"pat",tr:0,last:hf.last}}
   const a=wmed(r.filter(x=>now-x.at<30*60e3)),b=wmed(r.filter(x=>now-x.at>=30*60e3));
-  return{mins:wmed(r),n:r.length,v:r.filter(x=>x.src==="timer"&&x.geo==="ok").length,est:false,tr:a&&b?(a>b*1.15?1:a<b*.85?-1:0):0,lastAt:Math.max(...r.map(x=>x.at))};
+  return{mins:wmedD(r),n:r.length,v:r.filter(x=>x.src==="timer"&&x.geo==="ok").length,est:false,tr:a&&b?(a>b*1.15?1:a<b*.85?-1:0):0,lastAt:Math.max(...r.map(x=>x.at))};
 }
 const midnight=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()};
 
@@ -844,7 +846,7 @@ function cardV2(id,name,s,isBest,bus){const L=s.src==="hol"?"a":s.src==="tt"?ttL
    `<button type="button" class="ic-btn" data-cam="1" aria-label="${v2("cams")}"><span aria-hidden="true">📷</span><span class="cam-l">${v2("camL")}</span></button></div>`+
    `<div class="cp-main"><div class="cp-n"><div class="num">${valHtml(s)}</div>`+
    `<div class="cp-lv"><span class="lvp ${L}">${t("c"+L)}</span>${tr}</div></div>${lampu(L,58)}</div>`+
-   `${s.est?"":trail(id)}<div class="meta">${meta}</div>${s.one?`<div class="one-rep">${v2("oneRep")(s.one.mins,ago(s.one.at))}</div>`:""}${incHtml(id)}${typeof jamHtml==="function"?jamHtml(id):""}`+
+   `${s.est?"":trail(id)}<div class="meta">${meta}</div>${s.one?`<div class="one-rep">${v2(s.one.in?"oneRepIn":"oneRep")(s.one.mins,ago(s.one.at))}</div>`:""}${incHtml(id)}${typeof jamHtml==="function"?jamHtml(id):""}`+
    `<div class="cp-foot"><span class="more-l">${v2("det")} <span class="chev" aria-hidden="true">▾</span></span>${typeof jamBtn==="function"?jamBtn():""}${bus?"":`<a class="nav-l" href="${nav}" target="_blank" rel="noopener">🧭 ${v2("nav")}</a>`}</div></div>`}
 function otherDirStrip(){const od=S.dir==="sg2my"?"my2sg":"sg2my",keep=S.dir;S.dir=od;const a=stat("woodlands"),b=stat("tuas");S.dir=keep;
   const one=(nm,x,cp)=>`<span class="od-i"><span class="od-n"><i class="od-d ${x.src==="hol"?"a":x.L||lvlOf(cp,x.mins)}"></i>${nm}</span><span><b>${valHtml(x,1).replace(/<small>/,"</b><small>")}</span></span>`;
@@ -865,7 +867,7 @@ function roadFor(cp){let x=S.road[cp+":"+S.dir];if(!(x&&Date.now()-x.at<35*60e3&
   if(incFor(cp).length&&x.lMins)x={...x,mins:x.lMins,delay:x.lDelay,latest:true};
   if(S.mode!=="bike")return x;
   // TomTom measures car traffic. Motorcycles have their own lanes, so scale the bike estimate by how congested the road is versus normal.
-  const d=new Date(),bc=base(cp,S.dir,"car",d.getHours(),d.getDay()),bb=base(cp,S.dir,"bike",d.getHours(),d.getDay()),r=Math.min(4,Math.max(.6,x.mins/Math.max(1,bc)));
+  const d=new Date(),bc=base(cp,S.dir,"car",d.getHours(),d.getDay()),bb=base(cp,S.dir,"bike",d.getHours(),d.getDay()),r=Math.min(2,Math.max(.6,x.mins/Math.max(1,bc)));
   return {...x,mins:Math.round(bb*r),delay:Math.round((x.delay||0)*bb/Math.max(1,bc)),carDelay:x.delay}}
 setTimeout(loadRoad,1500);setInterval(()=>{if(!document.hidden)loadRoad()},5*60e3);
 Object.assign(V2.en,{tt:"Live traffic estimate (TomTom). No live reports yet.",ttD:n=>`+${n} min from traffic`,ttGo:c=>`${c} looks faster`,ttWhy:d=>`About ${d} min less (live traffic + usual queue). No live reports yet.`,ttSame:"Both look similar",ttSameWhy:"Live traffic + usual queue look similar. No live reports yet.",ttSrc:"Traffic © TomTom"});
@@ -920,8 +922,12 @@ document.addEventListener("click",async e=>{if(!e.target.closest("#fxjSend"))ret
 // Queue ranges in minutes: [night, normal, peak, holiday peak]
 const QT={car:{woodlands:[[0,10],[5,20],[20,45],[30,75]],tuas:[[0,5],[0,10],[10,25],[15,45]]},
   bike:{woodlands:[[0,5],[5,15],[15,30],[20,50]],tuas:[[0,5],[0,10],[5,20],[10,30]]}};
+// Known peak windows (Singapore time): SG -> JB weekday 5-10pm, Friday from 3pm, Saturday 7am-1pm; JB -> SG weekday 5-9am, Sunday 4pm-midnight
+function isPeak(dir,h,dow){const wk=dow>=1&&dow<=5;
+  if(dir==="sg2my")return (wk&&h>=17&&h<=21)||(dow===5&&h>=15)||(dow===6&&h>=7&&h<=12);
+  return (wk&&h>=5&&h<=8)||(dow===0&&h>=16&&h<=23)}
 function queueFor(cp,rd){const d=new Date(),h=d.getHours(),hol=typeof holPeak==="function"&&holPeak(S.dir);
-  let lv=hol?3:h<=4?0:(base("woodlands",S.dir,"car",h,d.getDay())/NORM.car>=1.9?2:1);
+  let lv=hol?3:h<=4?0:(isPeak(S.dir,h,d.getDay())?2:1);
   if(!hol&&lv<2&&rd&&(rd.carDelay??rd.delay??0)>=15)lv++; // heavy road traffic usually means a longer queue too
   const t=(QT[S.mode]||QT.car)[cp]||QT.car.woodlands;return {q:t[lv],hol,lv}}
 // Colour for road + queue estimates: from the queue level and the measured road delay (not the old short "normal" times)
@@ -1294,10 +1300,13 @@ async function rpcJ(fn,body){const ctl=new AbortController(),tm=setTimeout(()=>c
   try{const r=await fetch(SUPA.url+"/rest/v1/rpc/"+fn,{method:"POST",signal:ctl.signal,headers:{apikey:SUPA.key,"Content-Type":"application/json"},body:JSON.stringify(body)});
     const txt=await r.text();let j=null;try{j=JSON.parse(txt)}catch(e){}return {status:r.status,ok:r.ok,j,txt}}finally{clearTimeout(tm)}}
 // Ask the server for a start ticket. Runs in the background; the timer on screen has already started.
+function estLog(run){try{const k=[S.dir,S.mode];S.dir=run.dir;S.mode=run.mode;let x;try{x=stat(run.cp)}finally{[S.dir,S.mode]=k}
+  if(!x||!(x.mins>0))return;const src=!x.est?"live":x.blend?"blend":(x.src||"pat"),u=x.src==="hol"?60:1;
+  rpcJ("crossing_estimate",{p_id:run.sid,p_dev:DEV,p_mins:Math.round(x.mins),p_lo:x.lo!=null?Math.round(x.lo*u):null,p_hi:x.hi!=null?Math.round(x.hi*u):null,p_src:src}).catch(()=>{})}catch(e){}}
 async function startTicket(start,p){if(!SUPA_ON)return;const run=store.get("cw_run",null);if(!run||run.start!==start)return;
   try{const r=await rpcJ("crossing_start",{p_dev:DEV,p_cp:run.cp,p_dir:run.dir,p_mode:run.mode,p_bp:run.bp||null,p_lat:p?p[0]:null,p_lon:p?p[1]:null});
     const cur=store.get("cw_run",null);if(!cur||cur.start!==start)return;
-    if(r.ok&&r.j&&r.j.id){cur.sid=r.j.id;cur.g0=r.j.g0||cur.g0;store.set("cw_run",cur);
+    if(r.ok&&r.j&&r.j.id){cur.sid=r.j.id;cur.g0=r.j.g0||cur.g0;store.set("cw_run",cur);estLog(cur);
       if(cur.boardAt)rpcJ("crossing_board",{p_id:cur.sid,p_dev:DEV}).catch(()=>{})}}catch(e){}}
 // Returns ok | limit | cool | busy | bad | net | far | left | old (server functions not installed yet: use the old way)
 async function sendChecked(rec){if(!SUPA_ON)return "old";
@@ -1757,6 +1766,9 @@ Object.assign(V2.ms,{rnMore:"Butiran",rnGuide:"Baca panduan",rnT1:"Peraturan bah
   rnSgCar:"Mulai 1 Jan, pemegang pasport Singapura mesti menghantar kad ketibaan MDAC percuma dalam talian sebelum masuk. Mulai 4 Jan, kereta Singapura dengan saman JPJ tertunggak tidak boleh keluar dari Malaysia.",
   rnSgBus:"Mulai 1 Jan, pemegang pasport Singapura mesti menghantar kad ketibaan MDAC percuma dalam talian, pada hari itu atau sehingga 2 hari sebelum masuk.",
   rnMyCar:"VEP Singapura S$50 sehari untuk kereta (S$7 motosikal) pada hari bekerja, tanpa hari percuma lagi. Apa-apa denda Singapura yang belum dibayar menyekat VEP anda."});
+Object.assign(V2.en,{oneRepIn:(m,a)=>`🟢 1 checked live report: <b>${m} min</b> · ${a}. Included in the estimate; one more makes it fully live.`});
+Object.assign(V2.zh,{oneRepIn:(m,a)=>`🟢 1 个已验证的现场回报：<b>${m} 分钟</b> · ${a}。已计入估算；再多一个就会显示实时时间。`});
+Object.assign(V2.ms,{oneRepIn:(m,a)=>`🟢 1 laporan langsung disahkan: <b>${m} min</b> · ${a}. Sudah dikira dalam anggaran; satu lagi untuk paparan langsung penuh.`});
 function cpMeta(s,cp){const L=lvlOf(cp,s.mins),lv=`<span class="lvp ${L}">${t("c"+L)}</span>`;
   if(s.est)return `${lv}<span class="est">${s.src==="lw"?t("lwTag"):t("est")}</span>${s.last?`<br>${t("lastRep")(s.last.mins,ago(s.last.at))}`:""}`;
   return `${lv}${t("reps")(s.n)}${s.v?" · "+t("ver")(s.v):""} · <span class="trend ${s.tr>0?"up":s.tr<0?"down":""}">${s.tr>0?t("up"):s.tr<0?t("down"):t("flat")}</span><br>${t("latest")(ago(s.lastAt))}`}
