@@ -51,7 +51,8 @@ button{cursor:pointer;min-height:44px;border-radius:12px;border:0;background:non
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<style id="inc3">.cp button.inc-more{display:inline-flex;align-items:center;gap:4px;margin:4px 0 0;padding:8px 6px;min-height:36px;background:none;border:0;color:var(--go,#139a52);font:600 .82rem/1.3 Inter,system-ui,sans-serif;cursor:pointer;border-radius:8px}.cp button.inc-more:focus-visible{outline:3px solid var(--go,#139a52);outline-offset:1px}.cp .inc-rest .inc{margin-top:6px}</style><style>.ql-tot{display:flex;gap:10px;align-items:center;margin:10px 0 4px;font-size:.95rem;cursor:pointer}.ql-tot input{width:20px;height:20px;accent-color:var(--go,#139a52)}</style></head>
+<style id="inc3">.cp button.inc-more{display:inline-flex;align-items:center;gap:4px;margin:4px 0 0;padding:8px 6px;min-height:36px;background:none;border:0;color:var(--go,#139a52);font:600 .82rem/1.3 Inter,system-ui,sans-serif;cursor:pointer;border-radius:8px}.cp button.inc-more:focus-visible{outline:3px solid var(--go,#139a52);outline-offset:1px}.cp .inc-rest .inc{margin-top:6px}</style><style>.ql-tot{display:flex;gap:10px;align-items:center;margin:10px 0 4px;font-size:.95rem;cursor:pointer}.ql-tot input{width:20px;height:20px;accent-color:var(--go,#139a52)}</style><style>#tBp.need{outline:2px solid #d97706;outline-offset:2px}</style>
+</head>
 <body>
 <div class="wxbg" id="wxBg" aria-hidden="true"><div class="b-sky"></div><div class="b-stars"></div><div class="b-sun"></div><div class="b-moon"></div><div class="b-cl c1"></div><div class="b-cl c2"></div><div class="b-cl c3"></div><div class="b-glow"></div><canvas class="b-rainc" id="wxRain"></canvas></div><div class="wxflash" aria-hidden="true"></div>
 
@@ -858,6 +859,7 @@ function busTot(cp,x){if(!x)return x;const bp=busStopFor(cp);if(!bp)return x;con
 const rangeTx=(a,b)=>a===b?`~${a} ${t("min")}`:`~${a}–${b} ${t("min")}`;
 // Colour: a stop wait longer than a normal ~10 min makes the card busier
 function busLvl(id,s,L0){const o=s.tot,extra=Math.max(0,(o.sw.lo+o.sw.hi)/2-10),c=(o.cr[0]+o.cr[1])/2,k="gar",l=lvlOf(id,c+extra);return k.indexOf(l)>k.indexOf(L0)?l:L0}
+Object.assign(V2.en,{pickBp:"Choose your bus stop",pickBpT:"Pick your bus stop first"});Object.assign(V2.zh,{pickBp:"选择你的巴士站",pickBpT:"请先选择巴士站"});Object.assign(V2.ms,{pickBp:"Pilih hentian bas anda",pickBpT:"Pilih hentian bas dahulu"});
 function busNum(s){const o=s.tot;return o.hi-o.lo>=3?`${o.lo}–${o.hi}<small>${t("min")}</small>`:`~${Math.round((o.lo+o.hi)/2)}<small>${t("min")}</small>`}
 function busLeg(s){return s.tot?v2("busLegs")(rangeTx(s.tot.sw.lo,s.tot.sw.hi),esc(bpName(s.tot.bp)),rangeTx(s.tot.cr[0],s.tot.cr[1])):t("afterBoard")}
 Object.assign(V2.en,{busLegs:(w,b,c)=>`${w} at ${b} + ${c} crossing`});
@@ -2073,12 +2075,13 @@ function startCheck(run,p){if(!p)return"na";
   return dist(p,ZONES[run.cp])<=5?"ok":"far"}
 function fillBp(sel){const ids=Object.keys(BPS).filter(k=>BPS[k].dir===S.dir).concat("onbus","other");
   $("tBp").innerHTML=ids.map(k=>`<option value="${k}">${bpName(k)}</option>`).join("");
-  $("tBp").value=ids.includes(sel)?sel:ids[0];
+  const ask=S.mode==="bus"&&!ids.includes(sel);if(ask)$("tBp").insertAdjacentHTML("afterbegin",`<option value="">${v2("pickBp")}</option>`);
+  $("tBp").value=ask?"":ids.includes(sel)?sel:ids[0];
   const bus=S.mode==="bus";$("tBp").hidden=!bus;$("bpLab").hidden=!bus;
   if(bus&&BPS[$("tBp").value])$("tCp").value=BPS[$("tBp").value].cp}
-$("tBp").addEventListener("change",()=>{const b=BPS[$("tBp").value];if(b)$("tCp").value=b.cp});
+$("tBp").addEventListener("change",()=>{$("tBp").classList.remove("need");const b=BPS[$("tBp").value];if(b)$("tCp").value=b.cp});
 $("tCp").addEventListener("change",()=>{if(S.mode!=="bus")return;const cur=BPS[$("tBp").value];if(cur&&cur.cp===$("tCp").value)return;
-  const first=Object.keys(BPS).find(k=>BPS[k].dir===S.dir&&BPS[k].cp===$("tCp").value);if(first)$("tBp").value=first});
+  const first=Object.keys(BPS).find(k=>BPS[k].dir===S.dir&&BPS[k].cp===$("tCp").value);if(first)$("tBp").value=$("tBp").options[0]&&$("tBp").options[0].value===""?"":first});
 let lastFix=null;
 async function detectIntoSheet(){
   $("tDet").textContent=t("detecting");
@@ -2142,7 +2145,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("cfm").hidden)cl
 // UI: toast, sheet, dock timer
 let toastT=null;
 function toast(m){const el=$("toast");el.textContent=m;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true},4500)}
-function openSheet(){const w=stat("woodlands"),u=stat("tuas");$("tCp").value=w.mins<=u.mins?"woodlands":"tuas";fillBp(store.get("cw_bp",""));$("tCtx").textContent=`${t(S.dir)} · ${t(S.mode)}`;$("scrim").hidden=false;$("startBtn").focus();detectIntoSheet()}
+function openSheet(){const w=stat("woodlands"),u=stat("tuas");$("tCp").value=w.mins<=u.mins?"woodlands":"tuas";fillBp(S.mode==="bus"?"":store.get("cw_bp",""));$("tCtx").textContent=`${t(S.dir)} · ${t(S.mode)}`;$("scrim").hidden=false;$("startBtn").focus();detectIntoSheet()}
 function closeSheet(){$("scrim").hidden=true}
 let tick=null;
 function showRun(){const run=store.get("cw_run",null);$("dIdle").hidden=!!run;$("dRun").hidden=!run;clearInterval(tick);rcShow(run);
@@ -2154,7 +2157,7 @@ function showRun(){const run=store.get("cw_run",null);$("dIdle").hidden=!!run;$(
 $("openSheet").addEventListener("click",()=>{const lim=limited();if(lim){toast(lim);return}openSheet()});
 $("scrim").addEventListener("click",e=>{if(e.target===$("scrim"))closeSheet()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("scrim").hidden)closeSheet()});
-$("startBtn").addEventListener("click",async()=>{
+$("startBtn").addEventListener("click",async()=>{if(S.mode==="bus"&&!$("tBp").value){toast(v2("pickBpT"));$("tBp").classList.add("need");$("tBp").focus();return}$("tBp").classList.remove("need");
   const bus=S.mode==="bus",bp=bus?$("tBp").value:null,start=Date.now(),cp=bus&&BPS[bp]?BPS[bp].cp:$("tCp").value;
   if(bp)store.set("cw_bp",bp);
   const run0={start,cp,dir:S.dir,mode:S.mode,bp,stage:bus&&bp&&bp!=="other"?(bp==="onbus"?"onbus":"queue"):"go",g0:"na"};
