@@ -748,7 +748,7 @@ const HIST=()=>S.hist||S.reports;
 function lwMed(cp,rows,ts){const h=new Date(ts).getHours(),lo=normFor(cp)*(h<=4?.6:1)*.5,p=pool(rows.filter(x=>x.mins>=lo));return p.length>=2?wmed(p):null}
 function histFor(cp){
   const now=Date.now(),mine=HIST().filter(x=>x.cp===cp&&x.dir===S.dir&&x.mode===S.mode);
-  const wk=mine.filter(x=>{const d=x.at-(now-7*864e5);return d>=-30*60e3&&d<=60*60e3});
+  const wk=mine.filter(x=>{const d=x.at-(now-7*864e5);return d>=0&&d<=60*60e3});
   const old=mine.filter(x=>now-x.at>=90*60e3).sort((a,b)=>b.at-a.at);
   return{lw:lwMed(cp,wk,now),last:old[0]||null};
 }
