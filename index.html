@@ -1047,9 +1047,9 @@ function incHtml(cp){const I=incFor(cp).filter(x=>x&&x.msg);if(!I.length)return 
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-incmore]");if(!b)return;e.preventDefault();e.stopPropagation();
   const cp=b.dataset.incmore,k=cp+S.dir;INC_OPEN[k]=!INC_OPEN[k];const card=b.closest(".cp");if(!card)return;const tmp=document.createElement("div");tmp.innerHTML=incHtml(cp);
   const r=card.querySelector(".inc-rest");if(r)r.hidden=!INC_OPEN[k];const nb=tmp.querySelector("[data-incmore]");if(nb){b.innerHTML=nb.innerHTML;b.setAttribute("aria-expanded",INC_OPEN[k])}},true);
-Object.assign(V2.en,{incBuf:(n,ty)=>` Up to +${n} min more for the ${ty.toLowerCase()} until live traffic shows it.`,incMore:n=>`+${n} more incident${n>1?"s":""} on this route`,incLess:"Show fewer incidents",incSrc:"Incidents: LTA"});
-Object.assign(V2.zh,{incBuf:(n,ty)=>` 因${ty}，实时交通反映之前可能多 ${n} 分钟。`,incMore:n=>`这条路线还有 ${n} 起事故`,incLess:"收起",incSrc:"事故资料：陆路交通管理局（LTA）"});
-Object.assign(V2.ms,{incBuf:(n,ty)=>` Mungkin +${n} min lagi kerana ${ty.toLowerCase()} sehingga trafik langsung menunjukkannya.`,incMore:n=>`+${n} lagi insiden di laluan ini`,incLess:"Tunjuk kurang insiden",incSrc:"Insiden: LTA"});
+Object.assign(V2.en,{incBuf:(n,ty)=>` Up to +${n} min more for the ${ty.toLowerCase()} until live traffic shows it.`,incMore:n=>`+${n} more incident${n>1?"s":""} on this route`,incLess:"Show fewer incidents",incSrc:"Incidents: LTA (Singapore), TomTom (Johor)"});
+Object.assign(V2.zh,{incBuf:(n,ty)=>` 因${ty}，实时交通反映之前可能多 ${n} 分钟。`,incMore:n=>`这条路线还有 ${n} 起事故`,incLess:"收起",incSrc:"事故资料：新加坡 LTA，柔佛 TomTom"});
+Object.assign(V2.ms,{incBuf:(n,ty)=>` Mungkin +${n} min lagi kerana ${ty.toLowerCase()} sehingga trafik langsung menunjukkannya.`,incMore:n=>`+${n} lagi insiden di laluan ini`,incLess:"Tunjuk kurang insiden",incSrc:"Insiden: LTA (Singapura), TomTom (Johor)"});
 
 Object.assign(V2.en,{camL:"Cam"});Object.assign(V2.zh,{camL:"镜头"});Object.assign(V2.ms,{camL:"Kamera"});
 
