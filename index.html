@@ -744,11 +744,13 @@ function pool(r){
 }
 // Past 7 days of reports (real history), used when there are no live reports
 const HIST=()=>S.hist||S.reports;
+// Last week's time for one hour: drop reports under half the clear-road time, then need 2+ different people. Otherwise null.
+function lwMed(cp,rows,ts){const h=new Date(ts).getHours(),lo=normFor(cp)*(h<=4?.6:1)*.5,p=pool(rows.filter(x=>x.mins>=lo));return p.length>=2?wmed(p):null}
 function histFor(cp){
   const now=Date.now(),mine=HIST().filter(x=>x.cp===cp&&x.dir===S.dir&&x.mode===S.mode);
   const wk=mine.filter(x=>{const d=x.at-(now-7*864e5);return d>=-30*60e3&&d<=60*60e3});
   const old=mine.filter(x=>now-x.at>=90*60e3).sort((a,b)=>b.at-a.at);
-  return{lw:wk.length?wmed(pool(wk)):null,last:old[0]||null};
+  return{lw:lwMed(cp,wk,now),last:old[0]||null};
 }
 // Next 12 hours: last week's real crossings where we have them, sample pattern otherwise
 // Bus bars include the stop wait: this hour uses the stop's current estimate, later hours a typical 10 min
@@ -756,7 +758,8 @@ function busAdd(cp,i){if(S.mode!=="bus")return 0;if(i===0){const bp=busStopFor(c
 function hours(cp){const now=Date.now(),H=HIST().filter(x=>x.cp===cp&&x.dir===S.dir&&x.mode===S.mode),out=[];
   for(let i=0;i<12;i++){const tt=now+i*3600e3,d=new Date(tt),c=tt-7*864e5;
     const w=H.filter(x=>Math.abs(x.at-c)<=30*60e3);
-    out.push(w.length?[d.getHours(),wmed(pool(w))+busAdd(cp,i),true]:[d.getHours(),(hpMins(cp,tt)??base(cp,S.dir,S.mode,d.getHours(),d.getDay()))+busAdd(cp,i),false])}
+    const m=lwMed(cp,w,tt);
+    out.push(m!=null?[d.getHours(),m+busAdd(cp,i),true]:[d.getHours(),(hpMins(cp,tt)??base(cp,S.dir,S.mode,d.getHours(),d.getDay()))+busAdd(cp,i),false])}
   return out}
 function hoursHtml(cp){const hrs=hours(cp),hm=Math.max(...hrs.map(x=>x[1])),nm=normFor(cp),any=hrs.some(x=>x[2]);
   return [hrs.map(([h,m,real])=>`<div title="${m} min" ${hBarAttrs(cp,h,m,real)}><i class="${"hl-"+lvlOf(cp,m)}${real?"":" est"}" style="height:${Math.round(m/hm*100)}%"></i><span>${String(h).padStart(2,"0")}</span></div>`).join(""),any]}
