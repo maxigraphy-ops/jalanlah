@@ -31,6 +31,11 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"JalanLah","alternateName":["JalanLah.my","Jalan Lah"],"url":"https://jalanlah.my/"}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#ffc400">
+<script>/* Dark mode by itself at night (7.30 pm to 7 am, Singapore time); by day the phone setting decides */
+function nightNow(){const d=new Date(Date.now()+288e5),m=d.getUTCHours()*60+d.getUTCMinutes();return m>=1170||m<420}
+function nightTheme(){const n=nightNow(),r=document.documentElement;if((r.dataset.theme==="dark")===n)return false;if(n)r.dataset.theme="dark";else r.removeAttribute("data-theme");return true}
+const DKQ={mq:matchMedia("(prefers-color-scheme: dark)"),get matches(){return nightNow()||this.mq.matches},addEventListener(t,f){this.mq.addEventListener&&this.mq.addEventListener(t,f)}};
+nightTheme();</script>
 <link rel="apple-touch-icon" href="jl-apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="JalanLah">
@@ -54,7 +59,7 @@ button{cursor:pointer;min-height:44px;border-radius:12px;border:0;background:non
 <style id="inc3">.cp button.inc-more{display:inline-flex;align-items:center;gap:4px;margin:4px 0 0;padding:8px 6px;min-height:36px;background:none;border:0;color:var(--go,#139a52);font:600 .82rem/1.3 Inter,system-ui,sans-serif;cursor:pointer;border-radius:8px}.cp button.inc-more:focus-visible{outline:3px solid var(--go,#139a52);outline-offset:1px}.cp .inc-rest .inc{margin-top:6px}</style><style>.ql-tot{display:flex;gap:10px;align-items:center;margin:10px 0 4px;font-size:.95rem;cursor:pointer}.ql-tot input{width:20px;height:20px;accent-color:var(--go,#139a52)}</style><style>#tBp.need{outline:2px solid #d97706;outline-offset:2px}</style>
 </head>
 <body>
-<div class="wxbg" id="wxBg" aria-hidden="true"><div class="b-sky"></div><div class="b-stars"></div><div class="b-sun"></div><div class="b-moon"></div><div class="b-cl c1"></div><div class="b-cl c2"></div><div class="b-cl c3"></div><div class="b-glow"></div><canvas class="b-rainc" id="wxRain"></canvas></div><div class="wxflash" aria-hidden="true"></div>
+<div class="wxbg" id="wxBg" aria-hidden="true"><div class="b-sky"></div><div class="b-stars"></div><div class="b-sun"></div><div class="b-moon"></div><div class="b-cl c1"></div><div class="b-cl c2"></div><div class="b-cl c3"></div><div class="b-glow"></div><canvas class="b-rainc b-gl" id="wxGl"></canvas><canvas class="b-rainc" id="wxRain"></canvas></div><div class="wxflash" aria-hidden="true"></div>
 
 <style>
 header{padding:14px 0 6px}
@@ -135,6 +140,7 @@ header{padding:14px 0 6px}
 .wxbg.s-fair .b-cl.c2,.wxbg.s-haze .b-cl.c1{opacity:.6}
 @keyframes bgDrift{from{translate:-320px 0}to{translate:calc(100vw + 20px) 0}}
 .b-rainc{inset:0;width:100%;height:100%;opacity:1!important}
+.b-gl{display:none}body.glrain .b-gl{display:block}body.glrain .hd-sc,body.glrain .b-cl,body.glrain .b-sun,body.glrain .b-moon,body.glrain .b-stars{display:none!important}body.glrain .wxbg{opacity:1}body.glrain .brand b{color:light-dark(#0b7a3d,#3ddc84)}body.glrain .comm,body.glrain .rline,body.glrain footer .gl>b,body.glrain footer p.mut{color:var(--ink)!important;font-weight:600}
 .b-glow{inset:0;transition:none!important;background:radial-gradient(ellipse at var(--gx,60%) 0%,rgba(255,255,245,.95),rgba(225,232,255,.5) 45%,transparent 80%)}
 .wxflash{position:fixed;inset:0;z-index:60;pointer-events:none;background:#fffdf2;opacity:0}
 .wxbg.s-rain .b-cl,.wxbg.s-thunder .b-cl{filter:grayscale(1) brightness(.85) blur(8px)}
@@ -1798,7 +1804,7 @@ Object.assign(V2.zh,{stEmpty:"第一次计时过关后，你的统计会显示�
 Object.assign(V2.ms,{stEmpty:"Statistik anda akan muncul di sini selepas lintasan pertama yang anda rekod. Tekan \"Saya sedang beratur\" bila anda mula beratur."});
 // ===== Header sky: big soft clouds + rain (or sun / moon + stars) behind the logo and buttons, like Max's sample =====
 const HDS=(()=>{let cv,cx,hd,sc="",raf=0,last=0,W=0,H=0,gy=60,drops=[],cl=[],stars=[],flash=0,nextFl=0,vis=true;
-  const RM=matchMedia("(prefers-reduced-motion: reduce)"),DK=matchMedia("(prefers-color-scheme: dark)");
+  const RM=matchMedia("(prefers-reduced-motion: reduce)"),DK=DKQ;
   const SKY={fair:[["#ffeab0","#f4f6ec"],["#2c2a1f","#1a1d1a"]],night:[["#d9d4f6","#eceaf8"],["#171c3a","#141722"]],cloudy:[["#cfe0ef","#e9f0f5"],["#232c36","#191e24"]],
     rain:[["#c3d0de","#e2e9ef"],["#18212c","#151b22"]],thunder:[["#a9b6c8","#d3dbe4"],["#10161f","#13171e"]],haze:[["#eadcc0","#f3ecde"],["#2b271e","#1e1d1a"]]};
   function size(){if(!cv)return;const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;if(!W||!H)return;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);
@@ -1830,7 +1836,7 @@ const HDS=(()=>{let cv,cx,hd,sc="",raf=0,last=0,W=0,H=0,gy=60,drops=[],cl=[],sta
         const gr=cx.createLinearGradient(d.x-wind*d.l,d.y-d.l,d.x,d.y);gr.addColorStop(0,`rgba(${rgb},0)`);gr.addColorStop(1,`rgba(${rgb},${d.a})`);
         cx.strokeStyle=gr;cx.beginPath();cx.moveTo(d.x-wind*d.l,d.y-d.l);cx.lineTo(d.x,d.y);cx.stroke()}}
     if(sc==="thunder"&&!RM.matches){if(t>nextFl){flash=1;nextFl=t+6000+Math.random()*6000}if(flash>0){cx.fillStyle=`rgba(255,253,235,${flash*.5})`;cx.fillRect(0,0,W,H);flash=Math.max(0,flash-.05*dt)}}}
-  function loop(){raf=requestAnimationFrame(loop);if(!vis||document.hidden)return;const t=performance.now();if(t-last<32)return;const dt=last?Math.min((t-last)/16.7,3):1;last=t;draw(dt,t)}
+  function loop(){raf=requestAnimationFrame(loop);if(!vis||document.hidden||document.body.classList.contains("glrain"))return;const t=performance.now();if(t-last<32)return;const dt=last?Math.min((t-last)/16.7,3):1;last=t;draw(dt,t)}
   function set(scene){hd=hd||document.querySelector("header");cv=cv||document.getElementById("hdSky");if(!cv||!hd)return;cx=cx||cv.getContext("2d");scene=scene||"";
     if(scene===sc)return;sc=scene;hd.classList.toggle("sky",!!sc);hd.dataset.sky=sc;cancelAnimationFrame(raf);raf=0;last=0;
     requestAnimationFrame(()=>{size();seed();if(!sc){cx.clearRect(0,0,W,H);return}if(RM.matches)draw(1,performance.now());else raf=requestAnimationFrame(loop)})}
@@ -2600,44 +2606,56 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden){riderSync
 // Singapore side: data.gov.sg 2-hour forecast (Woodlands, Tuas areas).
 // Johor side: Open-Meteo (JB CIQ, Second Link / Gelang Patah). Rate: Frankfurter (European Central Bank reference rate).
 // Saved on the phone: weather 15 min, rate 6 hours. Shown as a guide only.
-Object.assign(T.en,{wxMoreRain:n=>`+${n}`,wxRainAt:(c,p)=>`${c} at ${p}`,wxDry:"No rain at checkpoints",wxRide:"Ride safe! ",fxShort:r=>`S$1 ≈ RM${r}`,
+Object.assign(T.en,{wxNowAt:p=>`Raining now near ${p}`,wxDryNow:x=>`Dry now. Forecast: ${x}`,wxMoreRain:n=>`+${n}`,wxRainAt:(c,p)=>`${c} at ${p}`,wxDry:"No rain at checkpoints",wxRide:"Ride safe! ",fxShort:r=>`S$1 ≈ RM${r}`,
   wxMore:"Weather & rate",wxSg:"Singapore side",wxJb:"Johor side",wxNext:"next 2 hrs",wxProb:p=>`${p}% chance of rain`,
   fxLine:(a,b,d)=>`S$1 = RM${a} · RM1 = S$${b}`,fxNote:d=>`Reference rate (European Central Bank, ${d}). Banks and money changers give different rates.`,
   wxSrc:"Weather: data.gov.sg (Singapore Open Data Licence) and Open-Meteo.com · Rate: Frankfurter / ECB",
   wc:{thunder:"Thundery showers",showers:"Showers",rain:"Rain",cloudy:"Cloudy",fair:"Fair",haze:"Hazy",fog:"Misty",windy:"Windy"},
   wp:{wd:"Woodlands",tu:"Tuas",jb:"JB CIQ",gp:"Second Link (Johor)"}});
-Object.assign(T.zh,{wxMoreRain:n=>`+${n}`,wxRainAt:(c,p)=>`${p}：${c}`,wxDry:"关卡附近没有雨",wxRide:"骑车小心！",fxShort:r=>`S$1 ≈ RM${r}`,
+Object.assign(T.zh,{wxNowAt:p=>`${p}附近正在下雨`,wxDryNow:x=>`现在没下雨。预报：${x}`,wxMoreRain:n=>`+${n}`,wxRainAt:(c,p)=>`${p}：${c}`,wxDry:"关卡附近没有雨",wxRide:"骑车小心！",fxShort:r=>`S$1 ≈ RM${r}`,
   wxMore:"天气与汇率",wxSg:"新加坡这边",wxJb:"柔佛那边",wxNext:"未来2小时",wxProb:p=>`下雨几率 ${p}%`,
   fxLine:(a,b,d)=>`S$1 = RM${a} · RM1 = S$${b}`,fxNote:d=>`参考汇率（欧洲央行，${d}）。银行和换钱商的汇率会不同。`,
   wxSrc:"天气：data.gov.sg（新加坡开放数据许可）与 Open-Meteo.com · 汇率：Frankfurter / 欧洲央行",
   wc:{thunder:"雷阵雨",showers:"阵雨",rain:"下雨",cloudy:"多云",fair:"晴",haze:"有烟雾",fog:"有雾",windy:"大风"},
   wp:{wd:"兀兰",tu:"大士",jb:"新山关卡",gp:"第二通道（柔佛）"}});
-Object.assign(T.ms,{wxMoreRain:n=>`+${n}`,wxRainAt:(c,p)=>`${c} di ${p}`,wxDry:"Tiada hujan di pusat pemeriksaan",wxRide:"Tunggang dengan selamat! ",fxShort:r=>`S$1 ≈ RM${r}`,
+Object.assign(T.ms,{wxNowAt:p=>`Hujan sekarang dekat ${p}`,wxDryNow:x=>`Tidak hujan sekarang. Ramalan: ${x}`,wxMoreRain:n=>`+${n}`,wxRainAt:(c,p)=>`${c} di ${p}`,wxDry:"Tiada hujan di pusat pemeriksaan",wxRide:"Tunggang dengan selamat! ",fxShort:r=>`S$1 ≈ RM${r}`,
   wxMore:"Cuaca & kadar",wxSg:"Sebelah Singapura",wxJb:"Sebelah Johor",wxNext:"2 jam akan datang",wxProb:p=>`${p}% peluang hujan`,
   fxLine:(a,b,d)=>`S$1 = RM${a} · RM1 = S$${b}`,fxNote:d=>`Kadar rujukan (Bank Pusat Eropah, ${d}). Bank dan pengurup wang memberi kadar berbeza.`,
   wxSrc:"Cuaca: data.gov.sg (Lesen Data Terbuka Singapura) dan Open-Meteo.com · Kadar: Frankfurter / ECB",
   wc:{thunder:"Hujan ribut petir",showers:"Hujan lebat",rain:"Hujan",cloudy:"Mendung",fair:"Cerah",haze:"Berjerebu",fog:"Berkabus",windy:"Berangin"},
   wp:{wd:"Woodlands",tu:"Tuas",jb:"CIQ JB",gp:"Laluan Kedua (Johor)"}});
 const WX_ICON={thunder:"⛈️",showers:"🌧️",rain:"🌧️",cloudy:"☁️",fair:"⛅",haze:"🌫️",fog:"🌫️",windy:"💨"};
-const WX={w:null,fx:null};
+const WX={w:null,fx:null,now:null};
+const WXN=()=>WX.now?["wd","tu"].filter(k=>WX.now[k]):null; // checkpoints where it is raining now; null = no reading
 // Singapore forecast words -> a simple category
 function wxCat(s){s=String(s||"").toLowerCase();return /thunder/.test(s)?"thunder":/shower/.test(s)?"showers":/rain|drizzle/.test(s)?"rain":/haz/.test(s)?"haze":/mist|fog/.test(s)?"fog":/wind/.test(s)?"windy":/cloud|overcast/.test(s)?"cloudy":"fair"}
 // WMO weather codes (Open-Meteo) -> the same categories
 function wmoCat(c){return c>=95?"thunder":c>=80?"showers":c>=51?"rain":c>=45?"fog":c>=2?"cloudy":"fair"}
 const wet=c=>c==="thunder"||c==="showers"||c==="rain";
+// mm of rain in the last 5 minutes near each checkpoint, or null when there is no fresh reading
+async function wxGauges(){try{const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),6000);
+    const j=await (await fetch("https://api.data.gov.sg/v1/environment/rainfall",{signal:ctl.signal})).json();clearTimeout(tm);
+    const it=j.items&&j.items[0];if(!it||!(Math.abs(Date.now()-Date.parse(it.timestamp))<20*60e3))return null;
+    const v={};(it.readings||[]).forEach(r=>{if(typeof r.value==="number")v[r.station_id]=r.value});const out={};
+    for(const[k,la,lo]of[["wd",1.4457,103.7690],["tu",1.3486,103.6360]]){const near=(j.metadata.stations||[]).filter(s=>s.id in v&&Math.hypot(s.location.latitude-la,s.location.longitude-lo)*111.2<4.5);
+      if(near.length)out[k]=Math.max(...near.map(s=>v[s.id]))}
+    return Object.keys(out).length?out:null}catch(e){return null}}
 async function wxLoad(force){
   const c=store.get("cw_wx",null);
-  if(!force&&c&&Date.now()-c.at<15*60e3){WX.w=c.w;renderWx();return}
-  const w={};
+  if(!force&&c&&c.v===2&&Date.now()-c.at<5*60e3){WX.w=c.w;WX.now=c.now||null;renderWx();return}
+  const w={},now={},wetAt=(c&&c.wetAt)||{};let sky=null;
+  const rainP=wxGauges();
   try{const r=await fetch("https://api.data.gov.sg/v1/environment/2-hour-weather-forecast");const j=await r.json();
     const f=(j.items&&j.items[0]&&j.items[0].forecasts)||[];
     for(const [k,a] of [["wd","Woodlands"],["tu","Tuas"]]){const x=f.find(z=>z.area===a);if(x)w[k]={cat:wxCat(x.forecast)}}}catch(e){}
   try{const r=await fetch("https://api.open-meteo.com/v1/forecast?latitude=1.4628,1.3740&longitude=103.7646,103.6265&current=weather_code&hourly=precipitation_probability,weather_code&forecast_hours=3&timezone=Asia%2FSingapore");
-    const j=await r.json();const arr=Array.isArray(j)?j:[j];
+    const j=await r.json();const arr=Array.isArray(j)?j:[j];sky=arr[0].current.weather_code;
     arr.forEach((d,i)=>{const k=i?"gp":"jb";const codes=[d.current.weather_code,...(d.hourly.weather_code||[]).slice(0,2)];
       const prob=Math.max(0,...(d.hourly.precipitation_probability||[]).slice(0,2));
       const cat=wmoCat(Math.max(...codes));w[k]={cat:wet(cat)||prob>=60?(wet(cat)?cat:"rain"):cat,prob}})}catch(e){}
-  if(Object.keys(w).length){WX.w=w;store.set("cw_wx",{at:Date.now(),w})}else if(c)WX.w=c.w;
+  const g=await rainP;if(g)for(const k of ["wd","tu"])if(g[k]!=null){if(g[k]>0)wetAt[k]=Date.now();now[k]=Date.now()-(wetAt[k]||0)<10*60e3} // keep it wet for 10 min after the last drop
+  const nw=Object.keys(now).length?{...now,sky}:null;
+  if(Object.keys(w).length){WX.w=w;WX.now=nw;store.set("cw_wx",{at:Date.now(),v:2,w,now:nw,wetAt})}else if(c){WX.w=c.w;WX.now=nw}
   renderWx();
 }
 async function fxLoad(){
@@ -2651,9 +2669,236 @@ async function fxLoad(){
 }
 function fxDate(d){try{return new Date(d+"T00:00:00").toLocaleDateString(S.lang==="zh"?"zh-CN":S.lang==="ms"?"ms-MY":"en-SG",{day:"numeric",month:"short"})}catch(e){return d}}
 
-/* Realistic rain + lightning, drawn on a canvas behind the cards. ~30 fps, pauses when the tab is hidden. */
+/* The view through a window (WebGL): sun, cloud, haze, night or rain.
+   In the rain, water drops sit on the glass. Water drops refract the scene behind them, with Fresnel reflection, GGX highlights,
+   absorption by thickness, and stretched (anisotropic) highlights on wet trails and falling streaks.
+   Falls back to the simple canvas rain if WebGL is missing, too slow or lost. */
+const GLR=(()=>{
+  const RM=matchMedia("(prefers-reduced-motion: reduce)"),DK=DKQ;
+  let cv,gl,P={},B={},F={},mode="",raf=0,last=0,W=0,H=0,q=1,cap=2,fade=0,ok=true,frame=0,slow=0,seen=0,t0=0,flash=0,envDirty=true;
+  let beads=[],runs=[],fall=[],spl=[],cards=[],clear=[],cardAt=0;
+  const CLEAR=".brand>span,.comm,.rline";
+  const thin=o=>{for(const c of clear)if(o.x>c.left-8&&o.x<c.right+8&&o.y>c.top-6&&o.y<c.bottom+6)return false;return true};
+  const R=Math.random,VS="attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}";
+  const PRE="precision highp float;\n";
+  const NOISE="float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}"+
+    "float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}"+
+    "float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*ns(p);p=p*2.03+7.1;a*=.5;}return s;}";
+  // The view outside: overcast sky, far shore, wet road and out-of-focus lights. uS=1 is the sharp copy seen inside the drops.
+  const F_SCENE=PRE+NOISE+`varying vec2 v;uniform float uDk,uSt,uT,uS,uA;uniform vec4 uO;uniform float uW,uC;
+  void main(){float y=v.y;vec2 p=vec2(v.x*uA,y);
+    float c=fbm(p*vec2(3.2,5.)+vec2(uT*.012,0.)),c2=fbm(p*vec2(7.,11.)-vec2(uT*.02,3.));c=c*.7+c2*.3;
+    vec3 top=mix(vec3(.745,.81,.88),vec3(.115,.15,.205),uDk),mid=mix(vec3(.86,.895,.93),vec3(.20,.245,.31),uDk);
+    // uW: 0 rain or cloud, 1 sun, 2 clear night, 3 haze
+    float sun=step(.5,uW)*step(uW,1.5),ngt=step(1.5,uW)*step(uW,2.5),haz=step(2.5,uW),clr=sun+ngt;
+    top=mix(top,mix(vec3(.62,.835,.965),vec3(.075,.165,.225),uDk),sun);mid=mix(mid,mix(vec3(.915,.955,.945),vec3(.20,.27,.28),uDk),sun);
+    top=mix(top,mix(vec3(.80,.79,.94),vec3(.04,.055,.135),uDk),ngt);mid=mix(mid,mix(vec3(.905,.895,.97),vec3(.125,.145,.255),uDk),ngt);
+    top=mix(top,mix(vec3(.88,.81,.68),vec3(.185,.165,.13),uDk),haz);mid=mix(mid,mix(vec3(.945,.905,.82),vec3(.265,.235,.18),uDk),haz);
+    vec3 col=mix(mid,top,smoothstep(.45,1.,y));
+    col+=(c-.48)*mix(.34,.13,uDk)*smoothstep(.35,.8,y)*(1.-clr)*(1.-.6*haz);
+    if(uC>.5){float S=mix(92.,165.,smoothstep(600.,1000.,uO.w*uA));vec2 q=vec2(p.x,1.-y)*uO.w/S;
+      vec3 lo=mix(vec3(.545,.595,.655),vec3(.085,.10,.125),uDk),hi=mix(vec3(.955,.965,.975),vec3(.37,.41,.465),uDk);
+      vec3 sk=mix(lo,hi,.45);float fine=fbm(q*4.6+vec2(uT*.03,0.)),soft=fbm(q*1.7+vec2(uT*.02,5.));
+      for(int i=0;i<8;i++){float f=float(i),x=q.x+f*3.71+uT*(.018+.006*f),b=0.,g=x/.62,gi=floor(g);
+        for(int k=-1;k<2;k++){float n=gi+float(k),h0=h1(vec2(n,f*1.9+.3)),r=.34+.34*h0,dx=x-(n+.5+(h1(vec2(n,f+7.7))-.5)*.5)*.62;b=max(b,sqrt(max(0.,r*r-dx*dx)));}
+        float d=q.y-(.42+f*.50-b)+(fine-.47)*.34;float m=smoothstep(-.05,.13,d);
+        float lit=exp(-max(d,0.)*2.1)*.92+(soft-.5)*.42+(fine-.5)*.26-f*.018;
+        sk=mix(sk,mix(lo,hi,clamp(lit,0.,1.)),m*.95);}
+      float hzf=smoothstep(4.9,3.0,q.y)*smoothstep(.08,.40,y);col=mix(mix(mid,lo,.32),sk,hzf);}
+    if(ngt>.5){vec2 g=p*46.,gi=floor(g),gf=fract(g)-.5;float hs=h1(gi);vec2 so=(vec2(h1(gi+2.3),h1(gi+5.9))-.5)*.6;
+      col+=mix(vec3(-.30,-.34,-.12),vec3(.75,.78,.9),uDk)*step(.86,hs)*smoothstep(.10,.02,length(gf-so))*(.6+.4*sin(uT*1.6+hs*90.))*smoothstep(.45,.75,y);}
+    vec2 sv=p-uO.xy;float sd0=length(sv);
+    if(sun>.5||haz>.5){float an=atan(sv.y,sv.x),R0=uO.z,k=mix(1.,.45,haz)*mix(1.,.62,uDk);
+      float ray=.5+.5*sin(an*9.+uT*.10)*sin(an*5.-uT*.07);
+      col+=vec3(1.,.72,.26)*k*(.42*exp(-sd0/(R0*2.2))+.16*exp(-sd0/(R0*9.))*(.6+.6*ray));
+      col=mix(col,mix(vec3(1.,.90,.56),vec3(1.,.80,.42),uDk),smoothstep(R0,R0*.86,sd0)*mix(1.,.7,haz));}
+    if(clr>.5){float pf=smoothstep(.50,.70,c+.05*c2)*smoothstep(.42,.72,y);vec3 cc=mix(mix(vec3(1.),vec3(.95,.945,.99),ngt),mix(vec3(.30,.38,.41),vec3(.15,.17,.27),ngt),uDk);
+      col=mix(col,cc-(.5-c2)*.10,pf*mix(.80,.42,ngt)*(1.-.75*smoothstep(uO.z*2.2,uO.z,sd0)));}
+    if(ngt>.5){float R0=uO.z,m0=smoothstep(R0,R0*.9,sd0)*smoothstep(R0*.80,R0*.92,length(sv-vec2(-.42,.30)*R0));
+      vec3 mc=mix(vec3(.50,.45,.80),vec3(.98,.95,.82),uDk);col+=mc*mix(-.0,.16,uDk)*exp(-sd0/(R0*2.6));col=mix(col,mc,m0);}
+    col*=mix(1.,mix(.86,.8,uDk),uSt);
+    if(uS>.5){
+      vec3 sky=mix(vec3(.9,.95,1.),vec3(.34,.43,.56),uDk)*(.72+.5*c)*mix(1.,1.45-1.5*smoothstep(.4,1.,y),uDk)*mix(1.,.8,uSt);
+      sky=mix(sky,top*1.05,clr*.8);vec3 gr=mix(vec3(.17,.24,.32),vec3(.02,.03,.045),uDk);
+      float hz=.42+.05*step(.5,ns(vec2(p.x*22.,1.)))*ns(vec2(p.x*9.,4.));
+      col=mix(gr*(.8+.5*c2),sky,smoothstep(-.03,.03,y-hz));
+      for(int i=0;i<12;i++){float f=float(i);vec2 b=vec2(h1(vec2(f,1.7))*uA,.18+.22*h1(vec2(f,9.1)));
+        float d=length((p-b)*vec2(1.,.8)),r=.018+.022*h1(vec2(f,4.2));
+        vec3 lc=mod(f,3.)<1.?vec3(1.,.75,.35):mod(f,3.)<2.?vec3(1.,.28,.2):vec3(1.,.95,.85);
+        col+=lc*smoothstep(r,r*.6,d)*mix(.5,1.1,uDk);}
+    }else{
+      float hz=.36+.07*ns(vec2(floor(p.x*13.),3.))+.05*ns(vec2(floor(p.x*29.),8.));float bd=1.-smoothstep(-.012,.014,y-hz);
+      col=mix(col,mix(vec3(.70,.755,.815),vec3(.075,.095,.13),uDk),bd*.45*smoothstep(.0,.3,y));
+      if(ngt>.5){vec2 g=p*vec2(92.,70.),gi=floor(g),gf=abs(fract(g)-.5);col+=mix(vec3(.10,.03,-.12),vec3(.85,.62,.28),uDk)*step(.80,h1(gi))*step(max(gf.x,gf.y),.24)*bd*.6;}
+      for(int i=0;i<7;i++){float f=float(i);vec2 b=vec2(h1(vec2(f,2.7))*uA,.80+.17*h1(vec2(f,5.1)));
+        float d=length(p-b),r=.035+.05*h1(vec2(f,8.2));
+        vec3 lc=mod(f,3.)<1.?vec3(1.,.72,.3):mod(f,3.)<2.?vec3(1.,.35,.28):vec3(.45,.95,.65);
+        col=mix(col,lc,smoothstep(r,r*.62,d)*mix(.15,.18,uDk)*(1.-sun)*(1.-haz)*(1.-uC));}
+    }
+    gl_FragColor=vec4(col,1.);}`;
+  // One water drop: writes its surface normal, thickness and a soft edge, so touching drops melt together.
+  const V_Q=`attribute vec2 a;attribute vec4 b;attribute vec4 c;varying vec2 v;varying vec4 k;uniform vec2 uR;
+  void main(){v=a;k=c;vec2 p=b.xy+a*b.zw;gl_Position=vec4(p.x/uR.x*2.-1.,1.-p.y/uR.y*2.,0.,1.);v.y=-a.y;}`;
+  const F_DROP=PRE+`varying vec2 v;varying vec4 k;
+  void main(){vec2 p=v;p.x/=1.-k.y*.42*smoothstep(-.3,1.,p.y);float an=atan(p.y,p.x);
+    float r=length(p)*(1.+k.z*(.09*sin(2.*an+k.x*6.3)+.07*sin(3.*an+k.x*17.)+.035*sin(5.*an+k.x*31.)));
+    if(r>1.)discard;float e=1.-r*r;vec2 n=p/.86*(.35+.65*r*r);
+    float a=smoothstep(0.,.55,e);gl_FragColor=vec4((n*.5+.5)*a,sqrt(e)*k.w*a,a);}`;
+  const F_WET=PRE+`varying vec2 v;varying vec4 k;void main(){float e=max(0.,1.-dot(v,v));gl_FragColor=vec4(vec3(e*k.w),1.);}`;
+  const F_FLAT=PRE+"uniform vec4 uC;void main(){gl_FragColor=uC;}";
+  // Everything together: glass, mist, trails and lit drops.
+  const F_MAIN=PRE+NOISE+`varying vec2 v;uniform sampler2D uBack,uEnv,uDrop,uWet;uniform vec2 uR,uPx;uniform float uDk,uSt,uFl,uT,uDry,uW;
+  const float PI=3.14159;
+  float ggx(float nh,float a){float a2=a*a,d=nh*nh*(a2-1.)+1.;return a2/(PI*d*d);}
+  float aniso(vec3 h,float ax,float ay){float d=h.x*h.x/(ax*ax)+h.y*h.y/(ay*ay)+h.z*h.z;return 1./(PI*ax*ay*d*d);}
+  void main(){vec2 px=v*uR;
+    float wet=texture2D(uWet,v).r;vec2 o=2.5/uR;
+    float gx=texture2D(uWet,v+vec2(o.x,0.)).r-texture2D(uWet,v-vec2(o.x,0.)).r;
+    float gy=texture2D(uWet,v+vec2(0.,o.y)).r-texture2D(uWet,v-vec2(0.,o.y)).r;
+    vec3 L=normalize(vec3(-.45,.72,.62)),Vw=vec3(0.,0.,1.),Hv=normalize(L+Vw);
+    vec3 key=mix(vec3(1.,.99,.96),vec3(.72,.82,1.),uDk)*(1.+uFl*2.);
+    // mist of tiny condensation beads, wiped clean where a drop has run
+    vec2 cell=px/3.1+vec2(ns(px*.21),ns(px*.21+9.))*1.6,ci=floor(cell),cf=fract(cell)-.5;float hr=h1(ci);vec2 jo=(vec2(h1(ci+3.1),h1(ci+7.7))-.5)*.5;
+    vec2 mp=cf-jo;float mr=.12+.26*hr*hr,md=length(mp)/mr;float mb=smoothstep(1.,.6,md)*step(.45,hr)*mix(1.,.35,uDk)*smoothstep(.3,.65,ns(px*.02+4.))*(1.-smoothstep(.05,.3,wet));
+    vec2 fn=vec2(gx,gy)*1.6;
+    vec3 back=texture2D(uBack,v-fn*.02).rgb;
+    back=mix(back,back*mix(.97,.9,uDk),smoothstep(.05,.5,wet));
+    vec3 col=back;
+    col+=mb*(mix(vec3(-.075,-.065,-.05),vec3(.05,.06,.075),uDk)*(.5-mp.y/mr*.9)+.03)*.28*(1.-uDry);
+    // wet film: highlight stretched along the direction the water ran
+    float grain=.55+.9*ns(vec2(px.x*1.1,px.y*.05));
+    vec3 fN=normalize(vec3(-fn*2.4*grain,1.)),fH=normalize(Hv);vec3 T=vec3(fN.z,0.,-fN.x);
+    vec3 lh=vec3(dot(fH,normalize(T)),dot(fH,vec3(0.,1.,0.)),dot(fH,fN));
+    col+=key*min(aniso(lh,.13,.75),4.)*.042*smoothstep(.06,.3,wet)*mix(1.,.55,uDk);
+    if(uDry>.5){float b=px.x+px.y*.55,sh=smoothstep(.0,.5,sin(b*.0125+1.))*smoothstep(.2,1.,sin(b*.0047+.6));col+=key*sh*mix(.055,.022,uDk)*(uW<1.5?1.:.5);}
+    // soft shadow the drops cast on the glass
+    vec4 sd=texture2D(uDrop,v+vec2(-1.4,3.)/uR);
+    col*=1.-.17*smoothstep(.3,.95,sd.a);
+    vec4 d=texture2D(uDrop,v);float m=smoothstep(.34,.52,d.a);
+    if(m>.001){vec2 n=(d.rg/max(d.a,.01))*2.-1.;float th=clamp(d.b/max(d.a,.01),0.,1.);
+      float l2=min(dot(n,n),.94);vec3 N=vec3(n,sqrt(1.-l2));
+      // refraction: a drop is a lens, so the view inside is upside down; blue and red bend a little differently
+      vec3 bend=vec3(.43,.44,.455);vec2 c0=vec2(.5)+(v-.5)*.7;c0.y=.44+(v.y-.5)*.16;
+      vec3 rf;rf.r=texture2D(uEnv,c0-n*bend.r).r;rf.g=texture2D(uEnv,c0-n*bend.g).g;rf.b=texture2D(uEnv,c0-n*bend.b).b;
+      rf*=exp(-th*vec3(.13,.055,.03));
+      rf=mix(back,rf,mix(.62,.72,uDk)*smoothstep(.02,.5,th+.25));
+      vec3 RV=reflect(-Vw,N);vec3 rl=texture2D(uEnv,clamp(vec2(.5)+RV.xy*.45+vec2(0.,.12),0.,1.)).rgb;
+      float fr=.02+.98*pow(1.-N.z,5.);vec3 w=mix(rf,rl*1.05,clamp(fr,0.,.8));
+      // light gathered on the far side of the drop, then a dark rim and the highlights
+      float ca=pow(max(dot(normalize(n+1e-4),-normalize(L.xy)),0.),2.)*smoothstep(.25,.8,l2);
+      w+=key*ca*mix(.34,.26,uDk);
+      w*=1.-.27*smoothstep(.75,.34,d.a);
+      float nh=max(dot(N,Hv),0.),nl=max(dot(N,L),0.);
+      w+=key*min(ggx(nh,.10)*.05*nl,1.8)+key*ggx(nh,.32)*.05*nl;
+      col=mix(col,w,m);}
+    col+=uFl*mix(.22,.32,uDk);
+    col+=(h1(px+fract(uT))-.5)/255.;
+    gl_FragColor=vec4(col,1.);}`;
+  // A falling drop, smeared by motion: lit like a thin glass cylinder, with the brightness ripple a wobbling drop leaves.
+  const V_S=`attribute vec2 a;attribute vec4 b;attribute vec4 c;varying vec2 v;varying vec4 k;uniform vec2 uR;
+  void main(){v=a;k=c;vec2 t=normalize(vec2(c.w,1.)),n=vec2(t.y,-t.x);vec2 p=b.xy+t*a.y*b.w+n*a.x*b.z;
+    gl_Position=vec4(p.x/uR.x*2.-1.,1.-p.y/uR.y*2.,0.,1.);}`;
+  const F_STREAK=PRE+`varying vec2 v;varying vec4 k;uniform float uDk,uFl;
+  void main(){float x=v.x,s=k.y;float body=1.-smoothstep(mix(.35,.8,s),1.,abs(x));
+    float en=smoothstep(-1.,.55,v.y)*(1.-smoothstep(.82,1.,v.y+x*x*.1));
+    float rip=.78+.22*sin(v.y*17.+k.x*40.)*sin(v.y*7.3+k.x*11.);
+    float nx=clamp(x,-.98,.98),nz=sqrt(1.-nx*nx);float fr=.05+.95*pow(1.-nz,4.);
+    float th=dot(normalize(vec2(-.55,.83)),vec2(nx,nz));float sp=pow(max(th,0.),26.);
+    vec3 lit=mix(vec3(1.),vec3(.78,.87,1.),uDk),sh=mix(vec3(.30,.40,.53),vec3(.40,.50,.64),uDk);
+    vec3 c=mix(sh,lit,clamp(sp*.9+mix(.1,.35,uDk)+uFl,0.,1.));
+    float a=k.z*body*en*rip*(.42+.38*fr+.6*sp)*(1.+uFl);gl_FragColor=vec4(c*a,a);}`;
+
+  function prog(vs,fs){const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);
+      if(!gl.getShaderParameter(o,gl.COMPILE_STATUS)&&!gl.isContextLost())throw Error(gl.getShaderInfoLog(o));gl.attachShader(p,o)}
+    ["a","b","c"].forEach((n,i)=>gl.bindAttribLocation(p,i,n));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error("link");
+    const u={};for(let i=0,n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i<n;i++){const x=gl.getActiveUniform(p,i).name;u[x]=gl.getUniformLocation(p,x)}return{p,u}}
+  function target(old,w,h){if(old){gl.deleteTexture(old.t);gl.deleteFramebuffer(old.f)}const t=gl.createTexture(),f=gl.createFramebuffer();gl.bindTexture(gl.TEXTURE_2D,t);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+    for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);
+    gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);return{t,f,w,h}}
+  function init(){if(gl)return true;if(!ok)return false;try{cv=document.getElementById("wxGl");
+      gl=cv&&cv.getContext("webgl",{alpha:false,antialias:false,depth:false,stencil:false,powerPreference:"low-power"});if(!gl)throw Error("no webgl");
+      P={sc:prog(VS,F_SCENE),dr:prog(V_Q,F_DROP),we:prog(V_Q,F_WET),fl:prog(VS,F_FLAT),mn:prog(VS,F_MAIN),st:prog(V_S,F_STREAK)};
+      B.full=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,B.full);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+      B.dyn=gl.createBuffer();
+      cv.addEventListener("webglcontextlost",e=>{e.preventDefault();fail()});return true}
+    catch(e){fail();return false}}
+  // Hand back to the simple rain
+  function fail(){ok=false;gl=null;cancelAnimationFrame(raf);raf=0;document.body.classList.remove("glrain");const m=mode;mode="";
+    if(m){if(typeof RAIN!=="undefined")RAIN.set("");if(typeof HDS!=="undefined")HDS.set("");setTimeout(()=>{if(typeof renderWx==="function")renderWx()},0)}}
+  function size(force){if(!gl)return;const w=cv.clientWidth||innerWidth,h=cv.clientHeight||innerHeight,nq=Math.min(devicePixelRatio||1,isWet()?cap:Math.min(cap,1.25));
+    if(!force&&w===W&&h===H&&nq===q&&F.d)return;const reseed=w!==W||!F.d;W=w;H=h;q=nq;cv.width=Math.round(W*q);cv.height=Math.round(H*q);
+    {const k=Math.min(1,760/Math.max(W,H));F.b=target(F.b,Math.round(W*k),Math.round(H*k))}F.e=target(F.e,256,512);F.d=target(F.d,cv.width,cv.height);F.w=target(F.w,Math.ceil(W/2),Math.ceil(H/2));envDirty=true;if(reseed)seed()}
+  const area=()=>Math.min(2.2,W*H/(390*844));
+  function bead(r,x,y){return{x:x??R()*W,y:y??R()*H,r:r??(1+R()**2.6*4.9),s:R(),g:.0006+R()*.003,o:.6+R()*.4,a:0}}
+  function runner(x,y,r){return{x:x??R()*W,y:y??-12,r:r??(5+R()*4.4),s:R(),v:0,hold:R()*40,tr:0,wob:R()*9,a:1,st:0}}
+  const asp=()=>Math.min(2.2,W/H);
+  const isWet=()=>mode==="rain"||mode==="thunder",wn=()=>mode==="fair"?1:mode==="night"?2:mode==="haze"?3:0;let orb=[0,0,.03];
+  function sky(){const A=asp();
+    const c=document.querySelector(".brand>span"),q=c&&c.getBoundingClientRect();const l=document.getElementById("langs"),e=l&&l.getBoundingClientRect(); // sun or moon: beside the logo on phones, in the open sky on computers
+    if(W<700&&q&&e){const r=Math.max(7,Math.min(15,(e.left-q.right)/2-8));orb=[(q.right+e.left)/2/W*A,1-(q.top+q.bottom)/2/H,r/H]}else orb=[A*.87,.80,34/H];
+  }
+  function orbit(u){gl.uniform4f(u.uO,...orb,H);gl.uniform1f(u.uC,mode==="cloudy"?1:0);gl.uniform1f(u.uW,wn())}
+  function seed(){if(!isWet()){beads=[];runs=[];fall=[];spl=[];return}
+    const k=area(),st=mode==="thunder";beads=Array.from({length:Math.round((st?620:500)*k)},()=>bead());for(let i=0;i<44*k;i++)beads.push(bead(4.4+R()*4.4));
+    beads.forEach(b=>b.a=1);runs=Array.from({length:Math.round((st?7:4)*k)},()=>runner(undefined,R()*H*.7));
+    fall=Array.from({length:Math.round((st?210:125)*k)},()=>streak(true));spl=[]}
+  function streak(init){const z=R()**1.7;return{z,x:R()*(W+200)-20,y:init?R()*H:-60-R()*H*.3,s:R(),v:11+z*17}}
+  function step(dt,pre){if(!pre)sky();if(!isWet())return;const st=mode==="thunder",k=area(),maxB=(st?760:620)*k,wind=st?-.3:-.13;
+    if(R()<(st?2.6:1.9)*dt*k&&beads.length<maxB)beads.push(bead());
+    if(R()<(st?.05:.018)*dt*k&&runs.length<(st?16:10)*k)runs.push(runner());
+    for(const b of beads){b.a=Math.min(1,b.a+.09*dt);b.r+=b.g*dt*(b.r<3?1:.5);if(b.r>9&&R()<.012*dt){runs.push(runner(b.x,b.y,b.r));b.r=0}}
+    for(const m of runs){ // stick, slip, swallow what is in the way, leave beads behind
+      if(m.hold>0){m.hold-=dt;m.v*=.8**dt}else{m.v+=(m.r*.055)*dt;m.v=Math.min(m.v,1.1+m.r*.42);if(R()<.014*dt)m.hold=8+R()*46}
+      const dy=m.v*dt;m.y+=dy;m.wob+=dt*.05;m.x+=(Math.sin(m.wob*1.7+m.s*9)*.16+Math.sin(m.wob*4.3+m.s*5)*.12)*dy+wind*dy*.12;m.st+=((m.v>.3?1:0)-m.st)*.1*dt;m.tr+=dy;
+      for(const b of beads)if(b.r&&Math.abs(b.x-m.x)<m.r+b.r*.6&&Math.abs(b.y-m.y)<m.r*1.25+b.r*.6){m.r=Math.min(11,Math.cbrt(m.r**3+b.r**3*.5));if(b.r>2)m.hold=0;b.r=0}
+      if(m.tr>8+R()*70&&m.v>.4){m.tr=0;const r=.9+R()*1.5;beads.push({...bead(r,m.x+(R()-.5)*5,m.y-m.r*1.9),a:.4,g:0});m.r-=.10+R()*.08}
+      if(m.r<2.4){beads.push(bead(m.r,m.x,m.y));m.r=0}}
+    beads=beads.filter(b=>b.r>0);if(beads.length>maxB*1.25)beads.splice(0,beads.length-maxB*1.2|0);runs=runs.filter(m=>m.r>0&&m.y<H+30);
+    const n=performance.now();
+    if(n-cardAt>200){cardAt=n;cards=[...document.querySelectorAll(".verdict,.note,.wx,.cp,.feed,.runcard,.qs,.dock,.tg-line")].map(e=>e.getBoundingClientRect()).filter(r=>r.width>110&&r.top>30&&r.top<H-10).slice(0,8);
+      clear=[...document.querySelectorAll(CLEAR)].map(e=>e.getBoundingClientRect()).filter(r=>r.width&&r.bottom>-20&&r.top<H+20)}
+    for(const f of fall){const sp=f.v*(st?1.35:1)*dt;f.y+=sp;f.x+=sp*wind;if(f.y>H+70||f.x<-40)Object.assign(f,streak(false))}
+    for(const c of cards)if(R()<(st?.34:.17)*dt*Math.min(2,c.width/340)){const x=c.left+14+R()*(c.width-28),e=.7+R()*.7,m=5+(R()*4|0);
+      for(let i=0;i<m;i++){const u=i/(m-1)*2-1;spl.push({x,y:c.top-.5,f:c.top,vx:u*(.8+R()*.5)*e,vy:-(1.25-.55*u*u+R()*.6)*e,r:.55+R()*.75,l:0,s:R()})}}
+    for(const p of spl){p.vy+=.17*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.l+=dt}spl=spl.filter(p=>p.y<p.f+1&&p.l<60);
+    }
+  let buf=new Float32Array(0);const Q=[-1,-1,1,-1,-1,1,-1,1,1,-1,1,1];
+  function quads(p,list,f){const n=list.length;if(!n)return;if(buf.length<n*60)buf=new Float32Array(n*90);let i=0;
+    for(const o of list){const d=f(o);for(let k=0;k<12;k+=2){buf[i++]=Q[k];buf[i++]=Q[k+1];for(let j=0;j<8;j++)buf[i++]=d[j]}}
+    gl.useProgram(p.p);gl.uniform2f(p.u.uR,W,H);gl.bindBuffer(gl.ARRAY_BUFFER,B.dyn);gl.bufferData(gl.ARRAY_BUFFER,buf.subarray(0,i),gl.DYNAMIC_DRAW);
+    for(const[l,s,o]of[[0,2,0],[1,4,8],[2,4,24]]){gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,s,gl.FLOAT,false,40,o)}gl.drawArrays(gl.TRIANGLES,0,n*6)}
+  function full(p,set){gl.useProgram(p.p);gl.bindBuffer(gl.ARRAY_BUFFER,B.full);gl.enableVertexAttribArray(0);gl.disableVertexAttribArray(1);gl.disableVertexAttribArray(2);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);set(p.u);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
+  function to(t){gl.bindFramebuffer(gl.FRAMEBUFFER,t?t.f:null);gl.viewport(0,0,t?t.w:cv.width,t?t.h:cv.height)}
+  const dropQ=o=>[o.x,o.y,o.r*1.18*(o.st!=null?1-.12*o.st:1),o.r*1.18*(o.st!=null?1.12+.42*o.st:1.04),o.s,o.st!=null?.35+.6*o.st:.1,o.st!=null?.35:1,Math.min(1,.35+o.r*.1)*(o.a??1)];
+  function wetStep(dt){to(F.w);gl.enable(gl.BLEND);
+    fade+=dt/4.5;const f0=Math.floor(fade);if(f0){fade-=f0;gl.blendEquation(gl.FUNC_REVERSE_SUBTRACT);gl.blendFunc(gl.ONE,gl.ONE);full(P.fl,u=>gl.uniform4f(u.uC,f0/255,f0/255,f0/255,0))}
+    gl.blendEquation(gl.FUNC_ADD);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_COLOR);quads(P.we,runs.filter(m=>m.v>.2),m=>[m.x,m.y-m.r*.5,m.r*.95,m.r*1.5,0,0,0,Math.min(.5,.28*dt)])}
+  function draw(dt,t){const dk=DK.matches?1:0,st=mode==="thunder"?1:0,T=(t-t0)/1000;
+    gl.disable(gl.BLEND);const scene=(f,s)=>{to(f);full(P.sc,u=>{gl.uniform1f(u.uDk,dk);gl.uniform1f(u.uSt,st);gl.uniform1f(u.uT,T);gl.uniform1f(u.uS,s);gl.uniform1f(u.uA,asp());orbit(u)})};
+    if(envDirty){scene(F.e,1);envDirty=false;scene(F.b,0)}else{if(frame%2===0)scene(F.b,0);if(frame%6===1)scene(F.e,1)}
+    if(dt&&isWet())wetStep(dt);
+    to(F.d);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.enable(gl.BLEND);gl.blendEquation(gl.FUNC_ADD);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+    quads(P.dr,clear.length?beads.filter(thin):beads,dropQ);quads(P.dr,clear.length?runs.filter(thin):runs,dropQ);quads(P.dr,spl,p=>[p.x,p.y,p.r*1.5,p.r*1.5*(1+Math.min(1,Math.abs(p.vy)*.25)),p.s,0,.2,.6]);
+    to(null);gl.disable(gl.BLEND);[F.b,F.e,F.d,F.w].forEach((f,i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,f.t)});
+    full(P.mn,u=>{gl.uniform1i(u.uBack,0);gl.uniform1i(u.uEnv,1);gl.uniform1i(u.uDrop,2);gl.uniform1i(u.uWet,3);gl.uniform2f(u.uR,W,H);gl.uniform1f(u.uDk,dk);gl.uniform1f(u.uSt,st);gl.uniform1f(u.uFl,flash);gl.uniform1f(u.uT,T);gl.uniform1f(u.uDry,isWet()?0:1);gl.uniform1f(u.uW,wn())});
+    [0,1,2,3].forEach(i=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,null)});gl.activeTexture(gl.TEXTURE0);
+    gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.useProgram(P.st.p);gl.uniform1f(P.st.u.uDk,dk);gl.uniform1f(P.st.u.uFl,flash);
+    const wind=st?-.3:-.13;quads(P.st,fall,f=>[f.x,f.y,.55+f.z*1.5,(9+f.z*34)*(st?1.2:1),f.s,1-f.z*.75,(dk?.42:.55)+f.z*(dk?.34:.40),wind]);frame++}
+  // ~30 fps in the rain, ~12 fps when dry (clouds drift slowly, so this saves battery). If the phone can't keep up, draw fewer pixels first, then go back to the simple rain.
+  function loop(){raf=requestAnimationFrame(loop);if(document.hidden){last=0;return}const t=performance.now();if(last&&t-last<(isWet()?31:80))return;
+    const ms=last?t-last:0,dt=ms?Math.min(ms/16.7,3):1;last=t;size();step(dt);draw(dt,t);
+    if(ms&&ms<400&&!GLR.pin){seen++;if(ms>(isWet()?52:125))slow++;if(seen>=60){if(slow>30){if(cap>1.5)cap=1.5;else if(cap>1)cap=1;else{fail();return}}seen=slow=0}}}
+  function still(){size();for(let i=0;i<260;i++){step(1.5,1);if(i%2)wetStep(3)}sky();draw(0,performance.now())}
+  function set(m){m=/^(rain|thunder|fair|cloudy|night|haze)$/.test(m||"")?m:"";if(m===mode)return!!m;if(m&&!init()){return false}
+    mode=m;document.body.classList.toggle("glrain",!!m);cancelAnimationFrame(raf);raf=0;last=0;if(!m)return false;
+    t0=t0||performance.now();flash=0;F.d&&W?(size(true),seed()):size();sky();envDirty=true;if(RM.matches)requestAnimationFrame(still);else{if(isWet())for(let i=0;i<150;i++){step(1.5,1);wetStep(3)}raf=requestAnimationFrame(loop)}return true}
+  DK.addEventListener&&DK.addEventListener("change",()=>{envDirty=true;if(mode&&RM.matches)still()});
+  addEventListener("resize",()=>{if(mode&&RM.matches)still()});
+  return{set,on:()=>!!mode,flash:e=>{flash=e},dirty:()=>{envDirty=true;if(mode&&RM.matches)still()},off:()=>{ok=false;fail()},pin:false}})();
+/* Simple rain (used when WebGL is not available) + lightning, drawn on a canvas behind the cards. ~30 fps, pauses when the tab is hidden. */
 const RAIN=(()=>{let cv,cx,drops=[],mode="",raf=0,last=0,W=0,H=0,next=0,strike=null,spl=[],card=null,cardAt=0;
-  const RM=matchMedia("(prefers-reduced-motion: reduce)"),DK=matchMedia("(prefers-color-scheme: dark)");
+  const RM=matchMedia("(prefers-reduced-motion: reduce)"),DK=DKQ;
   function size(){if(!cv)return;const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)}
   function drop(init){const z=Math.random()**1.6;return{x:Math.random()*(W+240)-40,y:init?Math.random()*H:-20-Math.random()*H*.4,z,
     len:10+z*38,sp:13+z*20,a:(DK.matches?.1:.2)+z*(DK.matches?.36:.5),w:.7+z*1.4}}
@@ -2666,11 +2911,11 @@ const RAIN=(()=>{let cv,cx,drops=[],mode="",raf=0,last=0,W=0,H=0,next=0,strike=n
   function path(p){cx.beginPath();cx.moveTo(p[0][0],p[0][1]);for(const q of p)cx.lineTo(q[0],q[1]);cx.stroke()}
   function draw(dt,t){cx.clearRect(0,0,W,H);const storm=mode==="thunder",wind=storm?-.32:-.16,dk=DK.matches;
     const rgb=dk?"205,218,238":"37,99,235";cx.lineCap="round";
-    for(const d of drops){if(dt){d.y+=d.sp*dt*(storm?1.3:1);d.x+=d.sp*dt*(storm?1.3:1)*wind;if(d.y-d.len>H||d.x<-60)Object.assign(d,drop(false))}
+    if(!GLR.on())for(const d of drops){if(dt){d.y+=d.sp*dt*(storm?1.3:1);d.x+=d.sp*dt*(storm?1.3:1)*wind;if(d.y-d.len>H||d.x<-60)Object.assign(d,drop(false))}
       const n=Math.hypot(wind,1),tx=d.x-wind/n*d.len,ty=d.y-1/n*d.len,g=cx.createLinearGradient(tx,ty,d.x,d.y);
       g.addColorStop(0,`rgba(${rgb},0)`);g.addColorStop(1,`rgba(${rgb},${d.a*(storm?1.15:1)})`);
       cx.strokeStyle=g;cx.lineWidth=d.w;cx.beginPath();cx.moveTo(tx,ty);cx.lineTo(d.x,d.y);cx.stroke()}
-    if(!RM.matches){if(t-cardAt>250){cardAt=t;const c=document.querySelector("#cps .cp")||document.querySelector(".cp"),r=c&&c.getBoundingClientRect();card=r&&r.width>120&&r.top>-4&&r.top<H?{l:r.left+30,w:r.width-60,y:r.top}:null}
+    if(!RM.matches&&!GLR.on()){if(t-cardAt>250){cardAt=t;const c=document.querySelector("#cps .cp")||document.querySelector(".cp"),r=c&&c.getBoundingClientRect();card=r&&r.width>120&&r.top>-4&&r.top<H?{l:r.left+30,w:r.width-60,y:r.top}:null}
       if(card&&dt&&Math.random()<(storm?.5:.28)*dt)spl.push({x:card.l+Math.random()*card.w,t0:t,s:.7+Math.random()*.6});
       spl=spl.filter(p=>t-p.t0<480);if(card)for(const p of spl){const a=(t-p.t0)/480,rx=(2+a*12)*p.s,o=(1-a)*(dk?.55:.7);
         cx.strokeStyle=`rgba(${rgb},${o})`;cx.lineWidth=1.4;cx.beginPath();cx.ellipse(p.x,card.y,rx,rx*.32,0,Math.PI,2*Math.PI);cx.stroke();
@@ -2680,7 +2925,7 @@ const RAIN=(()=>{let cv,cx,drops=[],mode="",raf=0,last=0,W=0,H=0,next=0,strike=n
       if(strike){const ms=t-strike.t0;e=env(ms);if(ms>600){strike=null;next=t+12000+Math.random()*8000}
         else if(e>0){cx.save();cx.shadowColor="rgba(200,215,255,.9)";cx.shadowBlur=22;cx.strokeStyle=`rgba(255,255,255,${e})`;cx.lineWidth=2.4;path(strike.pts);
           cx.lineWidth=1.1;cx.strokeStyle=`rgba(235,240,255,${e*.75})`;strike.br.forEach(path);cx.restore()}}}
-    if(glow)glow.style.opacity=e*.9;if(fl)fl.style.opacity=e*.16}
+    GLR.flash(e);if(glow)glow.style.opacity=e*(GLR.on()?.35:.9);if(fl)fl.style.opacity=e*.16}
   function loop(){raf=requestAnimationFrame(loop);const t=performance.now();if(t-last<32)return;const dt=last?Math.min((t-last)/16.7,3):0;last=t;draw(dt,t)}
   function set(m){cv=cv||document.getElementById("wxRain");if(!cv)return;cx=cx||cv.getContext("2d");m=m==="rain"||m==="thunder"?m:"";
     if(m===mode)return;mode=m;cancelAnimationFrame(raf);raf=0;last=0;strike=null;size();
@@ -2691,11 +2936,14 @@ const RAIN=(()=>{let cv,cx,drops=[],mode="",raf=0,last=0,W=0,H=0,next=0,strike=n
   return{set}})();
 function wxScene(w){
   if(!w)return"";const cats=["wd","tu","jb","gp"].map(k=>w[k]&&w[k].cat).filter(Boolean);if(!cats.length)return"";
+  const dark=nightNow(),n=WXN();
+  if(n){if(n.length)return n.some(k=>w[k]&&w[k].cat==="thunder")?"thunder":"rain";if(cats.includes("haze"))return"haze";if(dark)return"night";
+    return WX.now.sky!=null?(WX.now.sky>=3?"cloudy":"fair"):cats.filter(c=>c!=="fair"&&c!=="windy").length>=2?"cloudy":"fair"}
   if(cats.includes("thunder"))return"thunder";if(cats.some(c=>c==="rain"||c==="showers"))return"rain";if(cats.includes("haze"))return"haze";
   if(cats.filter(c=>c==="cloudy"||c==="fog").length>=2)return"cloudy";
-  const h=new Date().getHours();return h>=19||h<7?"night":"fair"}
+  return nightNow()?"night":"fair"}
 function renderWx(){
-  const bg=$("wxBg");if(bg){const sc=wxScene(WX.w);bg.className="wxbg"+(sc?" s-"+sc:"");document.body.dataset.wx=sc||"";RAIN.set(sc);if(typeof HDS!=="undefined")HDS.set(sc)}
+  const bg=$("wxBg");if(bg){const sc=wxScene(WX.w);bg.className="wxbg"+(sc?" s-"+sc:"");document.body.dataset.wx=sc||"";GLR.set(sc);RAIN.set(GLR.on()&&sc!=="thunder"?"":sc);if(typeof HDS!=="undefined")HDS.set(sc)}
   const box=$("wxStrip");if(!box)return;const w=WX.w,fx=WX.fx;
   if(!arguments[0]&&box.contains(document.activeElement)&&document.activeElement.matches("input,select"))return; // don't wipe a rate being typed
   if(!w&&!fx){box.hidden=true;return}box.hidden=false;
@@ -2704,7 +2952,10 @@ function renderWx(){
     if(rain.length){rainy=true;const worst=rain.map(k=>w[k].cat).sort((a,b)=>["thunder","showers","rain"].indexOf(a)-["thunder","showers","rain"].indexOf(b))[0];
       const at=rain.filter(k=>w[k].cat===worst).slice(0,2),more=rain.length-at.length;
       wtxt=`${WX_ICON[worst]} ${t("wxRainAt")(C[worst],at.map(k=>P[k]).join(" & "))}${more?" "+t("wxMoreRain")(more):""}`}
-    else{const c0=(w.wd||w.tu||{}).cat||"fair",hr=new Date().getHours();wtxt=`${c0==="fair"&&(hr>=19||hr<7)?"🌙":WX_ICON[c0]} ${t("wxDry")}`}}
+    else{const c0=(w.wd||w.tu||{}).cat||"fair";wtxt=`${c0==="fair"&&nightNow()?"🌙":WX_ICON[c0]} ${t("wxDry")}`}}
+  const nr=w?WXN():null;
+  if(nr&&nr.length){wtxt=`${w[nr[0]]&&w[nr[0]].cat==="thunder"?"⛈️":"🌧️"} ${t("wxNowAt")(nr.map(k=>P[k]).join(" & "))}`;rainy=true}
+  else if(nr){const sc=wxScene(w),x=wtxt.replace(/^\S+\s/,"");wtxt=`${sc==="night"?"🌙":sc==="fair"?"⛅":sc==="haze"?"🌫️":"☁️"} ${rainy?t("wxDryNow")(x):x}`}
   const bike=rainy&&S.mode==="bike";
   box.classList.toggle("warn",bike);
   const line=`<span class="wx-w">${(bike?t("wxRide"):"")+wtxt}</span>${typeof fxShortV2==="function"?fxShortV2(fx):""}`;
@@ -2713,6 +2964,7 @@ function renderWx(){
   box.innerHTML=`<details${open?" open":""}><summary aria-label="${t("wxMore")}">${line}<span class="wx-more">›</span></summary>${wxBody(w,fx,P,C)}</details>`;
 }
 setInterval(()=>{if(!document.hidden)wxLoad()},5*60e3);
+const nightTick=()=>{if(nightTheme()){GLR.dirty();renderWx()}};setInterval(nightTick,20e3);document.addEventListener("visibilitychange",()=>{if(!document.hidden)nightTick()});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){wxLoad();fxLoad()}});
 
 loadLocal();
