@@ -57,6 +57,10 @@ button{cursor:pointer;min-height:44px;border-radius:12px;border:0;background:non
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <style id="inc3">.cp button.inc-more{display:inline-flex;align-items:center;gap:4px;margin:4px 0 0;padding:8px 6px;min-height:36px;background:none;border:0;color:var(--go,#139a52);font:600 .82rem/1.3 Inter,system-ui,sans-serif;cursor:pointer;border-radius:8px}.cp button.inc-more:focus-visible{outline:3px solid var(--go,#139a52);outline-offset:1px}.cp .inc-rest .inc{margin-top:6px}</style><style>.ql-tot{display:flex;gap:10px;align-items:center;margin:10px 0 4px;font-size:.95rem;cursor:pointer}.ql-tot input{width:20px;height:20px;accent-color:var(--go,#139a52)}</style><style>#tBp.need{outline:2px solid #d97706;outline-offset:2px}</style>
+<style id="fit60">.cp .num.lg{font-size:clamp(23px,7.9vw,42px);white-space:nowrap}.cp .num.lg small{font-size:max(14px,.42em)}.cmp-h b{min-width:0}.cmp-h small{white-space:nowrap;flex:none}.langs button{white-space:nowrap}.od-i{flex:0 1 auto}.od-n .od-d{flex:none}.other .od-i+.od-i{margin-left:6px}
+@media (max-width:400px){.od-i b{font-size:17px}.other small{font-size:11.5px}.other .chip.c-dir2{padding-left:8px;padding-right:8px}}
+@media (max-width:375px){.other{display:grid!important;grid-template-columns:1fr 1fr;gap:6px 8px;position:relative;padding-right:30px}.other .chip.c-dir2{grid-column:1/-1;justify-self:start}.other .od-i+.od-i{margin-left:0}.other .od-go{position:absolute;right:12px;top:50%;transform:translateY(-50%)}}
+@media (max-width:345px){header .brand,header .brand *{font-size:18px!important}header .brand{gap:7px!important}header .langs button{padding:0 9px!important;font-size:13px!important}}</style>
 </head>
 <body>
 <div class="wxbg" id="wxBg" aria-hidden="true"><div class="b-sky"></div><div class="b-stars"></div><div class="b-sun"></div><div class="b-moon"></div><div class="b-cl c1"></div><div class="b-cl c2"></div><div class="b-cl c3"></div><div class="b-glow"></div><canvas class="b-rainc b-gl" id="wxGl"></canvas><canvas class="b-rainc" id="wxRain"></canvas></div><div class="wxflash" aria-hidden="true"></div>
@@ -925,12 +929,12 @@ function cardV2(id,name,s,isBest,bus){const L0=s.src==="ica"?"r":s.src==="hol"?"
   return `<div class="cp${isBest?" best":""}${open?" open":""}" data-cp="${id}" role="button" tabindex="0" aria-expanded="${open}">`+
    `<div class="cp-top"><div class="chips"><span class="chip c-cp">${name}</span>${isBest?`<span class="chip c-best">${fasterTx(id,s)}</span>`:""}</div>`+
    `<span class="cp-ic">${paBell(id)}<button type="button" class="ic-btn" data-cam="1" aria-label="${v2("cams")}"><span aria-hidden="true">📷</span><span class="cam-l">${v2("camL")}</span></button></span></div>`+
-   `<div class="cp-main"><div class="cp-n"><div class="num">${bus&&s.tot?busNum(s):valHtml(s)}</div>`+
+   `<div class="cp-main"><div class="cp-n"><div class="num${!bus&&s.src==="hol"&&s.lo<1?" lg":""}">${bus&&s.tot?busNum(s):valHtml(s)}</div>`+
    `<div class="cp-lv"><span class="lvp ${L}">${t("c"+L)}</span>${tr}${typeof jamPills==="function"?jamPills(id):""}</div></div>${lampu(L,58)}</div>`+
    `${s.est?"":trail(id)}<div class="meta">${meta}</div>${s.one?`<div class="one-rep">${v2(s.one.in?"oneRepIn":"oneRep")(s.one.mins,ago(s.one.at))}</div>`:""}${icaLine(id)}${incHtml(id)}${typeof jamHtml==="function"?jamHtml(id):""}`+
    `<div class="cp-foot"><span class="more-l">${v2("det")} <span class="chev" aria-hidden="true">▾</span></span>${typeof jamBtn==="function"?jamBtn():""}${bus?"":`<a class="nav-l" href="${nav}" target="_blank" rel="noopener">🧭 ${v2("nav")}</a>`}</div></div>`}
 function otherDirStrip(){const od=S.dir==="sg2my"?"my2sg":"sg2my",keep=S.dir;S.dir=od;const a=stat("woodlands"),b=stat("tuas");S.dir=keep;
-  const one=(nm,x,cp)=>`<span class="od-i"><span class="od-n"><i class="od-d ${x.src==="hol"?"a":x.L||lvlOf(cp,x.mins)}"></i>${nm}</span><span><b>${valHtml(x,1).replace(/<small>/,"</b><small>")}</span></span>`;
+  const one=(nm,x,cp)=>`<span class="od-i"><span class="od-n"><i class="od-d ${x.src==="hol"?"a":x.L||lvlOf(cp,x.mins)}"></i>${nm}</span><span><b>${x.src==="hol"?`${Math.round(x.lo*60)}–${Math.round(x.hi*60)}</b><small> ${t("min")}</small>`:valHtml(x,1).replace(/<small>/,"</b><small>")}</span></span>`;
   return `<button type="button" class="other" id="otherDir"><span class="chip c-dir2">${t(od)}</span>${one(t("wd"),a,"woodlands")}${one(t("tu"),b,"tuas")}<span class="od-go" aria-hidden="true">›</span></button>`}
 // TomTom road times (saved every 10 min by the server, every 30 min overnight). Used only when a checkpoint has fewer than 2 live reports.
 S.road={};

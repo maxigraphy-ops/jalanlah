@@ -1,7 +1,7 @@
 // JalanLah service worker: lets the page open fast and work offline.
 // Page: network first (so updates arrive straight away), saved copy if the network is slow or offline.
 // Fonts, icons, manifest: saved on the phone. Live data and camera images: never cached here.
-const VERSION = "jl-2026-12-31-v59";
+const VERSION = "jl-2026-12-31-v60";
 const PAGE = "jl-page", STATIC = "jl-static-" + VERSION;
 const STATIC_FILES = ["./manifest.webmanifest", "./jl-lampu-192.png", "./jl-lampu-512.png", "./jl-lampu-180.png"];
 
