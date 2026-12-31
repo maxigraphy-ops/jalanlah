@@ -1013,10 +1013,11 @@ function isPeak(dir,h,dow){const wk=dow>=1&&dow<=5;
 function queueFor(cp,rd){const d=new Date(),h=d.getHours(),xr=S.road[cp+":"+S.dir],hol=(typeof holPeak==="function"&&holPeak(S.dir))||(icaDay()&&!!xr&&xr.dMax>=15);
   let lv=hol?3:h<=4?0:(isPeak(S.dir,h,d.getDay())?2:1);
   if(!hol&&lv<2&&rd&&(rd.carDelay??rd.delay??0)>=15)lv++; // heavy road traffic usually means a longer queue too
-  const t=(QT[S.mode]||QT.car)[cp]||QT.car.woodlands;return {q:t[lv],hol,lv}}
+  const up=S.mode==="bike"&&lv<2&&icaBusy(cp);if(up)lv=2; // holiday period + LTA heavy traffic at the checkpoint: bike queue is at least "busy"
+  const t=(QT[S.mode]||QT.car)[cp]||QT.car.woodlands;return {q:t[lv],hol,lv,up}}
 // Colour for road + queue estimates: from the queue level and the measured road delay (not the old short "normal" times)
 function rqLvl(lv,cd,inc){let k=lv>=3?2:lv===2?(cd>=15?2:1):lv===1?(cd>=10?1:0):(cd>=15?1:0);if(inc)k=Math.min(2,k+1);return ["g","a","r"][k]}
-function roadQueue(cp,rd,hf){const {q,hol,lv}=queueFor(cp,rd),ib=incBuf(cp,rd),bf=ib?ib.buf:0,lo=rd.mins+q[0],hi=rd.mins+q[1]+bf,mid=Math.round((lo+hi)/2);
+function roadQueue(cp,rd,hf){const {q,hol,lv,up}=queueFor(cp,rd),ib=incBuf(cp,rd,up),bf=ib?ib.buf:0,lo=rd.mins+q[0],hi=rd.mins+q[1]+bf,mid=Math.round((lo+hi)/2);
   return {mins:mid,lo,hi,road:rd.mins,q,qHol:hol,n:0,v:0,est:true,src:"tt",tr:0,delay:rd.delay,L:rqLvl(lv,rd.carDelay??rd.delay??0,!!bf),last:hf&&hf.last,incBuf:bf,incTy:ib&&ib.x.type}}
 // One way to write any estimate: hours range, minutes range, or a single number
 function valHtml(s,small){const sm=x=>small?`<small> ${x}</small>`:`<small>${x}</small>`;
@@ -1039,7 +1040,7 @@ const INC_T={en:{"Accident":"Accident","Vehicle breakdown":"Breakdown","Roadwork
   ms:{"Accident":"Kemalangan","Vehicle breakdown":"Kenderaan rosak","Roadwork":"Kerja jalan","Obstacle":"Halangan","Heavy Traffic":"Trafik sesak","Road Block":"Sekatan jalan","Diversion":"Lencongan","Unattended Vehicle":"Kenderaan ditinggal","x":"Insiden"}};
 const incName=ty=>{const T=INC_T[S.lang]||INC_T.en;return T[ty]||T.x};
 function incFor(cp,dir){dir=dir||S.dir;return (S.inc||[]).filter(x=>x.cp===cp&&(!x.dir||x.dir===dir))}
-function incBuf(cp,rd){const I=incFor(cp);if(!I.length)return null;const top=I.reduce((a,x)=>(INC_B[x.type]||10)>(INC_B[a.type]||10)?x:a,I[0]);
+function incBuf(cp,rd,up){const I=incFor(cp).filter(x=>!(up&&x.type==="Heavy Traffic"));if(!I.length)return null;const top=I.reduce((a,x)=>(INC_B[x.type]||10)>(INC_B[a.type]||10)?x:a,I[0]);
   let b=INC_B[top.type]||10;if(S.mode==="bike")b=Math.round(b*.6);const seen=rd?(rd.carDelay??rd.delay??0):0;const left=b-seen;return {x:top,buf:left>=3?left:0}}
 // LTA's message, without its "(26/12)12:05 " prefix, plus the time it started
 function incLine(x){const m=String(x.msg||"").match(/^\((\d+\/\d+)\)(\d{1,2}:\d{2})\s*(.*)$/),txt=m?m[3]:String(x.msg||""),tm=m?m[2]:"";
