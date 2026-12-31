@@ -139,8 +139,8 @@ header{padding:14px 0 6px}
 
 .wxbg.s-fair .b-cl.c2,.wxbg.s-haze .b-cl.c1{opacity:.6}
 @keyframes bgDrift{from{translate:-320px 0}to{translate:calc(100vw + 20px) 0}}
-.b-rainc{inset:0;width:100%;height:100%;opacity:1!important}
-.b-gl{display:none}body.glrain .b-gl{display:block}body.glrain .hd-sc,body.glrain .b-cl,body.glrain .b-sun,body.glrain .b-moon,body.glrain .b-stars{display:none!important}body.glrain .wxbg{opacity:1}body.glrain .brand b{color:light-dark(#0b7a3d,#3ddc84)}body.glrain .comm,body.glrain .rline,body.glrain footer .gl>b,body.glrain footer p.mut{color:var(--ink)!important;font-weight:600}
+.b-rainc{inset:0;width:100%;height:100%}.b-rainc:not(.b-gl){opacity:1!important}
+.b-gl{display:none}body.glrain .b-gl{display:block;opacity:1;animation:glin .5s ease-out}@keyframes glin{from{opacity:0}}@media(prefers-reduced-motion:reduce){body.glrain .b-gl{animation:none}}body.glrain .hd-sc,body.glrain .b-cl,body.glrain .b-sun,body.glrain .b-moon,body.glrain .b-stars{display:none!important}body.glrain .wxbg{opacity:1}body.glrain .brand b{color:light-dark(#0b7a3d,#3ddc84)}body.glrain .comm,body.glrain .rline,body.glrain footer .gl>b,body.glrain footer p.mut{color:var(--ink)!important;font-weight:600}
 .b-glow{inset:0;transition:none!important;background:radial-gradient(ellipse at var(--gx,60%) 0%,rgba(255,255,245,.95),rgba(225,232,255,.5) 45%,transparent 80%)}
 .wxflash{position:fixed;inset:0;z-index:60;pointer-events:none;background:#fffdf2;opacity:0}
 .wxbg.s-rain .b-cl,.wxbg.s-thunder .b-cl{filter:grayscale(1) brightness(.85) blur(8px)}
@@ -1308,7 +1308,7 @@ function hBarAttrs(cp,h,m,real){let hol=false;if(!real){const now=new Date(Date.
 function cmpRender(){const el=$("cmpBox");if(!el)return;const keep=S.mode,rows=[];
   try{for(const m of ["bus","car","bike"]){S.mode=m;let w=stat("woodlands"),u=stat("tuas");if(m==="bus"){w=busTot("woodlands",w);u=busTot("tuas",u)}const k=x=>x.tot?(x.tot.lo+x.tot.hi)/2:x.mins;const best=k(w)<=k(u)?["woodlands",w]:["tuas",u];rows.push([m,best[0],best[1]])}}finally{S.mode=keep}
   el.innerHTML=`<div class="cmp-h"><b>${v2("cmpT")}</b><small>${t(S.dir)}</small></div><div class="cmp-g">${rows.map(([m,cp,s])=>{const l0=s.src==="ica"?"r":s.src==="hol"?"a":s.src==="tt"?ttLvl(s):lvlOf(cp,s.mins),l=m==="bus"&&s.tot?busLvl(cp,s,l0):l0;
-    const val=m==="bus"&&s.tot?busNum(s).replace("<small>","<small> "):valHtml(s,1);
+    const val=m==="bus"&&s.tot?busNum(s).replace("<small>","<small> "):s.src==="hol"?`${Math.round(s.lo*60)}–${Math.round(s.hi*60)}<small> ${t("min")}</small>`:valHtml(s,1);
     return `<button type="button" class="cmp-i${m===keep?" on":""}" data-cm="${m}"><span class="cmp-m">${t(m)}</span><span class="cmp-v lv-${l}">${val}</span><span class="cmp-c">${v2("cmpVia")(cp==="tuas"?t("tu"):t("wd"))}${m==="bus"?" · "+v2("cmpBus"):""}</span></button>`}).join("")}
     <button type="button" class="cmp-i cmp-rts" data-cm="rts"><span class="cmp-m">RTS</span><span class="cmp-v">🚆</span><span class="cmp-c">${v2("rtsTag")}</span></button></div><p class="cmp-n">${v2("cmpNote")}</p>`}
 document.addEventListener("click",e=>{const b=e.target.closest("#cmpBox [data-cm]");if(!b)return;if(b.dataset.cm==="rts"){openRts();return}
@@ -2722,23 +2722,25 @@ async function wxGauges(){try{const ctl=new AbortController(),tm=setTimeout(()=>
     for(const[k,la,lo]of[["wd",1.4457,103.7690],["tu",1.3486,103.6360]]){const near=(j.metadata.stations||[]).filter(s=>s.id in v&&Math.hypot(s.location.latitude-la,s.location.longitude-lo)*111.2<4.5);
       if(near.length)out[k]=Math.max(...near.map(s=>v[s.id]))}
     return Object.keys(out).length?out:null}catch(e){return null}}
+// After the page itself has been painted, so the drawing never delays the times
+const wxPaint=()=>requestAnimationFrame(()=>setTimeout(()=>renderWx(),0));
 async function wxLoad(force){
   const c=store.get("cw_wx",null);
-  if(!force&&c&&c.v===2&&Date.now()-c.at<5*60e3){WX.w=c.w;WX.now=c.now||null;renderWx();return}
+  if(!force&&c&&c.v===2&&Date.now()-c.at<5*60e3){WX.w=c.w;WX.now=c.now||null;WX.old=false;wxPaint();return}
+  if(!WX.w&&c&&c.v===2&&Date.now()-c.at<3*3600e3){WX.w=c.w;WX.now=c.now||null;WX.old=true;wxPaint()}
   const w={},now={},wetAt=(c&&c.wetAt)||{};let sky=null;
   const rainP=wxGauges();
-  try{const r=await fetch("https://api.data.gov.sg/v1/environment/2-hour-weather-forecast");const j=await r.json();
+  await Promise.all([(async()=>{try{const r=await fetch("https://api.data.gov.sg/v1/environment/2-hour-weather-forecast");const j=await r.json();
     const f=(j.items&&j.items[0]&&j.items[0].forecasts)||[];
-    for(const [k,a] of [["wd","Woodlands"],["tu","Tuas"]]){const x=f.find(z=>z.area===a);if(x)w[k]={cat:wxCat(x.forecast)}}}catch(e){}
-  try{const r=await fetch("https://api.open-meteo.com/v1/forecast?latitude=1.4628,1.3740&longitude=103.7646,103.6265&current=weather_code&hourly=precipitation_probability,weather_code&forecast_hours=3&timezone=Asia%2FSingapore");
+    for(const [k,a] of [["wd","Woodlands"],["tu","Tuas"]]){const x=f.find(z=>z.area===a);if(x)w[k]={cat:wxCat(x.forecast)}}}catch(e){}})(),(async()=>{try{const r=await fetch("https://api.open-meteo.com/v1/forecast?latitude=1.4628,1.3740&longitude=103.7646,103.6265&current=weather_code&hourly=precipitation_probability,weather_code&forecast_hours=3&timezone=Asia%2FSingapore");
     const j=await r.json();const arr=Array.isArray(j)?j:[j];sky=arr[0].current.weather_code;
     arr.forEach((d,i)=>{const k=i?"gp":"jb";const codes=[d.current.weather_code,...(d.hourly.weather_code||[]).slice(0,2)];
       const prob=Math.max(0,...(d.hourly.precipitation_probability||[]).slice(0,2));
-      const cat=wmoCat(Math.max(...codes));w[k]={cat:wet(cat)||prob>=60?(wet(cat)?cat:"rain"):cat,prob}})}catch(e){}
+      const cat=wmoCat(Math.max(...codes));w[k]={cat:wet(cat)||prob>=60?(wet(cat)?cat:"rain"):cat,prob}})}catch(e){}})()]);
   const g=await rainP;if(g)for(const k of ["wd","tu"])if(g[k]!=null){if(g[k]>0)wetAt[k]=Date.now();now[k]=Date.now()-(wetAt[k]||0)<10*60e3} // keep it wet for 10 min after the last drop
   const nw=Object.keys(now).length?{...now,sky}:null;
   if(Object.keys(w).length){WX.w=w;WX.now=nw;store.set("cw_wx",{at:Date.now(),v:2,w,now:nw,wetAt})}else if(c){WX.w=c.w;WX.now=nw}
-  renderWx();
+  WX.old=false;renderWx();
 }
 async function fxLoad(){
   const c=store.get("cw_fx",null);
@@ -3026,7 +3028,7 @@ function wxScene(w){
   return nightNow()?"night":"fair"}
 function renderWx(){
   const bg=$("wxBg");if(bg){const sc=wxScene(WX.w);bg.className="wxbg"+(sc?" s-"+sc:"");document.body.dataset.wx=sc||"";GLR.set(sc);RAIN.set(GLR.on()&&sc!=="thunder"?"":sc);if(typeof HDS!=="undefined")HDS.set(sc)}
-  const box=$("wxStrip");if(!box)return;const w=WX.w,fx=WX.fx;
+  const box=$("wxStrip");if(!box)return;const w=WX.old?null:WX.w,fx=WX.fx;
   if(!arguments[0]&&box.contains(document.activeElement)&&document.activeElement.matches("input,select"))return; // don't wipe a rate being typed
   if(!w&&!fx){box.hidden=true;return}box.hidden=false;
   const P=t("wp"),C=t("wc");let wtxt="",rainy=false;
