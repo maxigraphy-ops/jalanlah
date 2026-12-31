@@ -36,7 +36,7 @@ function nightNow(){const d=new Date(Date.now()+288e5),m=d.getUTCHours()*60+d.ge
 function nightTheme(){const n=nightNow(),r=document.documentElement;if((r.dataset.theme==="dark")===n)return false;if(n)r.dataset.theme="dark";else r.removeAttribute("data-theme");return true}
 const DKQ={mq:matchMedia("(prefers-color-scheme: dark)"),get matches(){return nightNow()||this.mq.matches},addEventListener(t,f){this.mq.addEventListener&&this.mq.addEventListener(t,f)}};
 nightTheme();</script>
-<link rel="apple-touch-icon" href="jl-apple-touch-icon.png">
+<link rel="apple-touch-icon" href="jl-lampu-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="JalanLah">
 <meta name="mobile-web-app-capable" content="yes">
@@ -924,7 +924,7 @@ function cardV2(id,name,s,isBest,bus){const L0=s.src==="ica"?"r":s.src==="hol"?"
   const open=S.cpOpen===id&&!$("cpScrim").hidden;
   return `<div class="cp${isBest?" best":""}${open?" open":""}" data-cp="${id}" role="button" tabindex="0" aria-expanded="${open}">`+
    `<div class="cp-top"><div class="chips"><span class="chip c-cp">${name}</span>${isBest?`<span class="chip c-best">${fasterTx(id,s)}</span>`:""}</div>`+
-   `<button type="button" class="ic-btn" data-cam="1" aria-label="${v2("cams")}"><span aria-hidden="true">📷</span><span class="cam-l">${v2("camL")}</span></button></div>`+
+   `<span class="cp-ic">${paBell(id)}<button type="button" class="ic-btn" data-cam="1" aria-label="${v2("cams")}"><span aria-hidden="true">📷</span><span class="cam-l">${v2("camL")}</span></button></span></div>`+
    `<div class="cp-main"><div class="cp-n"><div class="num">${bus&&s.tot?busNum(s):valHtml(s)}</div>`+
    `<div class="cp-lv"><span class="lvp ${L}">${t("c"+L)}</span>${tr}${typeof jamPills==="function"?jamPills(id):""}</div></div>${lampu(L,58)}</div>`+
    `${s.est?"":trail(id)}<div class="meta">${meta}</div>${s.one?`<div class="one-rep">${v2(s.one.in?"oneRepIn":"oneRep")(s.one.mins,ago(s.one.at))}</div>`:""}${icaLine(id)}${incHtml(id)}${typeof jamHtml==="function"?jamHtml(id):""}`+
@@ -1457,10 +1457,91 @@ Object.assign(V2.ms,{best:{now:(c,h,b)=>`<b>${c} biasanya lancar sekarang</b>, h
   from:(c,h,m)=>`<b>Masa terbaik bertolak: dari ${h}</b>, biasanya ~${m} min di ${c}.`,low:(c,h,m)=>`<b>Paling lengang dalam 12 jam: sekitar ${h}</b>, biasanya ~${m} min di ${c}.`,
   none:c=>`<b>${c} biasanya sibuk</b> untuk 12 jam akan datang.`,srcR:"Daripada laporan sebenar minggu lepas.",srcP:"Corak biasa, sehingga cukup laporan sebenar."}});
 
+// ===== Route alerts: a phone notification when a saved route jams or clears =====
+// The phone's list is saved on the phone and sent whole to the server each time it changes. An empty list removes the phone from the server.
+const PA_FN=SUPA.url?SUPA.url+"/functions/v1/jalanlah-push":"";
+const PA={L:store.get("cw_pa",[]),busy:false,help:null,win:store.get("cw_paw","day"),jam:true,clear:true};if(!Array.isArray(PA.L))PA.L=[];
+const paKey=r=>`${r.cp[0]}_${r.dir==="sg2my"?"s":"j"}_${{car:"c",bike:"k",bus:"b"}[r.mode]}`;
+const paHere=()=>({cp:S.hcp==="tuas"?"tuas":"woodlands",dir:S.dir,mode:["car","bike","bus"].includes(S.mode)?S.mode:"car"});
+const paName=r=>`${r.cp==="tuas"?t("tu"):t("wd")} · ${t(r.dir)} · ${t(r.mode)}`;
+// ok = can ask now, ios = add to the Home Screen first, app = inside another app's browser, no = blocked in settings, old = not supported
+function paEnv(){const u=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(u)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),home=navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
+  if(/FBAN|FBAV|Instagram|Line\/|MicroMessenger|; wv\)/.test(u))return "app";if(ios&&!home)return "ios";
+  if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window))return "old";return Notification.permission==="denied"?"no":"ok"}
+async function paSub(make){const reg=await navigator.serviceWorker.ready;let s=await reg.pushManager.getSubscription();if(s||!make)return s;
+  const k=(await(await fetch(PA_FN)).json()).key;if(!k)throw 0;
+  return reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(atob(k.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0))})}
+async function paPost(s,L){const r=await fetch(PA_FN,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sub:s.toJSON(),lang:S.lang,routes:L})});if(!r.ok)throw 0}
+async function paSave(L){if(PA.busy)return false;PA.busy=true;hAlertRender();
+  try{const s=await paSub(L.length>0);if(s){await paPost(s,L);if(!L.length)await s.unsubscribe().catch(()=>{})}
+    PA.L=L;store.set("cw_pa",L);store.set("cw_pas",s&&L.length?{e:s.endpoint,l:S.lang,at:Date.now()}:null);setTimeout(render,0);return true}
+  catch(e){toast(v2("pa").err);return false}finally{PA.busy=false;hAlertRender()}}
+async function paOn(){const A=v2("pa"),e=paEnv();if(e!=="ok"){PA.help=e;paHelp();return}
+  const r={...paHere(),jam:PA.jam,clear:PA.clear,win:PA.win};if(!r.jam&&!r.clear){toast(A.pick);return}
+  if(PA.L.length>=3){toast(A.max);return}
+  // the question must come straight from the tap, so nothing slow may run before it
+  if(Notification.permission!=="granted"){const p=await Notification.requestPermission();if(p==="denied"){paHelp("no");return}if(p!=="granted")return}
+  if(await paSave([...PA.L.filter(x=>paKey(x)!==paKey(r)),r]))toast(A.done)}
+function paEdit(k,ch){const L=PA.L.map(x=>paKey(x)===k?{...x,...ch}:x),me=L.find(x=>paKey(x)===k);if(!me.jam&&!me.clear){toast(v2("pa").pick);hAlertRender(true);return}paSave(L).then(ok=>{if(!ok)hAlertRender(true)})}
+function paHelp(e){e=e||PA.help||"ios";const A=v2("pa"),H=A.h[e];let o=$("paO");
+  if(!o){o=document.createElement("div");o.className="scrim";o.id="paO";document.body.appendChild(o);
+    o.addEventListener("click",ev=>{if(ev.target===o||ev.target.closest("#paX"))paClose()});
+    document.addEventListener("keydown",ev=>{if(ev.key==="Escape"&&!o.hidden)paClose()})}
+  const I={share:'<svg viewBox="0 0 24 24"><path d="M12 15V3m0 0L8 7m4-4 4 4M7 11H5v10h14V11h-2"/></svg>',add:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8m-4-4h8"/></svg>',bell:'<svg viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4zm4 4h4"/></svg>'};
+  o.innerHTML=`<div class="sheet pa-s" role="dialog" aria-modal="true" aria-labelledby="paT"><h2 id="paT">${H.t}</h2><p class="mut">${H.p}</p><ol>${H.s.map(([i,x])=>`<li>${i?`<i aria-hidden="true">${I[i]}</i>`:""}<span>${x}</span></li>`).join("")}</ol><button class="cta" id="paX">${A.ok}</button></div>`;
+  o.hidden=false;$("paX").focus()}
+function paClose(){$("paO").hidden=true;const b=$("paGo");if(b)b.focus()}
+function paHtml(){const A=v2("pa"),r=paHere(),k=paKey(r),on=PA.L.find(x=>paKey(x)===k),c=on||PA,oth=PA.L.filter(x=>paKey(x)!==k),d=PA.busy?" disabled":"";
+  return `<div class="pa-h"><span aria-hidden="true">🔔</span><div><b>${A.t}</b><small>${paName(r)}</small></div>${on?`<em>${A.on}</em>`:""}</div>`+
+    `<div class="pa-c"><label><input type="checkbox" id="paJ"${c.jam?" checked":""}${d}><i class="r"></i>${A.j}</label><label><input type="checkbox" id="paC"${c.clear?" checked":""}${d}><i class="g"></i>${A.c}</label></div>`+
+    `<div class="pa-r"><label class="pa-w" for="paW">${A.when}</label><select id="paW"${d}>${["day","am","pm"].map(w=>`<option value="${w}"${w===c.win?" selected":""}>${A.w[w]}</option>`).join("")}</select>`+
+    `<button type="button" id="paGo" class="${on?"off":""}"${d}>${PA.busy?A.wait:on?A.off:A.go}</button></div>`+
+    `<small class="pa-n">${A.n}</small>`+
+    (oth.length?`<div class="pa-o"><small>${A.oth}</small>${oth.map(x=>`<span>${paName(x)}<button type="button" data-pax="${paKey(x)}" aria-label="${A.off}: ${paName(x)}"${d}>✕</button></span>`).join("")}</div>`:"")}
+function paBind(el){
+  el.addEventListener("change",e=>{const k=paKey(paHere()),on=PA.L.some(x=>paKey(x)===k),m={paJ:"jam",paC:"clear",paW:"win"}[e.target.id];if(!m)return;
+    const v=m==="win"?e.target.value:e.target.checked;if(on)paEdit(k,{[m]:v});else{PA[m]=v;if(m==="win")store.set("cw_paw",v)}});
+  el.addEventListener("click",e=>{const x=e.target.closest("[data-pax]");if(x){paSave(PA.L.filter(r=>paKey(r)!==x.dataset.pax));return}
+    if(!e.target.closest("#paGo"))return;const k=paKey(paHere());if(PA.L.some(r=>paKey(r)===k))paSave(PA.L.filter(r=>paKey(r)!==k)).then(ok=>{if(ok)toast(v2("pa").offd)});else paOn()})}
+// On opening: if the phone gave us a new push address, the language changed, or notifications were switched off, put that right quietly
+async function paSync(){if(!PA.L.length||!PA_FN)return;try{const e=paEnv();if(e==="no"){PA.L=[];store.set("cw_pa",[]);hAlertRender();return}if(e!=="ok"||Notification.permission!=="granted")return;
+  const o=store.get("cw_pas",null),s=await paSub(true);if(!o||o.e!==s.endpoint||o.l!==S.lang||Date.now()-o.at>7*864e5){await paPost(s,PA.L);store.set("cw_pas",{e:s.endpoint,l:S.lang,at:Date.now()})}}catch(e){}}
+// Tapping a notification opens the page on that route
+function paOpen(c){const m=/^([wt])_([sj])_([ckb])$/.exec(c||"");if(!m)return;S.hcp=m[1]==="t"?"tuas":"woodlands";S.dir=m[2]==="s"?"sg2my":"my2sg";S.mode={c:"car",k:"bike",b:"bus"}[m[3]];
+  store.set("cw_hcp",S.hcp);store.set("cw_dir",S.dir);store.set("cw_mode",S.mode)}
+try{const q=new URLSearchParams(location.search);if(q.get("al")){paOpen(q.get("al"));q.delete("al");history.replaceState(null,"",location.pathname+(q.toString()?"?"+q:""))}}catch(e){}
+if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.al){paOpen(e.data.al);render();scrollTo(0,0)}});
+setTimeout(paSync,4000);
+Object.assign(V2.en,{pa:{t:"Alerts for this route",on:"On",j:"Tell me when it jams",c:"Tell me when it clears",when:"When",w:{day:"All day, 6 am to 11 pm",am:"Mornings, 5 to 10 am",pm:"Evenings, 4 to 11 pm"},go:"Turn on alerts",off:"Turn off",wait:"Saving…",
+  n:"A notification on this phone. It stays on until you turn it off.",oth:"Also on:",done:"Alerts are on for this route",offd:"Alerts are off for this route",err:"Couldn't save. Check your connection and try again.",pick:"Pick at least one: jams or clears",max:"You can have up to 3 routes. Turn one off first.",ok:"OK, got it",tg:"Or get one Telegram message under a time you pick",
+  h:{ios:{t:"One step first on iPhone",p:"iPhones only allow notifications from sites on your Home Screen.",s:[["share","Tap <b>Share</b> in your browser. If you don't see it, tap <b>⋯</b> first."],["add","Tap <b>Add to Home Screen</b>, then <b>Add</b>."],["bell","Open JalanLah from the new icon and tap <b>Turn on alerts</b> there."]]},
+    app:{t:"Open in your browser first",p:"You're inside another app, which can't get notifications.",s:[["","Open the menu (<b>⋯</b> or <b>⋮</b>) and choose <b>Open in browser</b>."],["bell","Tap <b>Turn on alerts</b> there."]]},
+    no:{t:"Notifications are blocked",p:"Your phone is set to block notifications from JalanLah.",s:[["","Open your phone's settings for JalanLah, or for this site in your browser."],["bell","Allow <b>Notifications</b>, then come back and turn on alerts."]]},
+    old:{t:"This browser can't get alerts",p:"Your browser doesn't support notifications from websites.",s:[["","Update your phone or browser. iPhones need iOS 16.4 or newer."],["","Or use the Telegram alert below."]]}}}});
+Object.assign(V2.zh,{pa:{t:"这条路线的提醒",on:"已开启",j:"变堵时通知我",c:"变通畅时通知我",when:"时段",w:{day:"全天，早上6点至晚上11点",am:"早上，5点至10点",pm:"傍晚，4点至晚上11点"},go:"开启提醒",off:"关闭",wait:"保存中…",
+  n:"通知会发到这部手机，直到你关闭为止。",oth:"其他已开启：",done:"这条路线的提醒已开启",offd:"这条路线的提醒已关闭",err:"无法保存，请检查网络后再试。",pick:"请至少选一项：变堵或变通畅",max:"最多可以设3条路线，请先关闭一条。",ok:"知道了",tg:"或者低于指定时间时，用 Telegram 通知一次",
+  h:{ios:{t:"iPhone 需要先做一步",p:"iPhone 只允许主屏幕上的网站发送通知。",s:[["share","点浏览器的<b>分享</b>。如果看不到，请先点 <b>⋯</b>。"],["add","点<b>添加到主屏幕</b>，再点<b>添加</b>。"],["bell","从新图标打开 JalanLah，再点<b>开启提醒</b>。"]]},
+    app:{t:"请先用浏览器打开",p:"你正在其他应用里浏览，无法接收通知。",s:[["","打开菜单（<b>⋯</b> 或 <b>⋮</b>），选择<b>在浏览器中打开</b>。"],["bell","在那里点<b>开启提醒</b>。"]]},
+    no:{t:"通知被阻止了",p:"你的手机设置阻止了 JalanLah 的通知。",s:[["","打开手机里 JalanLah 的设置，或浏览器里这个网站的设置。"],["bell","允许<b>通知</b>，再回来开启提醒。"]]},
+    old:{t:"这个浏览器无法接收提醒",p:"你的浏览器不支持网站通知。",s:[["","请更新手机或浏览器。iPhone 需要 iOS 16.4 或以上。"],["","也可以使用下面的 Telegram 提醒。"]]}}}});
+Object.assign(V2.ms,{pa:{t:"Amaran untuk laluan ini",on:"Hidup",j:"Beritahu bila sesak",c:"Beritahu bila lancar",when:"Masa",w:{day:"6 pagi hingga 11 malam",am:"Pagi, 5–10 pagi",pm:"Petang, 4 petang–11 malam"},go:"Hidupkan amaran",off:"Matikan",wait:"Menyimpan…",
+  n:"Notifikasi pada telefon ini. Kekal hidup sehingga anda matikan.",oth:"Juga hidup:",done:"Amaran dihidupkan untuk laluan ini",offd:"Amaran dimatikan untuk laluan ini",err:"Tidak dapat simpan. Semak sambungan dan cuba lagi.",pick:"Pilih sekurang-kurangnya satu: sesak atau lancar",max:"Maksimum 3 laluan. Matikan satu dahulu.",ok:"OK, faham",tg:"Atau satu mesej Telegram bila bawah masa pilihan anda",
+  h:{ios:{t:"Satu langkah dahulu di iPhone",p:"iPhone hanya benarkan notifikasi daripada laman di Skrin Utama.",s:[["share","Tekan <b>Kongsi</b> dalam pelayar. Jika tidak nampak, tekan <b>⋯</b> dahulu."],["add","Tekan <b>Tambah ke Skrin Utama</b>, kemudian <b>Tambah</b>."],["bell","Buka JalanLah dari ikon baharu dan tekan <b>Hidupkan amaran</b> di sana."]]},
+    app:{t:"Buka dalam pelayar dahulu",p:"Anda berada dalam aplikasi lain yang tidak boleh terima notifikasi.",s:[["","Buka menu (<b>⋯</b> atau <b>⋮</b>) dan pilih <b>Buka dalam pelayar</b>."],["bell","Tekan <b>Hidupkan amaran</b> di sana."]]},
+    no:{t:"Notifikasi disekat",p:"Telefon anda menyekat notifikasi daripada JalanLah.",s:[["","Buka tetapan telefon untuk JalanLah, atau untuk laman ini dalam pelayar."],["bell","Benarkan <b>Notifikasi</b>, kemudian kembali dan hidupkan amaran."]]},
+    old:{t:"Pelayar ini tidak boleh terima amaran",p:"Pelayar anda tidak menyokong notifikasi laman web.",s:[["","Kemas kini telefon atau pelayar. iPhone perlukan iOS 16.4 atau lebih baharu."],["","Atau guna amaran Telegram di bawah."]]}}}});
+// Bell on each checkpoint card: jumps to the alert settings for that checkpoint. Yellow when an alert is on.
+Object.assign(V2.en,{paB:"Alerts for this checkpoint",paBon:"on"});Object.assign(V2.zh,{paB:"此关卡的提醒",paBon:"已开启"});Object.assign(V2.ms,{paB:"Amaran untuk pusat ini",paBon:"hidup"});
+function paBell(id){if(!PA_FN||S.mode==="bus")return "";const on=PA.L.some(r=>r.cp===id&&r.dir===S.dir&&r.mode===S.mode);
+  return `<button type="button" class="ic-btn pa-bell${on?" on":""}" data-pab="${id}" aria-label="${v2("paB")}${on?", "+v2("paBon"):""}"><span aria-hidden="true">🔔</span></button>`}
+window.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-pab]");if(!b)return;e.preventDefault();e.stopPropagation();
+  if($("cpScrim")&&!$("cpScrim").hidden)return;S.hcp=b.dataset.pab;store.set("cw_hcp",S.hcp);S.hsel=null;render();
+  const h=$("hPa");if(h){h.scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});const g=$("paGo");if(g)g.focus({preventScroll:true})}},true);
+
 // ===== "Alert me" on Telegram: opens the bot with the alert filled in (the bot does the rest) =====
 const AL_OPTS={car:[20,30,45,60,90],bike:[15,20,30,45,60],bus:[30,45,60,90,120]};
-function hAlertRender(){const card=$("pH");if(!card)return;let el=$("hAlert");
-  if(!el){el=document.createElement("div");el.className="halert";el.id="hAlert";card.appendChild(el);
+function hAlertRender(force){const card=$("pH");if(!card)return;let el=$("hAlert");
+  if(!el){el=document.createElement("div");el.className="halert";el.id="hAlert";el.innerHTML=`<div id="hPa"></div><details><summary></summary><div id="hTg"></div></details>`;card.appendChild(el);paBind(el);
     el.addEventListener("change",e=>{if(e.target.id==="alMin")S.alMin=Number(e.target.value)});
     el.addEventListener("click",e=>{if(!e.target.closest("#alGo"))return;const cp=S.hcp||"woodlands",m=Number($("alMin").value)||30;
       const code=`al_${cp==="tuas"?"t":"w"}_${S.dir==="sg2my"?"s":"j"}_${{car:"c",bike:"k",bus:"b"}[S.mode]||"c"}_${m}`;
@@ -1468,7 +1549,8 @@ function hAlertRender(){const card=$("pH");if(!card)return;let el=$("hAlert");
   const opts=AL_OPTS[S.mode]||AL_OPTS.car,cur=opts.includes(S.alMin)?S.alMin:opts[1],cp=S.hcp==="tuas"?t("tu"):t("wd"),A=v2("al");
   const html=`<span class="al-i" aria-hidden="true">🔔</span><label class="al-t" for="alMin">${A.t(cp,t(S.dir),t(S.mode))}</label>`+
     `<span class="al-r"><select id="alMin">${opts.map(m=>`<option value="${m}"${m===cur?" selected":""}>${A.u(m)}</option>`).join("")}</select>`+
-    `<button type="button" id="alGo">${A.go}</button></span><small class="al-n">${A.n}</small>`;if(el._h!==html){el._h=html;el.innerHTML=html}}
+    `<button type="button" id="alGo">${A.go}</button></span><small class="al-n">${A.n}</small>`;const put=(x,h)=>{if(x&&(force===true||x._h!==h)){const f=x.contains(document.activeElement)&&document.activeElement.id;x._h=h;x.innerHTML=h;if(f&&$(f)&&!$(f).disabled)$(f).focus()}};
+  put($("hPa"),PA_FN?paHtml():"");put(el.querySelector("summary"),v2("pa").tg);put($("hTg"),html);if(!PA_FN)el.querySelector("details").open=true}
 Object.assign(V2.en,{al:{t:(c,d,m)=>`Alert me on Telegram when <b>${c}</b> (${d}, ${m}) drops under`,u:m=>`${m} min`,go:"Alert me",n:"Opens our Telegram bot. One message when it happens, within 12 hours."}});
 Object.assign(V2.zh,{al:{t:(c,d,m)=>`当<b>${c}</b>（${d}，${m}）低于以下时间时，用 Telegram 通知我`,u:m=>`${m} 分钟`,go:"通知我",n:"会打开我们的 Telegram 机器人。12小时内达到时通知你一次。"}});
 Object.assign(V2.ms,{al:{t:(c,d,m)=>`Beritahu saya di Telegram bila <b>${c}</b> (${d}, ${m}) turun bawah`,u:m=>`${m} min`,go:"Beritahu saya",n:"Membuka bot Telegram kami. Satu mesej bila berlaku, dalam 12 jam."}});
@@ -1729,7 +1811,7 @@ a8:"Not yet. The RTS Link train between Woodlands North and Bukit Chagar is expe
 a11:"Traffic cameras: LTA, via data.gov.sg. Live road traffic: TomTom. Weather: data.gov.sg for Singapore and Open-Meteo for Johor. Exchange rate: Frankfurter (European Central Bank reference rates), as a rough guide only. RON97 price: Malaysia's open data portal (data.gov.my). Holiday dates: Singapore's Ministry of Manpower and Malaysia's Prime Minister's Department. Holiday peak ranges: ICA's travel advisories. Crossing times, bus queues, money changer rates and \"Why jammed?\" reasons: JalanLah users.",
 a12:"Yes. Join the Telegram channel t.me/jalanlahmy for peak-hour updates, or message @JalanLah_Bot and type /now for the latest times. To hear when a queue gets shorter, see the next question.",
 q13:"Can JalanLah tell me when the queue gets shorter?",
-a13:"Yes. Tap \"Alert me\" and pick a time, for example under 45 minutes. @JalanLah_Bot will message you once on Telegram when the wait drops below it, within the next 12 hours. You can have up to 3 alerts. Type /alerts in the bot to see them, or /stop to cancel them all.",
+a13:"Yes. Under the hour chart, tap \"Turn on alerts\" and your phone gets a notification when your route jams or clears. It stays on until you turn it off, for up to 3 routes. On iPhone, add JalanLah to your Home Screen first. We keep only your phone's notification address and your routes, and delete them when you turn alerts off. Prefer Telegram? Tap \"Alert me\" and pick a time, for example under 45 minutes. @JalanLah_Bot will message you once on Telegram when the wait drops below it, within the next 12 hours. You can have up to 3 alerts. Type /alerts in the bot to see them, or /stop to cancel them all.",
 q14:"What does \"Why jammed?\" mean?",
 a14:"People in the queue can tap what they see: an accident, heavy rain, e-gates or system down, a bus shortage or few counters open. A reason only shows once 2 or more people near that checkpoint report the same thing, and it disappears after 45 minutes.",
 q15:"Where can I see my own crossing times?",
@@ -1746,7 +1828,7 @@ a8:"还没有。兀兰北到武吉查卡的 RTS 预计在2027年2月通车。通
 a11:"交通镜头：LTA，经 data.gov.sg。实时路况：TomTom。天气：新加坡用 data.gov.sg，柔佛用 Open-Meteo。汇率：Frankfurter（欧洲央行参考汇率），只供参考。RON97 油价：马来西亚政府开放数据（data.gov.my）。假期日期：新加坡人力部和马来西亚首相署。假期高峰范围：ICA 的出行通告。过关时间、巴士排队、换钱店汇率和「为什么塞？」原因：JalanLah 用户。",
 a12:"可以。加入 Telegram 频道 t.me/jalanlahmy 收高峰时段更新，或者私讯 @JalanLah_Bot 输入 /now 看最新时间。想在排队变短时收到通知，请看下一题。",
 q13:"排队变短时 JalanLah 能通知我吗？",
-a13:"可以。点「通知我」，选一个时间，例如低于45分钟。12小时内等待时间降到这个数字以下时，@JalanLah_Bot 会在 Telegram 通知你一次。最多可以设3个提醒。在机器人输入 /alerts 查看，输入 /stop 全部取消。",
+a13:"可以。在每小时图表下面点「开启提醒」，路线变堵或变通畅时，手机会收到通知。提醒会一直开启，直到你关闭，最多3条路线。iPhone 请先把 JalanLah 添加到主屏幕。我们只保存手机的通知地址和你的路线，关闭提醒后就会删除。想用 Telegram？点「通知我」，选一个时间，例如低于45分钟。12小时内等待时间降到这个数字以下时，@JalanLah_Bot 会在 Telegram 通知你一次。最多可以设3个提醒。在机器人输入 /alerts 查看，输入 /stop 全部取消。",
 q14:"「为什么塞？」是什么意思？",
 a14:"排队的人可以点选看到的情况：交通事故、大雨、自动通关闸门／系统故障、巴士不够或开放的柜台少。要有2人或以上在关卡附近回报同一情况才会显示，45分钟后自动消失。",
 q15:"在哪里看我自己的过关时间？",
@@ -1763,7 +1845,7 @@ a8:"Belum. Kereta api RTS Link antara Woodlands North dan Bukit Chagar dijangka 
 a11:"Kamera trafik: LTA, melalui data.gov.sg. Trafik jalan langsung: TomTom. Cuaca: data.gov.sg untuk Singapura dan Open-Meteo untuk Johor. Kadar tukaran: Frankfurter (kadar rujukan Bank Pusat Eropah), sebagai panduan kasar sahaja. Harga RON97: portal data terbuka Malaysia (data.gov.my). Tarikh cuti: Kementerian Tenaga Manusia Singapura dan Jabatan Perdana Menteri Malaysia. Julat puncak cuti: nasihat perjalanan ICA. Masa lintasan, barisan bas, kadar pengurup wang dan sebab \"Kenapa sesak?\": pengguna JalanLah.",
 a12:"Boleh. Sertai saluran Telegram t.me/jalanlahmy untuk kemas kini waktu puncak, atau mesej @JalanLah_Bot dan taip /now untuk masa terkini. Untuk tahu bila barisan jadi pendek, lihat soalan seterusnya.",
 q13:"Boleh JalanLah beritahu saya bila barisan jadi pendek?",
-a13:"Boleh. Tekan \"Beritahu saya\" dan pilih masa, contohnya bawah 45 minit. @JalanLah_Bot akan mesej anda sekali di Telegram bila masa menunggu turun di bawahnya, dalam 12 jam akan datang. Anda boleh ada sehingga 3 amaran. Taip /alerts dalam bot untuk melihatnya, atau /stop untuk batalkan semua.",
+a13:"Boleh. Di bawah carta jam, tekan \"Hidupkan amaran\" dan telefon anda akan terima notifikasi bila laluan anda sesak atau lancar. Ia kekal hidup sehingga anda matikan, untuk maksimum 3 laluan. Di iPhone, tambah JalanLah ke Skrin Utama dahulu. Kami hanya simpan alamat notifikasi telefon dan laluan anda, dan memadamnya bila anda matikan amaran. Lebih suka Telegram? Tekan \"Beritahu saya\" dan pilih masa, contohnya bawah 45 minit. @JalanLah_Bot akan mesej anda sekali di Telegram bila masa menunggu turun di bawahnya, dalam 12 jam akan datang. Anda boleh ada sehingga 3 amaran. Taip /alerts dalam bot untuk melihatnya, atau /stop untuk batalkan semua.",
 q14:"Apa maksud \"Kenapa sesak?\"",
 a14:"Orang dalam barisan boleh tekan apa yang mereka nampak: kemalangan, hujan lebat, e-gate atau sistem rosak, bas tak cukup atau sedikit kaunter dibuka. Sebab hanya muncul bila 2 orang atau lebih berhampiran pusat pemeriksaan itu melaporkan perkara yang sama, dan hilang selepas 45 minit.",
 q15:"Di mana saya boleh lihat masa lintasan saya sendiri?",
@@ -3385,6 +3467,20 @@ body.timing .dock .clock::before{content:"";position:absolute;left:2px;top:50%;w
 .halert select{flex:1;min-height:44px;border-radius:12px;padding:0 10px;font-weight:700;background:var(--card);border:1.5px solid var(--line);color:var(--ink)}
 .halert button{min-height:44px;padding:0 16px;border-radius:999px;background:#229ed9;color:#fff;font-weight:800;white-space:nowrap}
 .halert .al-n{grid-column:2;color:var(--mut);font-size:12.5px}</style>
+<style id="ra55">.halert{display:block}.halert #hTg{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center;padding-top:8px}
+.halert button{background:var(--ink);color:var(--card)}.halert #alGo{background:#0f6fa3;color:#fff}.halert button:disabled{opacity:.6}
+.pa-h{display:flex;gap:10px;align-items:center}.pa-h>span{font-size:20px}.pa-h>div{flex:1}.pa-h b{display:block;font-size:16px;line-height:1.25}.pa-h small{color:var(--mut);font-size:13.5px}
+.pa-h em{font-style:normal;font-weight:700;font-size:13px;padding:3px 10px;border-radius:99px;background:light-dark(#d9f3e4,#173c29);color:light-dark(#06602f,#7be8a8)}
+.pa-c{margin:8px 0 4px}.pa-c label{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:600;cursor:pointer}.pa-c input{width:22px;height:22px;margin:0;accent-color:light-dark(#161616,#ffc400)}
+.pa-c i{width:10px;height:10px;border-radius:50%}.pa-c .r{background:var(--red)}.pa-c .g{background:var(--go)}
+.pa-r{display:flex;flex-wrap:wrap;gap:8px}.pa-w{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.halert .pa-r select{flex:1 1 190px}.halert .pa-r button{flex:1 1 120px}
+.halert button.off{background:none;color:var(--ink);border:1.5px solid var(--mut)}
+.pa-n{display:block;margin-top:8px;color:var(--mut);font-size:13px;line-height:1.4}
+.pa-o{margin-top:8px}.pa-o>small{color:var(--mut)}.pa-o span{display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:600;border-top:1px solid var(--line)}.pa-o span button{background:none;color:var(--mut);min-width:44px;padding:0}
+.halert details{margin-top:8px;border-top:1px solid var(--line)}.halert summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--mut);font-size:13.5px;font-weight:600}.halert summary::before{content:"▸";margin-right:7px}.halert details[open] summary::before{content:"▾"}
+.pa-s p{margin:4px 0 0}.pa-s ol{list-style:none;counter-reset:n;margin:14px 0 0;padding:0}.pa-s li{counter-increment:n;display:flex;gap:12px;align-items:center;min-height:56px;border-top:1px solid var(--line);padding:8px 0}
+.pa-s li::before{content:counter(n);font-weight:800;color:var(--mut);width:14px;flex:none}.pa-s li i{flex:none;width:38px;height:38px;border-radius:10px;background:var(--seg);display:grid;place-items:center}.pa-s svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cp-ic{display:flex;gap:6px;flex:none}.pa-bell{min-width:44px;justify-content:center}.pa-bell.on{background:#ffc400}</style>
 <style id="drv">.drv{margin-top:14px;background:var(--card);border:2px solid var(--line);border-radius:24px;box-shadow:0 5px 0 var(--edge);overflow:hidden}
 .drv summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:54px;padding:0 16px;font-weight:700;cursor:pointer}.drv summary::-webkit-details-marker{display:none}
 .drv summary span:first-child{flex:0 0 1.4em;text-align:center}.drv .drv-c{margin-left:auto;color:var(--mut);transition:transform .2s}.drv[open] .drv-c{transform:rotate(180deg)}

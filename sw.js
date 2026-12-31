@@ -1,9 +1,9 @@
 // JalanLah service worker: lets the page open fast and work offline.
 // Page: network first (so updates arrive straight away), saved copy if the network is slow or offline.
 // Fonts, icons, manifest: saved on the phone. Live data and camera images: never cached here.
-const VERSION = "jl-2026-12-30-v54";
+const VERSION = "jl-2026-12-31-v55";
 const PAGE = "jl-page", STATIC = "jl-static-" + VERSION;
-const STATIC_FILES = ["./manifest.webmanifest", "./jl-icon-192.png", "./jl-icon-512.png", "./jl-apple-touch-icon.png"];
+const STATIC_FILES = ["./manifest.webmanifest", "./jl-lampu-192.png", "./jl-lampu-512.png", "./jl-lampu-180.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil((async () => {
@@ -58,4 +58,21 @@ self.addEventListener("fetch", e => {
   if (url.origin === location.origin && /\.(png|webmanifest|svg|js)$/.test(url.pathname)) { e.respondWith(staticRequest(req)); return; }
   if (url.host === "fonts.googleapis.com" || url.host === "fonts.gstatic.com") { e.respondWith(staticRequest(req)); return; }
   // everything else (Supabase, LTA cameras) goes straight to the network
+});
+
+// Route alerts: show the message, and open the page on that route when it is tapped
+self.addEventListener("push", e => {
+  let m = {}; try { m = e.data.json(); } catch (err) {}
+  e.waitUntil(self.registration.showNotification(String(m.title || "JalanLah"), {
+    body: String(m.body || ""), tag: m.tag || "jl", renotify: true, icon: "./jl-lampu-192.png", badge: "./jl-badge-96.png", data: { url: m.url || "/" } }));
+});
+self.addEventListener("notificationclick", e => {
+  e.notification.close();
+  const u = new URL(e.notification.data && e.notification.data.url || "/", location.origin), to = u.origin === location.origin ? u : new URL("/", location.origin);
+  e.waitUntil((async () => {
+    const all = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    const c = all.find(x => /^\/(index\.html)?$/.test(new URL(x.url).pathname));
+    if (c) { c.postMessage({ al: to.searchParams.get("al") || "" }); return c.focus(); }
+    return self.clients.openWindow(to.href);
+  })());
 });
