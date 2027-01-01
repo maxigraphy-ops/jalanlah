@@ -735,13 +735,17 @@ const t=k=>T[S.lang][k];
 const NORM={car:25,bike:15,bus:35};
 // Bus crossing = ride (15 min, +14 at Tuas; own lane, so it doesn't grow at peak) + immigration and boarding again (20 min, grows at peak)
 // The peak factor is capped at 2.8: e-gates clear people on foot faster than booths clear cars (Friday evening would be 3.36)
+// Tuas car and bike times cover the whole drive (16-22 km, never under 21 min measured): a fixed 15 min of extra road that doesn't grow at peak
+const TUAS_DRIVE=15;
+// Singapore clock, whatever the phone's own time zone. dow is 7 on a Singapore public holiday that falls on a weekday: no work-day rush hours then
+function sgT(ts){const d=new Date((ts??Date.now())+8*3600e3),w=d.getUTCDay(),x=HOL[d.toISOString().slice(0,10)];return{h:d.getUTCHours(),dow:x&&x[0]!=="my"&&w>=1&&w<=5?7:w}}
 const BUS_RIDE=15,busCross=(cp,f)=>BUS_RIDE+(cp==="tuas"?14:0)+(NORM.bus-BUS_RIDE)*Math.min(2.8,f);
 function base(cp,dir,mode,h,dow){
   let m=mode==="bus"?NORM.bus-BUS_RIDE:NORM[mode];const wk=dow>=1&&dow<=5;
   if(dir==="sg2my"){if(wk&&h>=17&&h<=21)m*=2.4;if(dow===5&&h>=15)m*=1.4;if(dow===6&&h>=7&&h<=12)m*=2}
   else{if(wk&&h>=5&&h<=8)m*=2.6;if(dow===0&&h>=16&&h<=23)m*=mode==="bus"?1.3:2.4}
   if(h>=0&&h<=4)m*=.6;
-  if(mode==="bus")m=busCross(cp,m/(NORM.bus-BUS_RIDE));else if(cp==="tuas")m*=.6;
+  if(mode==="bus")m=busCross(cp,m/(NORM.bus-BUS_RIDE));else if(cp==="tuas")m=m*.6+TUAS_DRIVE;
   return Math.round(m);
 }
 const med=a=>{if(!a.length)return null;const s=[...a].sort((x,y)=>x-y),i=s.length>>1;return s.length%2?s[i]:Math.round((s[i-1]+s[i])/2)};
@@ -758,7 +762,7 @@ function pool(r){
 // Past 7 days of reports (real history), used when there are no live reports
 const HIST=()=>S.hist||S.reports;
 // Last week's time for one hour: drop reports under half the clear-road time, then need 2+ different people. Otherwise null.
-function lwMed(cp,rows,ts){const h=new Date(ts).getHours(),lo=normFor(cp)*(h<=4?.6:1)*.5,p=pool(rows.filter(x=>x.mins>=lo));return p.length>=2?wmed(p):null}
+function lwMed(cp,rows,ts){const h=sgT(ts).h,lo=normFor(cp)*(h<=4?.6:1)*.5,p=pool(rows.filter(x=>x.mins>=lo));return p.length>=2?wmed(p):null}
 function histFor(cp){
   const now=Date.now(),mine=HIST().filter(x=>x.cp===cp&&x.dir===S.dir&&x.mode===S.mode);
   const wk=mine.filter(x=>{const d=x.at-(now-7*864e5);return d>=0&&d<=60*60e3});
@@ -769,16 +773,16 @@ function histFor(cp){
 // Bus bars include the stop wait: this hour uses the stop's current estimate, later hours a typical 10 min
 function busAdd(cp,i){if(S.mode!=="bus")return 0;if(i===0){const bp=busStopFor(cp),e=bp&&stopEst(bp);if(e)return Math.round((e.lo+e.hi)/2)}return 10}
 function hours(cp){const now=Date.now(),H=HIST().filter(x=>x.cp===cp&&x.dir===S.dir&&x.mode===S.mode),out=[];
-  for(let i=0;i<12;i++){const tt=now+i*3600e3,d=new Date(tt),c=tt-7*864e5;
+  for(let i=0;i<12;i++){const tt=now+i*3600e3,d=sgT(tt),c=tt-7*864e5;
     const w=H.filter(x=>Math.abs(x.at-c)<=30*60e3);
     const m=lwMed(cp,w,tt);
-    const ic=icaBar(cp,i);if(ic){out.push([d.getHours(),ic.mins,false]);continue}
-    out.push(m!=null?[d.getHours(),m+busAdd(cp,i),true]:[d.getHours(),(hpMins(cp,tt)??base(cp,S.dir,S.mode,d.getHours(),d.getDay()))+busAdd(cp,i),false])}
+    const ic=icaBar(cp,i);if(ic){out.push([d.h,ic.mins,false]);continue}
+    out.push(m!=null?[d.h,m+busAdd(cp,i),true]:[d.h,(hpMins(cp,tt)??base(cp,S.dir,S.mode,d.h,d.dow))+busAdd(cp,i),false])}
   return out}
 function hoursHtml(cp){const hrs=hours(cp),hm=Math.max(...hrs.map(x=>x[1])),nm=normFor(cp),any=hrs.some(x=>x[2]);
   return [hrs.map(([h,m,real])=>`<div title="${m} min" ${hBarAttrs(cp,h,m,real)}><i class="${"hl-"+lvlOf(cp,m)}${real?"":" est"}" style="height:${Math.round(m/hm*100)}%"></i><span>${String(h).padStart(2,"0")}</span></div>`).join(""),any]}
 // Normal (calm) time for this checkpoint and mode, used for colours
-const normFor=cp=>NORM[S.mode]*(cp==="tuas"?(S.mode==="bus"?1.4:.6):1);
+const normFor=cp=>cp!=="tuas"?NORM[S.mode]:S.mode==="bus"?NORM.bus*1.4:NORM[S.mode]*.6+TUAS_DRIVE;
 const lvlOf=(cp,m)=>{const r=m/normFor(cp);return r<=1.3?"g":r<=2?"a":"r"};
 function ago(at){const m=Math.max(1,Math.round((Date.now()-at)/60e3));return m<60?t("agoM")(m):m<48*60?t("agoH")(Math.round(m/60)):t("agoD")(Math.round(m/1440))}
 function stat(cp){const _s=stat0(cp);if(_s&&_s.est){const _n=Date.now(),_r=pool(S.reports.filter(x=>x.cp===cp&&x.dir===S.dir&&x.mode===S.mode&&_n-x.at<90*60e3));if(_r.length===1){const o=_r[0];_s.one={mins:o.mins,at:o.at};if(_s.src!=="ica"&&o.src==="timer"&&o.geo==="ok"&&_n-o.at<30*60e3){const m=o.mins,u=_s.src==="hol"?60:1,bl=v=>u>1?Math.max(.5,Math.round((v*u+m)/2/15)*15/u):Math.round((v*u+m)/2);_s.mins=Math.round((_s.mins+m)/2);if(_s.lo!=null)_s.lo=bl(_s.lo);if(_s.hi!=null)_s.hi=bl(_s.hi);_s.blend=true;_s.one.in=true;_s.L=lvlOf(cp,_s.mins)}}}return _s}
@@ -803,15 +807,15 @@ function icaCar(cp){if(S.mode!=="car")return null;const x=icaAt(cp);if(x)return{
 function icaBar(cp,i){const x=icaCar(cp);return x&&(i===0||(x.src==="ica"?Date.now()+i*3600e3<x.icaU:i<3))?x:null}
 function icaLine(cp){const x=S.mode==="car"?null:icaAt(cp);return x?`<div class="inc"><span class="inc-i" aria-hidden="true">🛂</span><span><b>ICA · ${icaTm(x.at)}</b><br><span class="inc-m">${v2("icaCars")(icaH(x.mins))}</span></span></div>`:""}
 function stat0(cp){
-  const now=Date.now(),d=new Date();
+  const now=Date.now(),d=sgT(now);
   const r=pool(S.reports.filter(x=>x.cp===cp&&x.dir===S.dir&&x.mode===S.mode&&now-x.at<90*60e3));
-  if(r.length<2){const hf=histFor(cp);{const ic=icaCar(cp);if(ic)return{...ic,n:r.length,last:hf.last};const rd=typeof roadFor==="function"&&roadFor(cp),hp=typeof holEst==="function"&&holEst(cp);if(hp&&S.mode==="bus"&&typeof busClear==="function"&&busClear(cp))return{mins:Math.max(hf.lw||0,Math.round(busCross(cp,1.4)),base(cp,S.dir,S.mode,d.getHours(),d.getDay())),n:r.length,v:0,est:true,src:"pat",tr:0,last:hf.last,clr:true};if(rd)return{...roadQueue(cp,rd,hf),n:r.length};if(hp){const hi=S.mode==="bus"?Math.round((hp.hi+busSpill(cp)/60)*4)/4:hp.hi;return{...hp,hi,mins:Math.round((hp.lo+hi)/2*60),sp:Math.round((hi-hp.hi)*60),n:r.length,last:hf.last}}}
-    const sp=busSpill(cp),bm=base(cp,S.dir,S.mode,d.getHours(),d.getDay())+sp;if(hf.lw&&!(sp&&bm>hf.lw))return{mins:hf.lw,n:r.length,v:0,est:true,src:"lw",tr:0,last:hf.last};
+  if(r.length<2){const hf=histFor(cp);{const ic=icaCar(cp);if(ic)return{...ic,n:r.length,last:hf.last};const rd=typeof roadFor==="function"&&roadFor(cp),hp=typeof holEst==="function"&&holEst(cp);if(hp&&S.mode==="bus"&&typeof busClear==="function"&&busClear(cp))return{mins:Math.max(hf.lw||0,Math.round(busCross(cp,1.4)),base(cp,S.dir,S.mode,d.h,d.dow)),n:r.length,v:0,est:true,src:"pat",tr:0,last:hf.last,clr:true};if(rd)return{...roadQueue(cp,rd,hf),n:r.length};if(hp){const hi=S.mode==="bus"?Math.round((hp.hi+busSpill(cp)/60)*4)/4:hp.hi;return{...hp,hi,mins:Math.round((hp.lo+hi)/2*60),sp:Math.round((hi-hp.hi)*60),n:r.length,last:hf.last}}}
+    const sp=busSpill(cp),bm=base(cp,S.dir,S.mode,d.h,d.dow)+sp;if(hf.lw&&!(sp&&bm>hf.lw))return{mins:hf.lw,n:r.length,v:0,est:true,src:"lw",tr:0,last:hf.last};
     return{mins:bm,sp,n:r.length,v:0,est:true,src:"pat",tr:0,last:hf.last}}
   const a=wmed(r.filter(x=>now-x.at<30*60e3)),b=wmed(r.filter(x=>now-x.at>=30*60e3));
   return{mins:wmedD(r),n:r.length,v:r.filter(x=>x.src==="timer"&&x.geo==="ok").length,est:false,tr:a&&b?(a>b*1.15?1:a<b*.85?-1:0):0,lastAt:Math.max(...r.map(x=>x.at))};
 }
-const midnight=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()};
+const midnight=()=>Math.floor((Date.now()+8*3600e3)/864e5)*864e5-8*3600e3; // Singapore midnight
 
 // ===== v2 look =====
 const V2={en:{det:"Details",nav:"Navigate",cams:"Cameras",ago90:"90 min ago",now:"now",other:"Other way",noRep:"No reports yet. Your time would be the first.",
@@ -954,7 +958,7 @@ function roadFor(cp){let x=S.road[cp+":"+S.dir];if(!(x&&Date.now()-x.at<35*60e3&
   if(incFor(cp).length&&x.lMins)x={...x,mins:x.lMins,delay:x.lDelay,latest:true};
   if(S.mode!=="bike")return x;
   // TomTom measures car traffic. Motorcycles have their own lanes, so scale the bike estimate by how congested the road is versus normal.
-  const d=new Date(),bc=base(cp,S.dir,"car",d.getHours(),d.getDay()),bb=base(cp,S.dir,"bike",d.getHours(),d.getDay()),r=Math.min(2,Math.max(.6,x.mins/Math.max(1,bc)));
+  const d=sgT(),bc=base(cp,S.dir,"car",d.h,d.dow),bb=base(cp,S.dir,"bike",d.h,d.dow),r=Math.min(2,Math.max(.6,x.mins/Math.max(1,bc)));
   return {...x,mins:Math.round(bb*r),delay:Math.round((x.delay||0)*bb/Math.max(1,bc)),carDelay:x.delay}}
 setTimeout(loadRoad,1500);setInterval(()=>{if(!document.hidden)loadRoad()},5*60e3);
 Object.assign(V2.en,{tt:"Live traffic estimate (TomTom). No live reports yet.",ttD:n=>`+${n} min from traffic`,ttGo:c=>`${c} looks faster`,ttWhy:d=>`About ${d} min less (live traffic + usual queue). No live reports yet.`,ttSame:"Both look similar",ttSameWhy:"Live traffic + usual queue look similar. No live reports yet.",ttSrc:"Traffic © TomTom"});
@@ -1014,8 +1018,8 @@ const QT={car:{woodlands:[[0,10],[5,20],[20,45],[30,75]],tuas:[[0,5],[0,10],[10,
 function isPeak(dir,h,dow){const wk=dow>=1&&dow<=5;
   if(dir==="sg2my")return (wk&&h>=17&&h<=21)||(dow===5&&h>=15)||(dow===6&&h>=7&&h<=12);
   return (wk&&h>=5&&h<=8)||(dow===0&&h>=16&&h<=23)}
-function queueFor(cp,rd){const d=new Date(),h=d.getHours(),xr=S.road[cp+":"+S.dir],hol=(typeof holPeak==="function"&&holPeak(S.dir))||(icaDay()&&!!xr&&xr.dMax>=15);
-  let lv=hol?3:h<=4?0:(isPeak(S.dir,h,d.getDay())?2:1);
+function queueFor(cp,rd){const {h,dow}=sgT(),xr=S.road[cp+":"+S.dir],hol=(typeof holPeak==="function"&&holPeak(S.dir))||(icaDay()&&!!xr&&xr.dMax>=15);
+  let lv=hol?3:h<=4?0:(isPeak(S.dir,h,dow)?2:1);
   if(!hol&&lv<2&&rd&&(rd.carDelay??rd.delay??0)>=15)lv++; // heavy road traffic usually means a longer queue too
   const up=S.mode==="bike"&&lv<2&&icaBusy(cp);if(up)lv=2; // holiday period + LTA heavy traffic at the checkpoint: bike queue is at least "busy"
   const t=(QT[S.mode]||QT.car)[cp]||QT.car.woodlands;return {q:t[lv],hol,lv,up}}
@@ -2019,7 +2023,7 @@ function render(){
   const lastAny=[...S.reports,...(S.hist||[])].filter(x=>x.dir===S.dir).reduce((a,x)=>Math.max(a,x.at),0);
   const stale=SUPA_ON&&!S.fresh?(navigator.onLine===false?t("offline"):t("updating")):"";
   $("comm").innerHTML=(qlLabel(),today>=10?t("comm")(today):t("comm0"))+(lastAny?`<br>${t("lastAny")(ago(lastAny))}`:"")+(stale?`<br><b>${stale}</b>`:"");
-  $("tHow").innerHTML=t(S.mode==="bus"?"howBus":"howCar");
+  $("tHow").innerHTML=t(S.mode==="bus"?"howBus":S.dir==="sg2my"?"howCarJB":"howCar");
   $("tgJT").textContent=t("tgJT");$("tgJS").textContent=t("tgJS");
   $("tCtx").textContent=`${t(S.dir)} · ${t(S.mode)}`;
   const [hh,hany]=hoursHtml(S.hcp||"woodlands");$("hrs").innerHTML=hh;
@@ -2061,7 +2065,9 @@ setInterval(()=>{if(!document.hidden&&S.cpOpen&&!$("cpScrim").hidden&&Date.now()
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.cpOpen&&!$("cpScrim").hidden&&(!camsOk||Date.now()-camAt>120e3))loadCams()});
 
 // Reports
-function clean(o){const m=Number(o.mins),at=Number(o.at);if(!(m>=3&&m<=360&&at>0))return null;
+// Bus crossings under 10 min can't be a full crossing (the ride alone is about 15), so they never reach the live numbers
+const BUS_MIN=10;
+function clean(o){const m=Number(o.mins),at=Number(o.at);if(!(m>=3&&m<=360&&at>0)||(o.mode==="bus"&&m<BUS_MIN))return null;
   if(!["woodlands","tuas"].includes(o.cp)||!["sg2my","my2sg"].includes(o.dir)||!["car","bike","bus"].includes(o.mode))return null;
   return{cp:o.cp,dir:o.dir,mode:o.mode,mins:Math.round(m),at,src:o.src==="timer"?"timer":"manual",geo:o.geo==="ok"?"ok":"na",dev:/^[a-z0-9]{6,24}$/.test(o.dev||"")?o.dev:"",bp:["kranji","queen","wdlint","jbs","larkin","jth","boonlay","tuaslink","perling","ciq2","other"].includes(o.bp)?o.bp:null,board:Number.isFinite(Number(o.board_mins??o.board))&&(o.board_mins??o.board)!==null?Math.round(Number(o.board_mins??o.board)):null}}
 function loadLocal(){if(!S.shared)S.reports=store.get("cw_reports",[]).map(clean).filter(Boolean)}
@@ -2103,6 +2109,9 @@ function liveLine(rec){try{const k=[S.dir,S.mode];S.dir=rec.dir;S.mode=rec.mode;
 Object.assign(V2.en,{nowLive:n=>`${n} is now Live from your report.`,oneMore:"1 more report makes it Live."});
 Object.assign(V2.zh,{nowLive:n=>`你的记录让 ${n} 变成实时了。`,oneMore:"再多1份记录就变成实时。"});
 Object.assign(V2.ms,{nowLive:n=>`${n} kini Langsung hasil laporan anda.`,oneMore:"1 laporan lagi untuk jadi Langsung."});
+Object.assign(V2.en,{busShort:"Bus times under 10 min are too short for a full crossing, so this one isn't shown."});
+Object.assign(V2.zh,{busShort:"巴士少于10分钟不够走完全程，所以这次不会显示。"});
+Object.assign(V2.ms,{busShort:"Masa bas bawah 10 minit terlalu singkat untuk lintasan penuh, jadi ini tidak dipaparkan."});
 async function save(cp,mins,src,geo,dir,mode,extra){
   const lim=limited();if(lim)return lim;
   const rec={cp,dir:dir||S.dir,mode:mode||S.mode,mins:Math.round(mins),at:Date.now(),src,geo,dev:DEV,bp:extra&&extra.bp||null,board:extra&&Number.isFinite(extra.board)?Math.round(extra.board):null,sid:extra&&extra.sid||null,back:extra&&extra.back||0,pos:extra&&Array.isArray(extra.pos)?extra.pos.map(x=>Math.round(x*1e4)/1e4):null};
@@ -2110,7 +2119,7 @@ async function save(cp,mins,src,geo,dir,mode,extra){
   const mine=()=>store.set("cw_mine",(store.get("cw_mine",0)||0)+1);
   if(SUPA_ON){
     const res=await sendRec(rec);
-    if(res==="ok"){mine();store.set("cw_sent",[...store.get("cw_sent",[]).filter(x=>Date.now()-x<864e5),rec.at]);await supaLoad().catch(()=>{});return t("thanks")(rec.mins)+liveLine(rec)}
+    if(res==="ok"){mine();store.set("cw_sent",[...store.get("cw_sent",[]).filter(x=>Date.now()-x<864e5),rec.at]);await supaLoad().catch(()=>{});return t("thanks")(rec.mins)+(rec.mode==="bus"&&rec.mins<BUS_MIN?" "+v2("busShort"):liveLine(rec))}
     if(res==="net"){mine();store.set("cw_sent",[...store.get("cw_sent",[]).filter(x=>Date.now()-x<864e5),rec.at]);store.set("cw_queue",[...store.get("cw_queue",[]),{...rec,late:true}]);return t("queued")(rec.mins)}
     if(res==="left"&&extra&&extra.run){S.last=null;store.set("cw_run",extra.run);showRun();askEnd(extra.run,true);return ""}
     S.last=null;return res==="far"?t("far"):res==="limit"?t("limit"):res==="cool"?t("cool"):res==="busy"?t("busy"):t("bad");
@@ -2432,6 +2441,7 @@ Object.assign(T.ms,{noLive:"Belum ada laporan langsung",noLiveWhy:"Ini anggaran 
 Object.assign(T.en,{cg:"Normal",ca:"Busy",cr:"Very busy",lwTag:"last week, this hour",lastRep:(m,a)=>`Last report: ${m} min, ${a}`,latest:a=>`Latest ${a}`,
   agoM:m=>`${m} min ago`,agoH:h=>`${h} hr${h==1?"":"s"} ago`,agoD:d=>`${d} day${d==1?"":"s"} ago`,
   noLiveWhyLw:"Showing last week at this hour. Time your crossing to make it live!",lastAny:a=>`Last report ${a}`,
+  howCarJB:"⏱ Tap <b>Start</b> on the last stretch of BKE or AYE, about 3 km before the checkpoint, or when you join the queue if it starts earlier. Tap <b>Cleared!</b> only after your last checkpoint, when both sides are done.",
   howCar:"⏱ Tap <b>Start</b> when you join the queue. Tap <b>Cleared!</b> only after your last checkpoint, when both sides are done.",
   howBus:"⏱ Tap <b>Start</b> when you join the bus queue, <b>On the bus</b> when you board, and <b>Cleared!</b> after both checkpoints.",
   hLegLw:"Woodlands · solid = last week's real crossings · faded = sample pattern",dHrsLw:"Next 12 hrs (last week's real crossings)",
@@ -2440,6 +2450,7 @@ Object.assign(T.en,{cg:"Normal",ca:"Busy",cr:"Very busy",lwTag:"last week, this 
 Object.assign(T.zh,{cg:"正常",ca:"较塞",cr:"非常塞",lwTag:"上周此时",lastRep:(m,a)=>`最近回报：${m} 分钟，${a}`,latest:a=>`最新 ${a}`,
   agoM:m=>`${m} 分钟前`,agoH:h=>`${h} 小时前`,agoD:d=>`${d} 天前`,
   noLiveWhyLw:"显示的是上周同一时间。来计时，让数据变成实时！",lastAny:a=>`最近一次回报：${a}`,
+  howCarJB:"⏱ 在 BKE 或 AYE 的最后一段、离关卡约3公里时按<b>开始计时</b>；如果更早就开始排队，就在排队时按。两边关卡都过了，才按<b>过关了！</b>",
   howCar:"⏱ 开始排队时按<b>开始计时</b>。两边关卡都过了，才按<b>过关了！</b>",
   howBus:"⏱ 排队等巴士时按<b>开始计时</b>，上车时按<b>上车了</b>，两边关卡都过了再按<b>过关了！</b>",
   hLegLw:"兀兰 · 实色＝上周真实记录 · 淡色＝示例规律",dHrsLw:"未来12小时（上周真实记录）",
@@ -2448,6 +2459,7 @@ Object.assign(T.zh,{cg:"正常",ca:"较塞",cr:"非常塞",lwTag:"上周此时",
 Object.assign(T.ms,{cg:"Biasa",ca:"Sesak",cr:"Sangat sesak",lwTag:"minggu lepas, waktu ini",lastRep:(m,a)=>`Laporan terakhir: ${m} min, ${a}`,latest:a=>`Terkini ${a}`,
   agoM:m=>`${m} min lalu`,agoH:h=>`${h} jam lalu`,agoD:d=>`${d} hari lalu`,
   noLiveWhyLw:"Ini masa minggu lepas pada waktu yang sama. Rekod lintasan anda supaya jadi langsung!",lastAny:a=>`Laporan terakhir ${a}`,
+  howCarJB:"⏱ Tekan <b>Mula</b> di bahagian akhir BKE atau AYE, kira-kira 3 km sebelum pusat pemeriksaan, atau bila mula beratur jika barisan bermula lebih awal. Tekan <b>Dah lepas!</b> hanya selepas pusat pemeriksaan terakhir, bila kedua-dua belah selesai.",
   howCar:"⏱ Tekan <b>Mula</b> bila anda mula beratur. Tekan <b>Dah lepas!</b> hanya selepas pusat pemeriksaan terakhir, bila kedua-dua belah selesai.",
   howBus:"⏱ Tekan <b>Mula</b> bila beratur untuk bas, <b>Dah naik bas</b> bila naik, dan <b>Dah lepas!</b> selepas kedua-dua pusat pemeriksaan.",
   hLegLw:"Woodlands · pekat = lintasan sebenar minggu lepas · pudar = corak contoh",dHrsLw:"12 jam akan datang (lintasan sebenar minggu lepas)",
