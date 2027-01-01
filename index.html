@@ -781,7 +781,7 @@ function histFor(cp){
 }
 // Next 12 hours: last week's real crossings where we have them, sample pattern otherwise
 // Bus bars include the stop wait: this hour uses the stop's current estimate, later hours a typical 10 min
-function busAdd(cp,i){if(S.mode!=="bus")return 0;if(i===0){const bp=busStopFor(cp),e=bp&&stopEst(bp);if(e)return Math.round((e.lo+e.hi)/2)}return 10}
+function busAdd(cp,i){if(S.mode!=="bus")return 0;if(i===0){const bp=busStopFor(cp),e=bp&&stopEst(bp);if(e)return Math.round((e.lo+e.hi)/2)}else{const ts=hourTs(i),bp=busPick(cp,ts);if(bp&&busNight(bp,ts))return 22}return 10}
 function hours(cp){const now=Date.now(),H=HIST().filter(x=>x.cp===cp&&x.dir===S.dir&&x.mode===S.mode),out=[];
   for(let i=0;i<12;i++){const tt=now+i*3600e3,d=sgT(tt),c=tt-7*864e5;
     const w=H.filter(x=>Math.abs(x.at-c)<=30*60e3);
@@ -792,7 +792,7 @@ function hours(cp){const now=Date.now(),H=HIST().filter(x=>x.cp===cp&&x.dir===S.
 // Bus bars include the stop wait. Like the card, only a wait over the usual 10 min makes the colour worse
 function barLvl(cp,h,m){const i=(h-sgT().h+24)%24;return lvlOf(cp,m-Math.min(10,busAdd(cp,i)))}
 function hoursHtml(cp){const hrs=hours(cp),hm=Math.max(...hrs.map(x=>x[1])),nm=normFor(cp),any=hrs.some(x=>x[2]);
-  return [hrs.map(([h,m,real])=>`<div title="${m} min" ${hBarAttrs(cp,h,m,real)}><i class="${"hl-"+barLvl(cp,h,m)}${real?"":" est"}" style="height:${Math.round(m/hm*100)}%"></i><span>${String(h).padStart(2,"0")}</span></div>`).join(""),any]}
+  return [hrs.map(([h,m,real],i)=>busOff(cp,i)?`<div title="${v2("bxB")}" role="button" tabindex="0" data-hh="${h}" data-hm="0" data-hr="0" data-hl="g" data-hol="0" data-hoff="1" aria-label="${String(h).padStart(2,"0")}:00, ${v2("bxB")}"><i class="hl-x" style="height:4%"></i><span>${String(h).padStart(2,"0")}</span></div>`:`<div title="${m} min" ${hBarAttrs(cp,h,m,real)}><i class="${"hl-"+barLvl(cp,h,m)}${real?"":" est"}" style="height:${Math.round(m/hm*100)}%"></i><span>${String(h).padStart(2,"0")}</span></div>`).join(""),any]}
 // Normal (calm) time for this checkpoint and mode, used for colours
 const normFor=cp=>cp!=="tuas"?NORM[S.mode]:S.mode==="bus"?NORM.bus*1.4:NORM[S.mode]*.6+TUAS_DRIVE[S.mode];
 const lvlOf=(cp,m)=>{const r=m/normFor(cp);return r<=1.3?"g":r<=2?"a":"r"};
@@ -932,11 +932,27 @@ function stopLive(bp){const now=Date.now();let w=(S.stopW||[]).filter(x=>x.bp===
   let c=0,m=a[a.length-1].mins;for(const x of a){c+=wt(x);if(c>=tot/2){m=x.mins;break}}return {m:Math.max(1,Math.round(m)),n:w.length}}
 // Stop wait range: timed waits > queue taps (Short / Long / Very long) > a default
 function stopEst(bp){const lv=stopLive(bp);if(lv)return {lo:lv.m,hi:lv.m,src:"live",n:lv.n};
-  const q=busLevel(bp);if(q>=1)return {lo:[0,0,10,25][q],hi:[0,10,25,45][q],src:"tap"};if(busFull(bp))return {lo:10,hi:25,src:"lta"};return {lo:5,hi:15,src:"def"}}
-const BUS_DEF={"woodlands:sg2my":"kranji","woodlands:my2sg":"jbs","tuas:sg2my":"jth","tuas:my2sg":"perling"};
-function busStopFor(cp){const o=S.stopOpen;return o&&BPS[o]&&BPS[o].cp===cp&&BPS[o].dir===S.dir?o:BUS_DEF[cp+":"+S.dir]}
+  const q=busLevel(bp);if(q>=1)return {lo:[0,0,10,25][q],hi:[0,10,25,45][q],src:"tap"};if(busFull(bp))return {lo:10,hi:25,src:"lta"};if(busNight(bp,Date.now()))return {lo:0,hi:45,src:"def",night:true};return {lo:5,hi:15,src:"def"}}
+// First and last cross-border bus at each stop, in minutes after midnight (over 1440 = after midnight). Queen Street and JB Sentral / CIQ have CW2 all night.
+// Checked 2 Jan 2027: Causeway Link timetable, SMRT (950), stop 45131 and Larkin listings (170). Keep in step with the bot.
+const BUSH={kranji:[330,1505],wdlint:[330,1425],larkin:[320,1470],jth:[450,1410],boonlay:[450,1380],tuaslink:[450,1380],perling:[260,1290],ciq2:[300,1350]};
+// Only CW2 runs, about every 45 min
+const BUSN={queen:[11,240],jbs:[61,240]};
+// Stops to use for the card, in order: the usual stop, then the one that still has buses
+const BUS_ALT={"woodlands:sg2my":["kranji","queen"],"woodlands:my2sg":["jbs"],"tuas:sg2my":["jth"],"tuas:my2sg":["perling","ciq2"]};
+const sgMin=ts=>{const d=new Date(ts+8*3600e3);return d.getUTCHours()*60+d.getUTCMinutes()};
+function busOpen(bp,ts){const H=BUSH[bp];if(!H)return true;const m=sgMin(ts);return m>=H[0]&&m<=H[1]||m+1440<=H[1]}
+function busNight(bp,ts){const N=BUSN[bp],m=sgMin(ts);return !!N&&m>=N[0]&&m<N[1]}
+// Right now, a bus on its way (LTA) also counts as open
+function busOn(bp,ts){if(busOpen(bp,ts))return true;const b=S.busNow&&S.busNow[bp];return !!(b&&b.n>0&&Date.now()-b.at<20*60e3&&Math.abs(ts-Date.now())<6e4)}
+function busPick(cp,ts){return BUS_ALT[cp+":"+S.dir].find(k=>busOn(k,ts))||null}
+const hhmm=m=>`${String(Math.floor(m/60)%24).padStart(2,"0")}:${String(m%60).padStart(2,"0")}`;
+const busFirst=cp=>hhmm(Math.min(...Object.keys(BUSH).filter(k=>BPS[k].cp===cp&&BPS[k].dir===S.dir).map(k=>BUSH[k][0])));
+const hourTs=i=>i?Math.floor(Date.now()/3600e3)*3600e3+i*3600e3:Date.now();   // chart bar i: now, then the start of each hour
+const busOff=(cp,i)=>S.mode==="bus"&&!busPick(cp,hourTs(i));
+function busStopFor(cp){const o=S.stopOpen;return o&&BPS[o]&&BPS[o].cp===cp&&BPS[o].dir===S.dir&&busOn(o,Date.now())?o:busPick(cp,Date.now())}
 // Bus card: total = stop wait + crossing (boarding to cleared)
-function busTot(cp,x){if(!x)return x;const bp=busStopFor(cp);if(!bp)return x;const sw=stopEst(bp);
+function busTot(cp,x){if(!x)return x;const bp=busStopFor(cp);if(!bp)return {...x,off:busFirst(cp)};const sw=stopEst(bp);
   const cr=x.src==="hol"&&x.lo!=null?[Math.round(x.lo*60),Math.round(x.hi*60)]:x.lo!=null&&x.hi!=null?[x.lo,x.hi]:[x.mins,x.mins];
   return {...x,tot:{lo:sw.lo+cr[0],hi:sw.hi+cr[1],sw,bp,cr}}}
 const rangeTx=(a,b)=>a===b?`~${a} ${t("min")}`:`~${a}–${b} ${t("min")}`;
@@ -945,14 +961,21 @@ function busLvl(id,s,L0){const o=s.tot,extra=Math.max(0,(o.sw.lo+o.sw.hi)/2-10),
 Object.assign(V2.en,{pickBp:"Choose your bus stop",pickBpT:"Pick your bus stop first"});Object.assign(V2.zh,{pickBp:"选择你的巴士站",pickBpT:"请先选择巴士站"});Object.assign(V2.ms,{pickBp:"Pilih hentian bas anda",pickBpT:"Pilih hentian bas dahulu"});
 Object.assign(V2.en,{ltaFull:"buses arriving full (LTA)"});Object.assign(V2.zh,{ltaFull:"来车已满（LTA）"});Object.assign(V2.ms,{ltaFull:"bas tiba penuh (LTA)"});
 function busNum(s){const o=s.tot;return o.hi-o.lo>=3?`${o.lo}–${o.hi}<small>${t("min")}</small>`:`~${Math.round((o.lo+o.hi)/2)}<small>${t("min")}</small>`}
-function busLeg(s){return s.tot?v2("busLegs")(rangeTx(s.tot.sw.lo,s.tot.sw.hi),esc(bpName(s.tot.bp)),rangeTx(s.tot.cr[0],s.tot.cr[1]))+(s.tot.sw.src==="lta"?" · "+v2("ltaFull"):""):t("afterBoard")}
+function busLeg(s){return s.tot?v2("busLegs")(rangeTx(s.tot.sw.lo,s.tot.sw.hi),esc(bpName(s.tot.bp)),rangeTx(s.tot.cr[0],s.tot.cr[1]))+(s.tot.sw.src==="lta"?" · "+v2("ltaFull"):s.tot.sw.night?" · "+v2("busNt")(s.tot.bp==="queen"):""):t("afterBoard")}
 Object.assign(V2.en,{busLegs:(w,b,c)=>`${w} at ${b} + ${c} crossing`});
 Object.assign(V2.zh,{busLegs:(w,b,c)=>`在${b}等车 ${w} + 过关 ${c}`});
 Object.assign(V2.ms,{busLegs:(w,b,c)=>`${w} di ${b} + ${c} melintas`});
 Object.assign(V2.en,{conf_live:"Live",conf_good:"Good estimate",conf_rough:"Rough estimate"});
 Object.assign(V2.zh,{conf_live:"实时",conf_good:"较准估算",conf_rough:"粗略估算"});
 Object.assign(V2.ms,{conf_live:"Langsung",conf_good:"Anggaran baik",conf_rough:"Anggaran kasar"});
-function cardV2(id,name,s,isBest,bus){const L0=sevOf(id,s),L=bus&&s.tot?busLvl(id,s,L0):L0;
+Object.assign(V2.en,{busNt:q=>`only CW2 runs now, about every 45 min${q?". The ride from Queen Street is longer, so allow extra":""}`,bxN:"No buses now",bxM:f=>`The last bus has left. First bus about ${f}.`,bxH:"No Tuas buses now",bxW:f=>`First Tuas bus about ${f}. Woodlands still has buses.`,bxS:f=>`No buses until ${f}`,bxB:"No buses at this hour",bxCa:(c,l)=>`<b>${c} is usually calm</b> until the last bus, about ${l}.`,bxC0:(c,f)=>`<b>No ${c} buses now.</b> First bus about ${f}.`,cmpWt:(a,b)=>`+ ${a?a+"–"+b:"up to "+b} min bus wait`,cmpW1:a=>`+ ~${a} min bus wait`});
+Object.assign(V2.zh,{busNt:q=>`现在只有 CW2，约45分钟一班${q?"。从皇后街出发车程较长，请预留时间":""}`,bxN:"现在没有巴士",bxM:f=>`末班车已开出，首班车约 ${f}。`,bxH:"大士现在没有巴士",bxW:f=>`大士首班车约 ${f}。兀兰仍有巴士。`,bxS:f=>`${f} 才有巴士`,bxB:"这个时段没有巴士",bxCa:(c,l)=>`<b>${c}通常顺畅</b>，直到约 ${l} 的末班车。`,bxC0:(c,f)=>`<b>${c}现在没有巴士。</b>首班车约 ${f}。`,cmpWt:(a,b)=>`+ 等车 ${a?a+"–"+b:"最多 "+b} 分钟`,cmpW1:a=>`+ 等车约 ${a} 分钟`});
+Object.assign(V2.ms,{busNt:q=>`hanya CW2 beroperasi sekarang, kira-kira setiap 45 min${q?". Perjalanan dari Queen Street lebih lama, jadi lebihkan masa":""}`,bxN:"Tiada bas sekarang",bxM:f=>`Bas terakhir sudah bertolak. Bas pertama kira-kira ${f}.`,bxH:"Tiada bas Tuas sekarang",bxW:f=>`Bas Tuas pertama kira-kira ${f}. Woodlands masih ada bas.`,bxS:f=>`Tiada bas hingga ${f}`,bxB:"Tiada bas pada jam ini",bxCa:(c,l)=>`<b>${c} biasanya lancar</b> hingga bas terakhir, kira-kira ${l}.`,bxC0:(c,f)=>`<b>Tiada bas ${c} sekarang.</b> Bas pertama kira-kira ${f}.`,cmpWt:(a,b)=>`+ tunggu bas ${a?a+"–"+b:"hingga "+b} min`,cmpW1:a=>`+ tunggu bas ~${a} min`});
+// Last bus of the day for a checkpoint, as HH:MM
+const busLast=cp=>hhmm(Math.max(...BUS_ALT[cp+":"+S.dir].map(k=>(BUSH[k]||[0,0])[1])));
+function cardV2(id,name,s,isBest,bus){
+  if(bus&&s.off)return `<div class="cp" data-cp="${id}" role="button" tabindex="0" aria-expanded="false"><div class="cp-top"><div class="chips"><span class="chip c-cp">${name}</span></div></div><div class="cp-main"><div class="cp-n"><div class="num off">${v2("bxN")}</div></div>${lampu("a",58)}</div><div class="meta">${v2("bxM")(s.off)}</div><div class="cp-foot"><span class="more-l">${v2("det")} <span class="chev" aria-hidden="true">▾</span></span></div></div>`;
+  const L0=sevOf(id,s),L=bus&&s.tot?busLvl(id,s,L0):L0;
   const meta=s.src==="ica"?`<b>🛂 ${v2("icaRep")(icaTm(s.icaT))}</b> ${v2("icaTill")(icaTm(s.icaU))}`:s.busy?`${v2("icaBusy")} <span class="tt-src">${v2("holSrc")}</span>`:s.src==="hol"?`${bus?busLeg(s)+" · ":""}${s.sp?`<b>${v2("busSp")(s.sp)}</b> `:""}${v2("hol")} <span class="tt-src">${v2("holSrc")}</span>`:s.src==="tt"?`${s.q?v2("rq")(s.road,s.q[0],s.q[1],s.qHol):v2("tt")}${s.incBuf?v2("incBuf")(s.incBuf,incName(s.incTy)):""} <span class="tt-src">${v2("ttSrc")}</span>`:
     s.est?`${bus?busLeg(s)+" · ":""}${s.clr?`<b>${v2("clrBus")}</b> `:""}${s.sp?`<b>${v2("busSp")(s.sp)}</b> `:""}<span class="est">${s.src==="lw"?t("lwTag"):t("est")}</span>`:
     `${bus?busLeg(s)+" · ":""}${t("reps")(s.n)}${s.v?`, ${v2("vfy")(s.v)}`:""} · ${t("latest")(ago(s.lastAt))}`;
@@ -1334,6 +1357,7 @@ function hDetail(){const el=$("hDet");if(!el)return;const b=S.hsel!=null&&docume
   document.querySelectorAll("#hrs [data-hh]").forEach(x=>x.classList.toggle("sel",x===b));
   if(!b){el.innerHTML=`<span class="mut">${v2("hTap")}</span>`;return}
   const h=+b.dataset.hh,m=+b.dataset.hm,real=b.dataset.hr==="1",l=b.dataset.hl,hol=b.dataset.hol==="1",r=HPK[S.mode]||HPK.car;
+  if(b.dataset.hoff==="1"){el.innerHTML=`<b>${String(h).padStart(2,"0")}:00</b> · <span class="mut">${v2("bxB")}</span>`;return}
   const ic=b.dataset.hica==="1",val=ic?`${icaH(m)}+ ${v2("hrs")}`:hol?`~${r[0]}–${r[1]} ${v2("hrs")}`:`~${m} ${t("min")}`,src=ic?"ICA":real?v2("hSrcReal"):hol?v2("hSrcHol"):v2("hSrcPat");
   el.innerHTML=`<b>${String(h).padStart(2,"0")}:00</b> · <b>${val}</b> · <span class="hd-l hl-${l}">${v2({g:"hkG",a:"hkA",r:"hkR"}[l])}</span> · <span class="mut">${src}</span>`}
 document.addEventListener("click",e=>{const b=e.target.closest("#hrs [data-hh]");if(b){S.hsel=S.hsel===+b.dataset.hh?null:+b.dataset.hh;hDetail();return}
@@ -1344,10 +1368,10 @@ function hBarAttrs(cp,h,m,real){let hol=false;if(!real){const now=new Date(Date.
   return `role="button" tabindex="0" data-hh="${h}" data-hm="${m}" data-hr="${real?1:0}" data-hl="${barLvl(cp,h,m)}" data-hol="${hol?1:0}" aria-label="${String(h).padStart(2,"0")}:00, ${m} min"`}
 // Compare by transport right now (faster checkpoint for each mode, this direction).
 function cmpRender(){const el=$("cmpBox");if(!el)return;const keep=S.mode,rows=[];
-  try{for(const m of ["bus","car","bike"]){S.mode=m;let w=stat("woodlands"),u=stat("tuas");if(m==="bus"){w=busTot("woodlands",w);u=busTot("tuas",u)}const k=x=>x.tot?(x.tot.lo+x.tot.hi)/2:x.mins;const best=k(w)<=k(u)?["woodlands",w]:["tuas",u];rows.push([m,best[0],best[1]])}}finally{S.mode=keep}
+  try{for(const m of ["bus","car","bike"]){S.mode=m;let w=stat("woodlands"),u=stat("tuas");if(m==="bus"){w=busTot("woodlands",w);u=busTot("tuas",u)}const k=x=>x.off?1e9:x.tot?(x.tot.lo+x.tot.hi)/2:x.mins;const best=k(w)<=k(u)?["woodlands",w]:["tuas",u];rows.push([m,best[0],best[1]])}}finally{S.mode=keep}
   el.innerHTML=`<div class="cmp-h"><b>${v2("cmpT")}</b><small>${t(S.dir)}</small></div><div class="cmp-g">${rows.map(([m,cp,s])=>{const l0=sevOf(cp,s),l=m==="bus"&&s.tot?busLvl(cp,s,l0):l0;
-    const val=m==="bus"&&s.tot?busNum(s).replace("<small>","<small> "):s.src==="hol"?`${Math.round(s.lo*60)}–${Math.round(s.hi*60)}<small> ${t("min")}</small>`:valHtml(s,1);
-    return `<button type="button" class="cmp-i${m===keep?" on":""}" data-cm="${m}"><span class="cmp-m">${t(m)}</span><span class="cmp-v lv-${l}">${val}</span><span class="cmp-c">${v2("cmpVia")(cp==="tuas"?t("tu"):t("wd"))}${m==="bus"?" · "+v2("cmpBus"):""}</span></button>`}).join("")}
+    const o=m==="bus"&&s.tot,val=o?(o.cr[1]-o.cr[0]>=3?`${o.cr[0]}–${o.cr[1]}`:`~${Math.round((o.cr[0]+o.cr[1])/2)}`)+`<small> ${t("min")}</small>`:s.src==="hol"?`${Math.round(s.lo*60)}–${Math.round(s.hi*60)}<small> ${t("min")}</small>`:valHtml(s,1);
+    return `<button type="button" class="cmp-i${m===keep?" on":""}" data-cm="${m}"><span class="cmp-m">${t(m)}</span><span class="cmp-v lv-${l}">${val}</span><span class="cmp-c">${v2("cmpVia")(cp==="tuas"?t("tu"):t("wd"))}${o?"<br>"+(o.sw.lo===o.sw.hi?v2("cmpW1")(o.sw.lo):v2("cmpWt")(o.sw.lo,o.sw.hi)):""}</span></button>`}).join("")}
     <button type="button" class="cmp-i cmp-rts" data-cm="rts"><span class="cmp-m">RTS</span><span class="cmp-v">🚆</span><span class="cmp-c">${v2("rtsTag")}</span></button></div><p class="cmp-n">${v2("cmpNote")}</p>`}
 document.addEventListener("click",e=>{const b=e.target.closest("#cmpBox [data-cm]");if(!b)return;if(b.dataset.cm==="rts"){openRts();return}
   const mb=document.querySelector(`#modeSeg [data-v="${b.dataset.cm}"]`);if(mb){mb.click();scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}});
@@ -1478,14 +1502,15 @@ function modeHint(){const seg=$("modeSeg");if(!seg||seg.classList.contains("hint
 // Uses the same numbers as the bars (last week's real reports where there are any, otherwise the usual pattern), so it always says "usually".
 function hBestRender(){let el=$("hBest");const sw=$("hSw");if(!sw)return;
   if(!el){el=document.createElement("p");el.className="hbest";el.id="hBest";el.setAttribute("aria-live","polite");sw.after(el)}
-  const cp=S.hcp||"woodlands",hrs=hours(cp),calm=x=>barLvl(cp,x[0],x[1])==="g",nm=cp==="tuas"?t("tu"):t("wd"),hh=h=>String(h).padStart(2,"0")+":00";
+  const cp=S.hcp||"woodlands",hrs=hours(cp),off=i=>busOff(cp,i),calm=x=>!off(hrs.indexOf(x))&&barLvl(cp,x[0],x[1])==="g",nm=cp==="tuas"?t("tu"):t("wd"),hh=h=>String(h).padStart(2,"0")+":00";
   const real=hrs.some(x=>x[2]),B=v2("best");let txt;
-  if(calm(hrs[0])){let n=1;while(n<hrs.length&&calm(hrs[n]))n++;const back=hrs.findIndex((x,k)=>k>n&&calm(x));txt=n>=12?B.allDay(nm):B.now(nm,hh(hrs[n][0]),back>0?hh(hrs[back][0]):null)}
+  if(off(0))txt=v2("bxC0")(nm,busFirst(cp));
+  else if(calm(hrs[0])){let n=1;while(n<hrs.length&&calm(hrs[n]))n++;const back=hrs.findIndex((x,k)=>k>n&&calm(x));txt=n>=12?B.allDay(nm):off(n)?v2("bxCa")(nm,busLast(cp)):B.now(nm,hh(hrs[n][0]),back>0?hh(hrs[back][0]):null)}
   else{const i=hrs.findIndex(calm);
     if(i>0)txt=B.from(nm,hh(hrs[i][0]),hrs[i][1]);
-    else{const lo=hrs.slice(1).reduce((a,x)=>x[1]<a[1]?x:a,hrs[1]);txt=lo[1]<hrs[0][1]*.85?B.low(nm,hh(lo[0]),lo[1]):B.none(nm)}}
+    else{const op=hrs.slice(1).filter((x,i)=>!off(i+1)),lo=op.length?op.reduce((a,x)=>x[1]<a[1]?x:a):hrs[0];txt=lo[1]<hrs[0][1]*.85?B.low(nm,hh(lo[0]),lo[1]):B.none(nm)}}
   if(icaCar(cp)){el.innerHTML=`<span aria-hidden="true">🕒</span><span>${v2("icaBest")(nm)}</span>`;return}
-  el.innerHTML=`<span aria-hidden="true">🕒</span><span>${txt} <small>${real?B.srcR:B.srcP}</small></span>`}
+  el.innerHTML=`<span aria-hidden="true">🕒</span><span>${txt} ${off(0)?"":`<small>${real?B.srcR:B.srcP}</small>`}</span>`}
 Object.assign(V2.en,{best:{now:(c,h,b)=>`<b>${c} is usually calm now</b>, until about ${h}.${b?` After that, next calm from ${b}.`:""}`,allDay:c=>`<b>${c} is usually calm</b> for the next 12 hours.`,
   from:(c,h,m)=>`<b>Best time to leave: from ${h}</b>, usually ~${m} min at ${c}.`,low:(c,h,m)=>`<b>Quietest in the next 12 hours: around ${h}</b>, usually ~${m} min at ${c}.`,
   none:c=>`<b>${c} usually stays busy</b> for the next 12 hours.`,srcR:"From last week's real reports.",srcP:"Typical pattern, until real reports build up."}});
@@ -2014,7 +2039,7 @@ function cpMeta(s,cp){const L=lvlOf(cp,s.mins),lv=`<span class="lvp ${L}">${t("c
 // Bus mode: a small card listing each stop's queue level and how many JalanLah riders are waiting
 function stopsCard(){const grp=cp=>Object.keys(BPS).filter(k=>BPS[k].dir===S.dir&&BPS[k].cp===cp);
   const li=id=>{const l=busLevel(id),n=((QS.counts||{})[id]||{}).queue||0;
-    return `<li><button type="button" data-stop="${id}"><span class="sd l${l}"></span><span class="sx"><b>${bpName(id).replace(/ \(.*\)/,"").replace(/（.*）/,"")}</b><small>${l?t("b"+l):t("snNone")}${n?` · 🧍 ${n}`:""}</small></span></button></li>`};
+    return `<li><button type="button" data-stop="${id}"><span class="sd l${l}"></span><span class="sx"><b>${bpName(id).replace(/ \(.*\)/,"").replace(/（.*）/,"")}</b><small>${!busOn(id,Date.now())?v2("bxS")(hhmm(BUSH[id][0])):l?t("b"+l):t("snNone")}${n?` · 🧍 ${n}`:""}</small></span></button></li>`};
   return `<div class="cp sn"><div class="name"><span>${t("snT")}</span><small class="sn-tip">${v2("snTip")}</small></div><div class="sng">${["woodlands","tuas"].map(cp=>`<div><div class="sgh">${cp==="woodlands"?t("wd"):t("tu")}</div><ul class="snl">${grp(cp).map(li).join("")}</ul></div>`).join("")}</div></div>`}
 function render(){
   document.documentElement.lang=S.lang==="zh"?"zh-Hans":S.lang;if(typeof glFix==="function")glFix();if(typeof tourFix==="function")tourFix();
@@ -2030,10 +2055,11 @@ function render(){
   let h,why;
   if(bus){
     // Bus riders follow their bus route, so give a bus answer instead of "Go Tuas"
-    const lv=[["woodlands",w],["tuas",u]].filter(x=>!x[1].est);
-    h=!lv.length?(w.src==="hol"&&u.src==="hol"?v2("holH"):(w.src==="hol")!==(u.src==="hol")?v2("busClr")(w.src==="hol"?t("tu"):t("wd")):t("noLiveBus")):lv.length===2?t("busBoth")(w.mins,u.mins):t("busLiveCp")(lv[0][0]==="woodlands"?t("wd"):t("tu"),lv[0][1].mins);
+    const tOff=!busPick("tuas",Date.now()),lv=[["woodlands",w],["tuas",u]].filter(x=>!x[1].est&&!(tOff&&x[0]==="tuas"));
+    h=!lv.length&&tOff?v2("bxH"):!lv.length?(w.src==="hol"&&u.src==="hol"?v2("holH"):(w.src==="hol")!==(u.src==="hol")?v2("busClr")(w.src==="hol"?t("tu"):t("wd")):t("noLiveBus")):lv.length===2?t("busBoth")(w.mins,u.mins):t("busLiveCp")(lv[0][0]==="woodlands"?t("wd"):t("tu"),lv[0][1].mins);
     const q=Object.keys(BPS).filter(k=>BPS[k].dir===S.dir).map(k=>[k,busLevel(k)]).filter(x=>x[1]>0).sort((a,b)=>a[1]-b[1]);
     why=q.length?t(q.length>1?"busQnow":"busQone")(bpName(q[0][0]),t("lv"+q[0][1])+", "+t("m"+q[0][1])):t("busWhy");
+    if(!lv.length&&tOff)why=v2("bxW")(busFirst("tuas"));
   }else if(both){h=best?t("go")(best==="woodlands"?t("wd"):t("tu")):t("same");why=best?t("why")(diff):t("whySame")}
   else if(w.src==="ica"||u.src==="ica"){const c=w.src==="ica"?w:u,bo=w.src==="ica"&&u.src==="ica",n=w.src==="ica"?t("wd"):t("tu"),o=w.src==="ica"?t("tu"):t("wd");
     h=bo?v2("icaH2"):v2("icaHd")(n);why=v2("icaWhy")(icaH(c.mins),icaTm(c.icaT))+(bo?"":" "+v2("icaOth")(o))}
@@ -3577,6 +3603,7 @@ body.timing .dock .clock::before{content:"";position:absolute;left:2px;top:50%;w
 <style id="cmpdot">.cmp-v.lv-g::before,.cmp-v.lv-a::before,.cmp-v.lv-r::before{content:none!important}
 .cmp-v small::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin:0 4px 1px 0;vertical-align:middle;background:var(--mut)}
 .cmp-v.lv-g small::before{background:var(--go)}.cmp-v.lv-a small::before{background:#f0a020}.cmp-v.lv-r small::before{background:var(--red)}</style>
+<style id="nobus">.cp .num.off{font-size:clamp(22px,7vw,32px);color:var(--mut)}.hrs i.hl-x{background:var(--line)}</style>
 <style id="cmp320">@media (max-width:340px){.cmp-v{font-size:13.5px!important;letter-spacing:-.4px}}</style>
 </body>
 </html>
