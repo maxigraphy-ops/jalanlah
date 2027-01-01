@@ -2303,8 +2303,8 @@ async function detectIntoSheet(){
   let changed=false;
   if(d.dir!==S.dir){S.dir=d.dir;store.set("cw_dir",S.dir);changed=true}
   if(changed)render();
-  // At a checkpoint (not a bus stop) on the bus: they boarded somewhere else, so "Other" and keep the detected checkpoint
-  fillBp(d.bp||(S.mode==="bus"?"other":$("tBp").value));$("tCp").value=d.cp;
+  // At a checkpoint (not a bus stop) on the bus: they boarded somewhere else, so "already on the bus or at the checkpoint", and keep the detected checkpoint
+  fillBp(d.bp||(S.mode==="bus"?"onbus":$("tBp").value));$("tCp").value=d.cp;
   $("tCtx").textContent=`${t(S.dir)} · ${t(S.mode)}`;
   $("tDet").textContent=t("detected")(`${d.bp?bpName(d.bp)+" · ":""}${d.cp==="woodlands"?t("wd"):t("tu")} · ${t(S.dir)}`)+(d.unsure?" "+t("checkDir"):"")+(d.nearBp&&S.mode!=="bus"?" "+t("busHint"):"");
 }
@@ -3141,7 +3141,6 @@ window.addEventListener("offline",()=>render());
     for(const [k,v] of R){if(h.includes(k)){src=v;break}}
     if(!src)src=h.replace(/^www\./,"").slice(0,24)||"";
   }
-  const rn=typeof rulesNote==="function"&&rulesNote();if(rn&&!hid[rn.id])out.push(rulesHtml(rn,out.length>0));
   const app=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
   if(!src)src=app?"home-screen":"direct";
   // remember the first platform this person ever came from
