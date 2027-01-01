@@ -172,6 +172,7 @@ header{padding:14px 0 6px}
 :root{--amb:light-dark(#b86e00,#f2a93b)}
 .num.g{color:var(--go)}.num.a{color:var(--amb)}.num.r{color:var(--red)}
 .lvp{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:0 6px;margin-right:4px;color:#fff}
+.conf{display:inline-block;font-size:12px;font-weight:600;border-radius:6px;padding:0 6px;margin-right:4px;border:1px solid var(--line);color:var(--mut);background:var(--card)}.conf.live{color:var(--ink);border-color:currentColor}.conf.rough{border-style:dashed}
 .lvp.g{background:var(--go)}.lvp.a{background:var(--amb)}.lvp.r{background:var(--red)}
 .hrs i.pat{opacity:.3}
 .how{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:14px 0 0;font-size:15px;line-height:1.45}
@@ -795,6 +796,10 @@ function hoursHtml(cp){const hrs=hours(cp),hm=Math.max(...hrs.map(x=>x[1])),nm=n
 // Normal (calm) time for this checkpoint and mode, used for colours
 const normFor=cp=>cp!=="tuas"?NORM[S.mode]:S.mode==="bus"?NORM.bus*1.4:NORM[S.mode]*.6+TUAS_DRIVE[S.mode];
 const lvlOf=(cp,m)=>{const r=m/normFor(cp);return r<=1.3?"g":r<=2?"a":"r"};
+// Colour = how long the wait is, whatever the source. How sure we are is a separate label.
+const sevOf=(cp,s)=>s.src==="ica"?"r":lvlOf(cp,s.mins);
+const confOf=s=>s.src==="ica"?"":!s.est?"live":s.src==="tt"||s.blend?"good":"rough";
+const confHtml=s=>{const c=confOf(s);return c?`<span class="conf ${c}">${v2("conf_"+c)}</span>`:""};
 function ago(at){const m=Math.max(1,Math.round((Date.now()-at)/60e3));return m<60?t("agoM")(m):m<48*60?t("agoH")(Math.round(m/60)):t("agoD")(Math.round(m/1440))}
 // One fresh checked report (timer + location, under 30 min old) is averaged into the estimate. The range always covers both the estimate and the report,
 // the centre is worked out before any rounding, and a road estimate keeps its own colour rule.
@@ -944,7 +949,10 @@ function busLeg(s){return s.tot?v2("busLegs")(rangeTx(s.tot.sw.lo,s.tot.sw.hi),e
 Object.assign(V2.en,{busLegs:(w,b,c)=>`${w} at ${b} + ${c} crossing`});
 Object.assign(V2.zh,{busLegs:(w,b,c)=>`在${b}等车 ${w} + 过关 ${c}`});
 Object.assign(V2.ms,{busLegs:(w,b,c)=>`${w} di ${b} + ${c} melintas`});
-function cardV2(id,name,s,isBest,bus){const L0=s.src==="ica"?"r":s.src==="hol"?"a":s.src==="tt"?ttLvl(s):lvlOf(id,s.mins),L=bus&&s.tot?busLvl(id,s,L0):L0;
+Object.assign(V2.en,{conf_live:"Live",conf_good:"Good estimate",conf_rough:"Rough estimate"});
+Object.assign(V2.zh,{conf_live:"实时",conf_good:"较准估算",conf_rough:"粗略估算"});
+Object.assign(V2.ms,{conf_live:"Langsung",conf_good:"Anggaran baik",conf_rough:"Anggaran kasar"});
+function cardV2(id,name,s,isBest,bus){const L0=sevOf(id,s),L=bus&&s.tot?busLvl(id,s,L0):L0;
   const meta=s.src==="ica"?`<b>🛂 ${v2("icaRep")(icaTm(s.icaT))}</b> ${v2("icaTill")(icaTm(s.icaU))}`:s.busy?`${v2("icaBusy")} <span class="tt-src">${v2("holSrc")}</span>`:s.src==="hol"?`${bus?busLeg(s)+" · ":""}${s.sp?`<b>${v2("busSp")(s.sp)}</b> `:""}${v2("hol")} <span class="tt-src">${v2("holSrc")}</span>`:s.src==="tt"?`${s.q?v2("rq")(s.road,s.q[0],s.q[1],s.qHol):v2("tt")}${s.incBuf?v2("incBuf")(s.incBuf,incName(s.incTy)):""} <span class="tt-src">${v2("ttSrc")}</span>`:
     s.est?`${bus?busLeg(s)+" · ":""}${s.clr?`<b>${v2("clrBus")}</b> `:""}${s.sp?`<b>${v2("busSp")(s.sp)}</b> `:""}<span class="est">${s.src==="lw"?t("lwTag"):t("est")}</span>`:
     `${bus?busLeg(s)+" · ":""}${t("reps")(s.n)}${s.v?`, ${v2("vfy")(s.v)}`:""} · ${t("latest")(ago(s.lastAt))}`;
@@ -955,11 +963,11 @@ function cardV2(id,name,s,isBest,bus){const L0=s.src==="ica"?"r":s.src==="hol"?"
    `<div class="cp-top"><div class="chips"><span class="chip c-cp">${name}</span>${isBest?`<span class="chip c-best">${fasterTx(id,s)}</span>`:""}</div>`+
    `<span class="cp-ic">${paBell(id)}<button type="button" class="ic-btn" data-cam="1" aria-label="${v2("cams")}"><span aria-hidden="true">📷</span><span class="cam-l">${v2("camL")}</span></button></span></div>`+
    `<div class="cp-main"><div class="cp-n"><div class="num${!bus&&s.src==="hol"&&s.lo<1?" lg":""}">${bus&&s.tot?busNum(s):valHtml(s)}</div>`+
-   `<div class="cp-lv"><span class="lvp ${L}">${t("c"+L)}</span>${tr}${typeof jamPills==="function"?jamPills(id):""}</div></div>${lampu(L,58)}</div>`+
+   `<div class="cp-lv"><span class="lvp ${L}">${t("c"+L)}</span>${confHtml(s)}${tr}${typeof jamPills==="function"?jamPills(id):""}</div></div>${lampu(L,58)}</div>`+
    `${s.est?"":trail(id)}<div class="meta">${meta}</div>${s.one?`<div class="one-rep">${v2(s.one.in?"oneRepIn":"oneRep")(s.one.mins,ago(s.one.at))}</div>`:""}${icaLine(id)}${incHtml(id)}${typeof jamHtml==="function"?jamHtml(id):""}`+
    `<div class="cp-foot"><span class="more-l">${v2("det")} <span class="chev" aria-hidden="true">▾</span></span>${typeof jamBtn==="function"?jamBtn():""}${bus?"":`<a class="nav-l" href="${nav}" target="_blank" rel="noopener">🧭 ${v2("nav")}</a>`}</div></div>`}
 function otherDirStrip(){const od=S.dir==="sg2my"?"my2sg":"sg2my",keep=S.dir;S.dir=od;const a=stat("woodlands"),b=stat("tuas");S.dir=keep;
-  const one=(nm,x,cp)=>`<span class="od-i"><span class="od-n"><i class="od-d ${x.src==="hol"?"a":x.L||lvlOf(cp,x.mins)}"></i>${nm}</span><span><b>${x.src==="hol"?`${Math.round(x.lo*60)}–${Math.round(x.hi*60)}</b><small> ${t("min")}</small>`:valHtml(x,1).replace(/<small>/,"</b><small>")}</span></span>`;
+  const one=(nm,x,cp)=>`<span class="od-i"><span class="od-n"><i class="od-d ${sevOf(cp,x)}"></i>${nm}</span><span><b>${x.src==="hol"?`${Math.round(x.lo*60)}–${Math.round(x.hi*60)}</b><small> ${t("min")}</small>`:valHtml(x,1).replace(/<small>/,"</b><small>")}</span></span>`;
   return `<button type="button" class="other" id="otherDir"><span class="chip c-dir2">${t(od)}</span>${one(t("wd"),a,"woodlands")}${one(t("tu"),b,"tuas")}<span class="od-go" aria-hidden="true">›</span></button>`}
 // TomTom road times (saved every 10 min by the server, every 30 min overnight). Used only when a checkpoint has fewer than 2 live reports.
 S.road={};
@@ -1337,7 +1345,7 @@ function hBarAttrs(cp,h,m,real){let hol=false;if(!real){const now=new Date(Date.
 // Compare by transport right now (faster checkpoint for each mode, this direction).
 function cmpRender(){const el=$("cmpBox");if(!el)return;const keep=S.mode,rows=[];
   try{for(const m of ["bus","car","bike"]){S.mode=m;let w=stat("woodlands"),u=stat("tuas");if(m==="bus"){w=busTot("woodlands",w);u=busTot("tuas",u)}const k=x=>x.tot?(x.tot.lo+x.tot.hi)/2:x.mins;const best=k(w)<=k(u)?["woodlands",w]:["tuas",u];rows.push([m,best[0],best[1]])}}finally{S.mode=keep}
-  el.innerHTML=`<div class="cmp-h"><b>${v2("cmpT")}</b><small>${t(S.dir)}</small></div><div class="cmp-g">${rows.map(([m,cp,s])=>{const l0=s.src==="ica"?"r":s.src==="hol"?"a":s.src==="tt"?ttLvl(s):lvlOf(cp,s.mins),l=m==="bus"&&s.tot?busLvl(cp,s,l0):l0;
+  el.innerHTML=`<div class="cmp-h"><b>${v2("cmpT")}</b><small>${t(S.dir)}</small></div><div class="cmp-g">${rows.map(([m,cp,s])=>{const l0=sevOf(cp,s),l=m==="bus"&&s.tot?busLvl(cp,s,l0):l0;
     const val=m==="bus"&&s.tot?busNum(s).replace("<small>","<small> "):s.src==="hol"?`${Math.round(s.lo*60)}–${Math.round(s.hi*60)}<small> ${t("min")}</small>`:valHtml(s,1);
     return `<button type="button" class="cmp-i${m===keep?" on":""}" data-cm="${m}"><span class="cmp-m">${t(m)}</span><span class="cmp-v lv-${l}">${val}</span><span class="cmp-c">${v2("cmpVia")(cp==="tuas"?t("tu"):t("wd"))}${m==="bus"?" · "+v2("cmpBus"):""}</span></button>`}).join("")}
     <button type="button" class="cmp-i cmp-rts" data-cm="rts"><span class="cmp-m">RTS</span><span class="cmp-v">🚆</span><span class="cmp-c">${v2("rtsTag")}</span></button></div><p class="cmp-n">${v2("cmpNote")}</p>`}
